@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+@import '@fontsource/bebas-neue/400.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/libre-franklin';
+
+@theme {
+  --font-bebas: 'Bebas Neue', sans-serif;
+  --font-inter: 'Inter', sans-serif;
+  --font-sans: 'Inter', sans-serif;
+}
+body { margin: 0; }
