@@ -1,12 +1,13 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { AnimatePresence, animate, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, animate, motion } from 'framer-motion';
+import { useLoanReducedMotion } from '@/lib/use-reduced-motion';
 import { formatMoney, type Currency } from '@/lib/loan';
 
 /** Only the displayed copy animates. Calculations, the PDF and assistive text use exact cents. */
 export function AnimatedLoanAmount({ cents, currency }: { cents: number; currency: Currency }) {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useLoanReducedMotion();
   const displayedValue = useRef(cents);
   const output = useRef<HTMLSpanElement>(null);
   const previousCurrency = useRef(currency);
@@ -47,7 +48,7 @@ export function LoanDisclosure({ title, defaultOpen = false, className, summaryC
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const id = useId();
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useLoanReducedMotion();
   return <div className={className}>
     <button id={`${id}-trigger`} type="button" aria-expanded={open} aria-controls={`${id}-panel`} onClick={() => setOpen(value => !value)} className={`flex w-full items-center gap-3 text-left ${summaryClassName}`}>
       <motion.svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true" className="shrink-0" initial={false} animate={{ rotate: open ? 90 : 0 }} transition={{ duration: reducedMotion ? 0 : 0.2 }}><path d="M4 1 12 7 4 13Z" /></motion.svg>

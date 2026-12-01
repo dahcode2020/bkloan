@@ -1,1 +1,86 @@
-# bkloan
+# Capitala / bkloan
+
+Site de financement en français : prêt direct, investissement, crédit-bail et simulateur de prêt avec export PDF local.
+
+## Aperçu dans Bolt / StackBlitz
+
+1. Importer le dépôt GitHub `dahcode2020/bkloan` et sélectionner la branche **`arena/4e037cef-bkloan`**. Les nouveaux fichiers de configuration doivent être présents dans la version importée.
+2. Utiliser Node.js **22 LTS**, version fixée dans `package.json` et `.nvmrc`.
+3. Si l’installation et le démarrage ne sont pas lancés automatiquement, exécuter dans le terminal :
+
+   ```sh
+   npm ci
+   npm run dev:bolt
+   ```
+
+4. Ouvrir l’aperçu du **port 3000**. Le simulateur est accessible avec le bouton « Simuler un prêt » ou à l’ancre `#simulateur`.
+
+### Facilitateurs d’aperçu
+
+- `.stackblitzrc` fournit la commande de démarrage aux environnements qui prennent en charge cette configuration. Si Bolt ne la lance pas, utiliser les commandes ci-dessus.
+- `npm run dev`, `npm run dev:bolt` et `npm run preview` lancent le même serveur de développement, sur `0.0.0.0:3000`, pour être accessible à travers le proxy d’aperçu.
+- Le développement et le build utilisent **Webpack plutôt que Turbopack**. Next.js et React sont fixés à des versions précises ; le moteur SWC WebAssembly correspondant à Next.js est installé pour le repli dans les WebContainers.
+- Le CSS est compilé avec **Tailwind 3 / PostCSS / Autoprefixer en JavaScript**. Les classes et tokens visuels existants sont conservés dans `tailwind.config.ts`. La chaîne Tailwind 4 / Oxide / Lightning CSS nécessitait des addons natifs non disponibles dans les WebContainers ; passer à Webpack seul ne corrigeait pas ce blocage.
+- `next.config.ts` autorise les origines de développement Bolt/StackBlitz et conserve celles de l’aperçu Arena. Aucune désactivation générale des protections d’origine n’est appliquée.
+- Aucun serveur métier, compte tiers, secret ou fichier `.env` n’est nécessaire pour consulter le site et utiliser le simulateur.
+- Les polices d’interface et du PDF sont servies localement. Les images et vidéos existantes restent hébergées sur des domaines externes ; leur disponibilité dépend de l’accès réseau de l’aperçu.
+
+La configuration peut être vérifiée localement, mais son fonctionnement dans Bolt doit aussi être confirmé dans l’environnement Bolt utilisé. En cas de blocage, conserver le message exact du terminal (version de Node.js, installation ou compilation) pour diagnostiquer la cause.
+
+## Déploiement sur Vercel
+
+### Réglages du projet
+
+- **Dépôt** : `dahcode2020/bkloan`.
+- **Référence Git à déployer** : `arena/4e037cef-bkloan`. Le code du site se trouve sur cette branche ; ne pas déployer `main` par défaut tant que le code n’y a pas été intégré.
+- **Framework Preset** : Next.js.
+- **Root Directory** : racine du dépôt (`.`), sans sous-dossier.
+- **Node.js** : 22.x (déclaré dans `package.json`).
+- **Install Command** : `npm ci`.
+- **Build Command** : `npm run build`.
+- **Output Directory** : `.next`, explicitement fixé dans `vercel.json` pour éviter de réutiliser un ancien réglage de sortie statique (`public`, `dist` ou `out`).
+- **Variables d’environnement** : aucune n’est requise pour le site et le simulateur actuels.
+
+### Mise en ligne
+
+1. Commiter et pousser les fichiers de configuration et le code sur la branche indiquée.
+2. Dans Vercel, importer le dépôt avec **Add New → Project**, puis contrôler les réglages ci-dessus.
+3. Déployer explicitement la branche `arena/4e037cef-bkloan`. Si l’import choisit `main`, sélectionner cette branche comme **Production Branch** dans les réglages Git du projet, ou créer un déploiement depuis cette référence Git. Pour garder `main` comme branche de production, utiliser plutôt un déploiement Preview de la branche de travail.
+4. Ouvrir l’URL fournie par Vercel, puis vérifier le simulateur et le téléchargement PDF. Les futurs pushes sur la branche suivie peuvent déclencher de nouveaux déploiements via l’intégration Git.
+
+`vercel.json` fixe le framework et les commandes. `.vercelignore` exclut les dépendances locales, caches et fichiers d’environnement lors d’un envoi CLI ; les secrets ne doivent jamais être commités. `.gitignore` exclut aussi les métadonnées locales `.vercel/`.
+
+Vercel utilise le **build de production**, pas le serveur d’aperçu Bolt : ne pas remplacer la commande de build par `npm run dev`, `npm run preview` ou `npm start`. Aucune règle de réécriture SPA, export statique forcé ou autorisation CORS supplémentaire n’est nécessaire pour ce site Next.js.
+
+Les polices PDF sont incluses dans `public/fonts/` et chargées sur le même domaine. L’export PDF reste local au navigateur, sans fonction serveur ni email. Les images et vidéos externes restent dépendantes de leurs hébergeurs. Le build et un serveur de production peuvent être testés ici, mais une URL Vercel réelle exige un déploiement sur le compte Vercel du propriétaire.
+
+## Dépannage des aperçus
+
+- **Erreur `lightningcss…node`, `Failed to load native binding` ou Oxide** : une ancienne installation Tailwind 4 est encore utilisée. Synchroniser les fichiers de cette branche, arrêter le serveur, exécuter `npm ci`, puis `npm run dev:bolt`.
+- **Turbopack non pris en charge avec WASM** : arrêter l’ancien serveur et lancer `npm run dev:bolt`. Le script utilise `--webpack`.
+- **404 Vercel `NOT_FOUND`** : contrôler la référence Git du déploiement, le preset Next.js, la racine du dépôt et la sortie `.next`. Une compilation locale réussie n’établit pas que le bon déploiement reçoit le trafic du domaine.
+- **Le dépôt importé ne contient qu’un README** : il s’agit de `main`, et non de la branche contenant l’application. Ne pas importer `main` tant que le site n’y a pas été transféré.
+- **Images absentes, mais textes et simulateur présents** : vérifier l’accès aux hébergeurs externes ; ce problème est distinct d’une 404 de la page.
+
+`npm test` vérifie notamment la compilation CSS avec les addons natifs désactivés. Le démarrage de développement a aussi été vérifié avec SWC WebAssembly et `process.dlopen` bloqué : c’est un test de compatibilité local, pas une validation à distance du compte Bolt ou Vercel.
+
+## Développement et vérifications
+
+```sh
+npm ci
+npm run dev
+npm run typecheck
+npm test
+npm run build
+```
+
+Pour servir le build de production : `npm run build`, puis `npm start`.
+
+## Simulateur
+
+- Amortissement à capital constant, mensualités dégressives, calculs en centimes.
+- Taux et grâce automatiques selon le montant ; grâce sans intérêts, jusqu’à 36 mois pour les montants supérieurs à 10 millions.
+- Durée de remboursement hors grâce : 1 à 360 mois (limite technique, sans garantie d’éligibilité commerciale).
+- EUR, USD, GBP et CHF : le barème porte sur le montant dans la devise choisie, sans conversion.
+- Nom et email servent uniquement à personnaliser le PDF dans le navigateur. Aucun envoi d’email ni stockage côté serveur.
+- Résultats indicatifs, hors frais et assurance. Les informations légales et les conditions commerciales restent à compléter avant publication publique.

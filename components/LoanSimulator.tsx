@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo, useRef, useState, type FormEvent } from 'react';
-import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { useLoanClientReady, useLoanReducedMotion } from '@/lib/use-reduced-motion';
 import { AnimatedLoanAmount, LoanDisclosure } from './LoanSimulatorMotion';
 import {
   calculateLoan, formatMoney, formatRate, GRACE_BANDS, MAX_AMOUNT,
@@ -15,7 +16,8 @@ const PAGE_SIZE = 12;
 const integer = (value: number) => new Intl.NumberFormat('fr-FR').format(value);
 
 export default function LoanSimulator() {
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useLoanReducedMotion();
+  const clientReady = useLoanClientReady();
   const reveal = {
     initial: reducedMotion ? false as const : { opacity: 0, y: 20 },
     whileInView: { opacity: 1, y: 0 },
@@ -95,7 +97,7 @@ export default function LoanSimulator() {
         <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-6 items-start">
           <motion.div {...reveal} className="min-w-0 rounded-[20px] bg-[#F7F6F7] p-5 sm:p-8">
             <h3 className="mb-6 font-bebas text-[32px] font-normal">VOS INFORMATIONS & VOTRE PRÊT</h3>
-            <fieldset disabled={exporting} className="min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <fieldset disabled={!clientReady || exporting} className="min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-5">
               <legend className="sr-only">Informations pour personnaliser le PDF et paramètres du prêt</legend>
               <div className="sm:col-span-2">
                 <label htmlFor="loan-name" className={labelClass}>Nom et prénoms <span className="font-normal text-[#1B1A1B]/60">· requis pour le PDF</span></label>
@@ -158,7 +160,7 @@ export default function LoanSimulator() {
               </dl>
             </> : <p role="status" className="py-8 text-white/75">{loanError} Les résultats et le PDF seront disponibles dès que ces paramètres seront valides.</p>}
             <p id="loan-method" className="mt-5 text-xs leading-relaxed text-white/65">Capital amorti constant à un centime près ; intérêts calculés sur le capital restant dû, au taux annuel divisé par 12. Frais, assurance et garanties non inclus. Le taux affiché n’est pas un TAEG.</p>
-            <motion.button {...(exporting || !simulation ? {} : buttonMotion)} type="submit" disabled={exporting || !simulation} aria-busy={exporting} className="mt-6 w-full inline-flex items-center justify-center gap-3 rounded-[8px] bg-[#FD640F] hover:bg-[#e85608] px-5 py-4 text-white font-bebas text-[26px] leading-none transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+            <motion.button {...(!clientReady || exporting || !simulation ? {} : buttonMotion)} type="submit" disabled={!clientReady || exporting || !simulation} aria-busy={exporting} className="mt-6 w-full inline-flex items-center justify-center gap-3 rounded-[8px] bg-[#FD640F] hover:bg-[#e85608] px-5 py-4 text-white font-bebas text-[26px] leading-none transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
               <span>{exporting ? 'GÉNÉRATION DU PDF…' : 'TÉLÉCHARGER MON PDF'}</span>
               {exporting ? <motion.svg key="loading" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" animate={{ rotate: reducedMotion ? 0 : 360 }} transition={{ duration: reducedMotion ? 0 : 1, repeat: reducedMotion ? 0 : Infinity, ease: 'linear' }}><circle cx="12" cy="12" r="9" opacity="0.25" /><path d="M12 3a9 9 0 0 1 9 9" strokeLinecap="round" /></motion.svg> : <motion.svg key={exportStatus ? 'success' : 'download'} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" initial={reducedMotion ? false : { opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={feedbackTransition}>{exportStatus ? <path d="m5 12 4 4L19 6" strokeLinecap="round" strokeLinejoin="round" /> : <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />}</motion.svg>}
             </motion.button>
