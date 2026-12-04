@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import Image from 'next/image';
+import { motion } from 'framer-motion';
 function PlanetEyeLogo() {
   return <svg viewBox="0 0 44 32" className="h-[32px] w-auto fill-white shrink-0"><path d="M22 6C12 6 3.5 12 0 16C3.5 20 12 26 22 26C32 26 40.5 20 44 16C40.5 12 32 6 22 6ZM22 22C18.6863 22 16 19.3137 16 16C16 12.6863 18.6863 10 22 10C25.3137 10 28 12.6863 28 16C28 19.3137 25.3137 22 22 22ZM22 13C20.3431 13 19 14.3431 19 16C19 17.6569 20.3431 19 22 19C23.6569 19 25 17.6569 25 16C25 14.3431 23.6569 13 22 13Z" /><path d="M4 16C10 8 34 8 40 16" stroke="white" strokeWidth="2.5" fill="none" strokeLinecap="round" /></svg>;
 }
@@ -15,20 +16,13 @@ function LoqoLogo() { return <svg viewBox="0 0 90 32" className="h-[32px] w-auto
 function SaturnOrbitLogo() { return <svg viewBox="0 0 40 32" className="h-[32px] w-auto fill-white shrink-0"><circle cx="20" cy="16" r="8" /><path d="M2 16C6 8 34 8 38 16C34 24 6 24 2 16Z" fill="none" stroke="white" strokeWidth="2.5" /></svg>; }
 const logoComponents = [PlanetEyeLogo, InfinityMeshLogo, NGeometricLogo, LujuLogo, LabyrinthLogo, SoundwaveLogo, LoqoLogo, SaturnOrbitLogo];
 export default function BrandLogos() {
-  const repeatedLogos = [...logoComponents, ...logoComponents, ...logoComponents, ...logoComponents];
   const topLineUrl = 'https://cdn.jiro.build/Nathaniel/All%20Images/top%20line.png';
   const bottomLineUrl = 'https://cdn.jiro.build/Nathaniel/All%20Images/bottom%20line.png';
   return <section aria-label="Bandeau graphique décoratif, sans référence à des partenaires" className="w-full bg-[#0B0A0B] overflow-hidden flex flex-col select-none py-0">
-    <style>{`
-      @keyframes horizontalScroll { 0% { transform: translateX(0%); } 100% { transform: translateX(-50%); } }
-      @keyframes horizontalScrollReverse { 0% { transform: translateX(-50%); } 100% { transform: translateX(0%); } }
-      .animate-marquee-left { animation: horizontalScroll 55s linear infinite; }
-      .animate-marquee-left:hover { animation-play-state: paused; }
-      .animate-line-marquee-left { animation: horizontalScroll 300s linear infinite; }
-      .animate-line-marquee-right { animation: horizontalScrollReverse 300s linear infinite; }
-    `}</style>
-    <div className="w-full h-[24px] overflow-hidden flex relative opacity-80"><div className="flex w-max animate-line-marquee-left shrink-0">{[1, 2, 3, 4, 5, 6].map(i => <Image key={`top-${i}`} src={topLineUrl} alt="Motif décoratif supérieur" width={1200} height={24} className="h-[24px] w-auto object-cover shrink-0" unoptimized referrerPolicy="no-referrer" />)}</div></div>
-    <div className="my-[24px] w-full overflow-hidden flex relative group"><div className="flex items-center gap-[40px] w-max animate-marquee-left group-hover:[animation-play-state:paused] shrink-0">{repeatedLogos.map((LogoComponent, idx) => <div key={idx} className="opacity-70 hover:opacity-100 transition-opacity duration-200 cursor-pointer flex items-center justify-center shrink-0"><LogoComponent /></div>)}</div></div>
-    <div className="w-full h-[24px] overflow-hidden flex relative opacity-80"><div className="flex w-max animate-line-marquee-right shrink-0">{[1, 2, 3, 4, 5, 6].map(i => <Image key={`bottom-${i}`} src={bottomLineUrl} alt="Motif décoratif inférieur" width={1200} height={24} className="h-[24px] w-auto object-cover shrink-0" unoptimized referrerPolicy="no-referrer" />)}</div></div>
+    <div className="w-full h-[24px] overflow-hidden flex relative opacity-80"><div className="flex w-max shrink-0">{[1, 2, 3, 4, 5, 6].map(i => <Image key={`top-${i}`} src={topLineUrl} alt="Motif décoratif supérieur" width={1200} height={24} className="h-[24px] w-auto object-cover shrink-0" unoptimized referrerPolicy="no-referrer" />)}</div></div>
+    <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.65 }} className="my-[24px] grid w-full grid-cols-4 items-center justify-items-center gap-y-5 gap-x-4 px-6 md:grid-cols-8 md:px-10" aria-hidden="true">
+      {logoComponents.map((LogoComponent, idx) => <div key={idx} className="flex min-w-0 items-center justify-center opacity-70"><LogoComponent /></div>)}
+    </motion.div>
+    <div className="w-full h-[24px] overflow-hidden flex relative opacity-80"><div className="flex w-max shrink-0">{[1, 2, 3, 4, 5, 6].map(i => <Image key={`bottom-${i}`} src={bottomLineUrl} alt="Motif décoratif inférieur" width={1200} height={24} className="h-[24px] w-auto object-cover shrink-0" unoptimized referrerPolicy="no-referrer" />)}</div></div>
   </section>;
 }

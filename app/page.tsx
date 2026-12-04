@@ -1,3 +1,4 @@
+import VerticalSiteMotion from '@/components/VerticalSiteMotion';
 import CapitalaHeader from '@/components/CapitalaHeader';
 import LoanSimulator from '@/components/LoanSimulator';
 import BrandLogos from '@/components/BrandLogos';
@@ -11,5 +12,5 @@ import FAQs from '@/components/FAQs';
 import Footer from '@/components/Footer';
 
 export default function Home() {
-  return <><CapitalaHeader /><main><BrandLogos /><LoanSimulator /><AboutUs /><InvestmentPortfolio /><Testimonials /><Allocation /><Process /><Investors /><FAQs /></main><Footer /></>;
+  return <VerticalSiteMotion><CapitalaHeader /><main><BrandLogos /><LoanSimulator /><AboutUs /><InvestmentPortfolio /><Testimonials /><Allocation /><Process /><Investors /><FAQs /></main><Footer /></VerticalSiteMotion>;
 }

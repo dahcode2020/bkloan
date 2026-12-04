@@ -30,7 +30,7 @@ export const CapitalaHeader: React.FC = () => {
         <nav className="flex flex-wrap gap-4 items-center justify-between w-full 2xl:mb-[96px] xl:mb-[80px] lg:mb-[64px] mb-[40px]">
           <div className="order-1 flex items-center"><BrandWordmark className="text-[28px] sm:text-[32px]" /></div>
           <Link href="/demande" className="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto inline-flex items-center justify-center gap-3 rounded-[8px] bg-[#1B1A1B] px-5 py-3 text-white font-bebas text-[22px] leading-tight tracking-wide hover:bg-white hover:text-[#1B1A1B] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Faire une demande <span aria-hidden="true">↗</span></Link>
-          <button type="button" onClick={() => setIsMenuOpen(true)} aria-label="Ouvrir le menu de navigation" className="order-2 sm:order-3 flex items-center gap-[8px] bg-transparent text-white border-none cursor-pointer group hover:opacity-90 transition-opacity py-1 px-2 rounded-md focus:outline-none focus:ring-2 focus:ring-white/40">
+          <button type="button" onClick={() => setIsMenuOpen(true)} aria-label="Ouvrir le menu de navigation" aria-expanded={isMenuOpen} aria-controls="site-navigation" className="order-2 sm:order-3 flex items-center gap-[8px] bg-transparent text-white border-none cursor-pointer group hover:opacity-90 transition-opacity py-1 px-2 rounded-md focus:outline-none focus:ring-2 focus:ring-white/40">
             <div className="w-[20px] h-[20px] flex flex-col justify-center gap-[4px]">
               <span className="w-full h-[2px] bg-white rounded-full transition-transform group-hover:scale-x-110" /><span className="w-full h-[2px] bg-white rounded-full transition-transform group-hover:scale-x-110" /><span className="w-full h-[2px] bg-white rounded-full transition-transform group-hover:scale-x-110" />
             </div>
@@ -40,7 +40,7 @@ export const CapitalaHeader: React.FC = () => {
         <AnimatePresence>
           {isMenuOpen && <>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} onClick={() => setIsMenuOpen(false)} className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 cursor-pointer" />
-            <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 25, stiffness: 220 }} className="fixed top-0 right-0 bottom-0 w-full sm:w-[480px] bg-[#1A1A1B] text-white z-50 p-8 flex flex-col justify-between shadow-2xl overflow-y-auto border-l border-white/10">
+            <motion.div initial={{ y: '-100%' }} animate={{ y: 0 }} exit={{ y: '-100%' }} transition={{ type: 'spring', damping: 25, stiffness: 220 }} id="site-navigation" data-testid="site-menu" role="navigation" aria-label="Navigation du site" className="fixed top-0 right-0 bottom-0 w-full sm:w-[480px] bg-[#1A1A1B] text-white z-50 p-8 flex flex-col justify-between shadow-2xl overflow-y-auto border-l border-white/10">
               <div className="flex items-center justify-between w-full border-b border-white/10 pb-6">
                 <BrandWordmark className="text-[28px]" />
                 <button type="button" onClick={() => setIsMenuOpen(false)} aria-label="Fermer le menu de navigation" className="w-[40px] h-[40px] flex items-center justify-center rounded-full bg-white/10 hover:bg-[#FD640F] text-white transition-colors cursor-pointer border-none group">
@@ -48,10 +48,10 @@ export const CapitalaHeader: React.FC = () => {
                 </button>
               </div>
               <div className="flex flex-col gap-6 my-auto py-8">
-                {menuItems.map((item, idx) => <motion.div key={item.label} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.1 + idx * 0.05 }}>
+                {menuItems.map((item, idx) => <motion.div key={item.label} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + idx * 0.05 }}>
                   <a href={item.href} onClick={() => setIsMenuOpen(false)} className="group flex items-center justify-between no-underline py-2 border-b border-white/5 hover:border-[#FD640F] transition-colors">
                     <span className="font-bebas text-[36px] sm:text-[42px] tracking-wide text-white group-hover:text-[#FD640F] transition-colors">{item.label}</span>
-                    <div className="flex items-center gap-3"><span className="font-inter text-[14px] text-white/40 group-hover:text-white/70 transition-colors">{item.count}</span><ColoredIcon src={rightUpArrowUrl} color="#FD640F" width={22} height={22} alt="Flèche" className="opacity-0 group-hover:opacity-100 transition-all duration-300 transform -translate-x-2 group-hover:translate-x-0" /></div>
+                    <div className="flex items-center gap-3"><span className="font-inter text-[14px] text-white/40 group-hover:text-white/70 transition-colors">{item.count}</span><ColoredIcon src={rightUpArrowUrl} color="#FD640F" width={22} height={22} alt="Flèche" className="opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0" /></div>
                   </a>
                 </motion.div>)}
               </div>
@@ -67,7 +67,7 @@ export const CapitalaHeader: React.FC = () => {
             </motion.div>
             <motion.button initial={{ opacity: 0, y: 25, scale: 0.95 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: false, amount: 0.15 }} transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1], delay: 0.1 }} type="button" onClick={() => document.getElementById('simulateur')?.scrollIntoView({ behavior: 'smooth' })} onMouseEnter={() => setIsButtonHovered(true)} onMouseLeave={() => setIsButtonHovered(false)} className="flex items-center gap-[16px] pt-[14px] pr-[20px] pb-[12px] pl-[20px] rounded-[8px] bg-white hover:bg-white/95 transition-all duration-300 shadow-sm cursor-pointer border-none shrink-0 group overflow-hidden">
               <span className="font-bebas text-[#FD640F] text-[32px] font-normal leading-[1.15em] tracking-normal relative overflow-hidden inline-block h-[1.15em]"><span className="flex flex-col transition-transform duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1/2"><span className="block whitespace-nowrap h-[1.15em] leading-[1.15em]">SIMULER UN PRÊT</span><span className="block whitespace-nowrap h-[1.15em] leading-[1.15em]">SIMULER UN PRÊT</span></span></span>
-              <div className="w-[26px] h-[26px] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-1"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26" fill="none"><g clipPath="url(#clip0_22150_142)"><path d="M22.3913 14.11L-0.0398496 13.7742M13.1849 23.3164C13.1849 23.3164 14.0869 21.1496 17.1556 18.0808C20.2244 15.012 22.3913 14.11 22.3913 14.11C22.3913 14.11 20.1965 13.1427 17.0344 9.98066C13.8723 6.8186 12.9051 4.6238 12.9051 4.6238" stroke="#FD640F" strokeWidth="2.83562" /></g><defs><clipPath id="clip0_22150_142"><rect width="26" height="26" fill="white" /></clipPath></defs></svg></div>
+              <div className="w-[26px] h-[26px] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:-translate-y-1"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26" fill="none"><g clipPath="url(#clip0_22150_142)"><path d="M22.3913 14.11L-0.0398496 13.7742M13.1849 23.3164C13.1849 23.3164 14.0869 21.1496 17.1556 18.0808C20.2244 15.012 22.3913 14.11 22.3913 14.11C22.3913 14.11 20.1965 13.1427 17.0344 9.98066C13.8723 6.8186 12.9051 4.6238 12.9051 4.6238" stroke="#FD640F" strokeWidth="2.83562" /></g><defs><clipPath id="clip0_22150_142"><rect width="26" height="26" fill="white" /></clipPath></defs></svg></div>
             </motion.button>
           </div>
           <FinancingHero />

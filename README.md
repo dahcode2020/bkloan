@@ -169,3 +169,13 @@ Les comptes administrateurs sont nécessairement conservés par le service d’i
 Landing financière à défilement **vertical**, grille de huit cartes, connexion intégrée avec choix client/administration et même pied de page. Inscription publique client avec confirmation email et CAPTCHA natif Supabase/Turnstile, récupération, déconnexion et page privée de confirmation d’accès. L’identité client utilise un **projet distinct** de celui des administrateurs ; une inscription client n’accorde aucun droit admin.
 
 Les accès restent verrouillés sans configuration ; l’inscription reste désactivée tant que ses protections ne sont pas activées et testées. Aucun paiement, solde, transaction ou stockage des demandes publiques n’est ajouté. Voir **[la configuration et la recette du portail](docs/client-portal.md)** avant toute ouverture réelle. Ne jamais communiquer de secret dans la conversation.
+
+## Défilement vertical de l’accueil
+
+La galerie `components/InvestmentPortfolio.tsx` ne convertit plus `scrollYProgress` en translation `x` d’une longue piste épinglée. Ses **20 cartes** sont conservées dans une grille native à une, deux ou trois colonnes selon la largeur ; les rangées se parcourent du haut vers le bas, sans détour latéral ni écran de défilement réservé à une piste horizontale.
+
+Les entrées de sections, variantes de titres, boutons, menu et footer utilisent désormais l’axe `y`. Les expertises mobiles sont présentées dans une grille verticale de neuf cartes au lieu de deux bandes horizontales ; les colonnes animées du bureau restent verticales. Les dévoilements des portraits et les retournements des cartes de parcours se font également selon l’axe vertical. Le bandeau décoratif conserve ses motifs sans marquee latérale. Les préférences de réduction des mouvements sont transmises aux composants de l’accueil via `VerticalSiteMotion`.
+
+Le carrousel photo demandé conserve sa transition en **fondu** et ses contrôles : il ne pilote pas le déplacement des sections. Les tableaux peuvent garder leur défilement local lorsqu’ils sont plus larges que l’écran ; la page elle-même ne défile pas horizontalement.
+
+Recette : tests de non-régression `tests/site-vertical-motion.test.ts`, TypeScript et build ; parcours navigateur sur 1280 × 720, 768 × 900 et 375 × 812 avec échantillonnage des matrices de transformation pendant le défilement, vérification des huit ancres de sections, du menu, des 20 solutions et des neuf expertises mobiles, de l’absence de débordement et du mode de réduction des mouvements. Le parcours de l’espace client a également été rejoué. Cette recette locale ne constitue pas une vérification du déploiement distant.
