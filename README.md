@@ -133,3 +133,33 @@ Le nom affiché est **HelvetiaFlow**. Les coordonnées communiquées par le prop
 Le nom est repris dans les en-têtes, le menu, le pied de page, les métadonnées, le formulaire, l’espace client, le sujet de messagerie et les noms des téléchargements (`helvetiaflow-demande-financement.pdf`, `helvetiaflow-simulation-pret.pdf`). L’aperçu imprimable comporte les coordonnées ; les deux PDF les reprennent sur chaque page, avec une marge réservée afin d’éviter les chevauchements.
 
 Aucun logo officiel d’un tiers, numéro d’agrément ou autre information réglementaire n’est ajouté. La dénomination et les coordonnées sont celles fournies par le propriétaire ; elles ne constituent pas une vérification de l’affiliation ou des autorisations. Le destinataire des emails reste à définir. Les chemins des anciens assets décoratifs externes et certains identifiants internes conservent leur nom historique pour ne pas casser les imports et URLs ; l’ancien logo n’est plus affiché.
+
+## Mentions légales et conditions d’utilisation — projets à valider
+
+Deux pages utilisent le contenu centralisé dans `lib/legal.ts` et le composant de lecture/impression `components/LegalDocument.tsx` :
+
+- `/mentions-legales` : informations de l’exploitant, hébergement, activités/autorisations, données personnelles, cookies, contenus, contact et réclamations.
+- `/conditions-utilisation` : périmètre, accès, limites des simulations, formulaire/PDF/email, sécurité, données, responsabilité, droits sur les contenus et règlement des différends.
+
+Les liens sont présents dans le pied de page et sur le formulaire. Depuis le formulaire, ils ouvrent un nouvel onglet pour ne pas perdre les valeurs saisies. Les pages ont un sommaire accessible, des styles d’impression et des métadonnées `noindex` tant qu’elles restent provisoires. Elles ne mettent pas en place d’acceptation contractuelle forcée, de compte, d’envoi de dossier ou de nouveau traitement de données.
+
+**Ce modèle n’est pas une validation juridique ni une attestation d’affiliation ou d’agrément.** Avant publication définitive et commercialisation, faire vérifier et compléter au minimum :
+
+1. L’entité exploitante exacte, sa forme, son immatriculation/IDE, son siège vérifié, et le cas échéant TVA/capital.
+2. Le représentant légal, le responsable de publication et l’email de contact.
+3. Les justificatifs d’usage du nom et de l’affiliation déclarée à Helvetia.
+4. Le statut réglementaire réel, les autorisations nécessaires et les pays effectivement desservis.
+5. L’hébergeur de production et son entité contractuelle, avec les coordonnées nécessaires.
+6. L’audit des ressources tierces, cookies/journaux, traitements effectifs, durées, transferts et contacts pour les droits des personnes ; fournir une information de confidentialité finalisée.
+7. La procédure de réclamation, les dispositifs de médiation applicables, le droit et les règles de compétence sans écarter les protections impératives.
+8. La date de validation/entrée en vigueur et l’adaptation par un professionnel compétent aux activités et marchés réels.
+
+Le bandeau **Projet non validé** et les champs **À compléter** doivent rester visibles tant que ces vérifications ne sont pas terminées. Les formulations relatives à la confidentialité sont limitées au comportement réel du formulaire et distinguent la saisie locale des journaux techniques d’hébergement et des prestataires tiers.
+
+## Administration réutilisable (`/admin`)
+
+Une administration séparée, protégée côté serveur, est prévue avec connexion **email/mot de passe par Supabase Auth**, liste d’emails confirmés autorisés, déconnexion et récupération du mot de passe. Sans configuration, elle reste verrouillée : aucun accès de démonstration n’est ajouté.
+
+Les rubriques couvrent vue d’ensemble, demandes, clients, contenus, documents et paramètres. **Les demandes publiques ne sont toujours pas collectées**. Les modules demandes/clients ne sont pas connectés, les contenus sont en lecture seule et les paramètres permettent uniquement un export JSON local tant qu’aucun adaptateur de publication n’est branché.
+
+Les comptes administrateurs sont nécessairement conservés par le service d’identité, pas par le formulaire public. Voir **[la documentation du module](docs/admin-module.md)** pour les variables `.env.example`, l’activation des comptes, le SMTP, les protections anti-abus, la recette et la réutilisation dans un autre projet Next.js. La vérification contre un vrai projet Supabase reste nécessaire après configuration. Ne jamais fournir les secrets dans la conversation.

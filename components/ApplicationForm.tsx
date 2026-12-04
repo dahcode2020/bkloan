@@ -78,6 +78,7 @@ export default function ApplicationForm() {
       <aside className="application-toolbar rounded-xl border border-orange-200 bg-orange-50 p-5 mb-8 text-sm leading-relaxed">
         <strong>Confidentialité : aucune sauvegarde par le site.</strong> Vos informations restent uniquement en mémoire dans cet onglet, sans base de données, stockage local, cookies de formulaire ni transmission au serveur. Une actualisation ou la fermeture de la page les efface. Ne saisissez pas de données sensibles sur un appareil partagé. Les fichiers téléchargés, impressions et emails restent sous votre responsabilité.
       </aside>
+      <nav aria-label="Informations juridiques du formulaire" className="application-toolbar mb-6 flex flex-wrap gap-4 text-sm"><Link href="/mentions-legales#donnees-personnelles" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Données personnelles (nouvel onglet)</Link><Link href="/conditions-utilisation" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Conditions d’utilisation (nouvel onglet)</Link></nav>
       <BrandContact className="mb-8 border-b border-black/10 pb-6 text-black/65" />
       {!preview ? <form noValidate autoComplete="off" onSubmit={showPreview}>
         <fieldset disabled={!ready} className="min-w-0 space-y-7">

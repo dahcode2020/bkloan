@@ -23,3 +23,13 @@ body { margin: 0; }
   .application-preview dl > div { display: grid; grid-template-columns: 42% 58%; break-inside: avoid; font-size: 10pt; }
   .application-preview dd { overflow-wrap: anywhere; }
 }
+
+@media print {
+  .legal-toolbar { display: none !important; }
+  .legal-page { background: white !important; }
+  .legal-page > div { max-width: none; padding: 0; }
+  .legal-page h1 { font-size: 28pt; }
+  .legal-page h2 { break-after: avoid; font-size: 18pt; }
+  .legal-page article section { padding: 4mm 0; border-radius: 0; }
+  .legal-page article p { font-size: 10pt; orphans: 3; widows: 3; }
+}
