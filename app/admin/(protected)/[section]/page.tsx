@@ -1,10 +1,18 @@
 import { notFound } from 'next/navigation';
 import AdminWorkspace from '@/components/admin/AdminWorkspace';
+import GroupWorkspace, { GROUP_SECTIONS } from '@/components/group-finance/GroupWorkspace';
 import { readAdminProject } from '@/lib/admin/adapter';
 import { getAdminSection } from '@/lib/admin/config';
-export default async function AdminSection({ params }: { params: Promise<{ section: string }> }) {
-  const { snapshot } = await readAdminProject();
+import { readGroupFinance } from '@/lib/group-finance/data';
+import { requireAdmin } from '@/lib/admin/auth';
+export default async function AdminSection({ params, searchParams }: { params: Promise<{ section: string }>; searchParams: Promise<{ workspace?: string }> }) {
   const section = getAdminSection((await params).section);
   if (!section || !section.slug) notFound();
+  if (GROUP_SECTIONS.includes(section.slug)) {
+    const identity = await requireAdmin();
+    const page = await readGroupFinance((await searchParams).workspace);
+    return <GroupWorkspace section={section.slug} page={page} actorId={identity.id} />;
+  }
+  const { snapshot } = await readAdminProject();
   return <AdminWorkspace section={section.slug} snapshot={snapshot} />;
 }

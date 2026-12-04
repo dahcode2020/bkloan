@@ -23,8 +23,8 @@ test('origine canonique : pas de redirection ouverte ni HTTP en production', () 
 });
 
 test('les rubriques sont réutilisables et ne rendent pas les faux chemins valides', () => {
-  assert.equal(ADMIN_CONFIG.navigation.length, 6);
-  assert.equal(new Set(ADMIN_CONFIG.navigation.map(item => item.slug)).size, 6);
+  assert.equal(ADMIN_CONFIG.navigation.length, 17);
+  assert.equal(new Set(ADMIN_CONFIG.navigation.map(item => item.slug)).size, 17);
   assert.equal(getAdminSection('clients')?.label, 'Clients');
   assert.equal(getAdminSection('../parametres'), undefined);
   assert.equal(getAdminSection('auth/retour'), undefined);

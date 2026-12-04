@@ -1,6 +1,8 @@
-import AdminWorkspace from '@/components/admin/AdminWorkspace';
-import { readAdminProject } from '@/lib/admin/adapter';
-export default async function AdminOverview() {
-  const { snapshot } = await readAdminProject();
-  return <AdminWorkspace section="" snapshot={snapshot} />;
+import GroupWorkspace from '@/components/group-finance/GroupWorkspace';
+import { readGroupFinance } from '@/lib/group-finance/data';
+import { requireAdmin } from '@/lib/admin/auth';
+export default async function AdminOverview({ searchParams }: { searchParams: Promise<{ workspace?: string }> }) {
+  const identity = await requireAdmin();
+  const page = await readGroupFinance((await searchParams).workspace);
+  return <GroupWorkspace section="" page={page} actorId={identity.id} />;
 }

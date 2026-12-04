@@ -160,7 +160,7 @@ Le bandeau **Projet non validé** et les champs **À compléter** doivent rester
 
 Une administration séparée, protégée côté serveur, est prévue avec connexion **email/mot de passe par Supabase Auth**, liste d’emails confirmés autorisés, déconnexion et récupération du mot de passe. Sans configuration, elle reste verrouillée : aucun accès de démonstration n’est ajouté.
 
-Les rubriques couvrent vue d’ensemble, demandes, clients, contenus, documents et paramètres. **Les demandes publiques ne sont toujours pas collectées**. Les modules demandes/clients ne sont pas connectés, les contenus sont en lecture seule et les paramètres permettent uniquement un export JSON local tant qu’aucun adaptateur de publication n’est branché.
+Les rubriques couvrent l’administration du site et le registre privé décrit ci-dessous. **Les demandes publiques ne sont toujours pas collectées**. Le registre clients et opérations s’active séparément après migration et habilitation ; les contenus du site restent en lecture seule et les paramètres publics permettent un export JSON local.
 
 Les comptes administrateurs sont nécessairement conservés par le service d’identité, pas par le formulaire public. Voir **[la documentation du module](docs/admin-module.md)** pour les variables `.env.example`, l’activation des comptes, le SMTP, les protections anti-abus, la recette et la réutilisation dans un autre projet Next.js. La vérification contre un vrai projet Supabase reste nécessaire après configuration. Ne jamais fournir les secrets dans la conversation.
 
@@ -179,3 +179,14 @@ Les entrées de sections, variantes de titres, boutons, menu et footer utilisent
 Le carrousel photo demandé conserve sa transition en **fondu** et ses contrôles : il ne pilote pas le déplacement des sections. Les tableaux peuvent garder leur défilement local lorsqu’ils sont plus larges que l’écran ; la page elle-même ne défile pas horizontalement.
 
 Recette : tests de non-régression `tests/site-vertical-motion.test.ts`, TypeScript et build ; parcours navigateur sur 1280 × 720, 768 × 900 et 375 × 812 avec échantillonnage des matrices de transformation pendant le défilement, vérification des huit ancres de sections, du menu, des 20 solutions et des neuf expertises mobiles, de l’absence de débordement et du mode de réduction des mouvements. Le parcours de l’espace client a également été rejoué. Cette recette locale ne constitue pas une vérification du déploiement distant.
+
+
+## Registre privé hybride du groupe
+
+L’administration comporte un **socle de gestion interne persistante**, distinct d’un système bancaire : espaces sandbox/interne séparés, membres personnes/entreprises, comptes de registre à solde initial nul, entrées/sorties consignées, transferts de même devise, validation par une deuxième personne, contre-écritures et audit append-only. Les soldes et graphiques viennent uniquement des écritures de l’espace sélectionné, sans somme entre devises. Les exports locaux sont PDF et CSV compatible Excel (pas XLSX).
+
+Les rôles sont contrôlés en base (propriétaire/opérateur/validateur/lecture seule). L’espace interne exige une session TOTP **aal2**, même lors d’un appel direct à la RPC. Une page `/admin/securite` permet d’enrôler et de vérifier un facteur Supabase. Aucun nouveau compte admin ni mot de passe de démonstration n’est créé.
+
+**Non activé par défaut et non configuré à distance par le code** : appliquer `supabase/migrations/202611300001_group_finance.sql` dans le projet d’identité **admin**, provisionner deux identités distinctes et les espaces via la procédure sécurisée, puis activer `GROUP_FINANCE_ENABLED`. Les données ne sont pas locales au navigateur : elles sont conservées dans PostgreSQL/Supabase configuré par le propriétaire. Un usage intranet/hors ligne nécessite un hébergement adapté ; un groupe privé n’implique pas automatiquement une architecture hors ligne.
+
+Les cartes, IBAN, paiements/virements externes et la diffusion des notifications ne sont pas raccordés. La gestion complète des crédits/échéances/remboursements et les plafonds/frais/change paramétrables restent à construire. Les notifications sont des **brouillons uniquement** ; le KYC est une décision manuelle sans dépôt documentaire. Aucune conformité bancaire n’est affirmée. Voir **[activation, périmètre exact et recette](docs/group-finance.md)**.

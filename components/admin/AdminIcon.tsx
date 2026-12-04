@@ -1,4 +1,7 @@
 const paths: Record<string, string> = {
+  accounts: 'M3 5h18v14H3z M3 9h18 M7 15h4',
+  transactions: 'M3 7h17 M16 3l4 4-4 4 M21 17H4 M8 13l-4 4 4 4',
+  notifications: 'M6 9a6 6 0 0 1 12 0v6l2 3H4l2-3z M10 21h4',
   overview: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   requests: 'M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4',
   clients: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M16 4a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-3.87 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',

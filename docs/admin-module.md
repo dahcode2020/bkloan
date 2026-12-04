@@ -9,7 +9,7 @@ C’est un **module à connecter**, pas un compte de démonstration. Sans servic
 - Identité : email/mot de passe et récupération gérés par **Supabase Auth**, sans table de mots de passe dans l’application.
 - Autorisation : adresse confirmée **et** présence exacte dans `ADMIN_ALLOWED_EMAILS`, vérifiées côté serveur avec `getUser()`. Les métadonnées de profil modifiables par un utilisateur ne donnent aucun droit.
 - Le fournisseur conserve nécessairement les comptes administrateurs, mots de passe hachés, sessions et événements techniques. Cette conservation distincte est nécessaire à l’authentification et ne change pas le fonctionnement local des formulaires publics.
-- Les formulaires publics ne transmettent toujours rien à l’administration. Les rubriques demandes/clients sont explicitement non connectées ; les compteurs sont « — », pas des volumes inventés.
+- Les formulaires publics ne transmettent toujours rien à l’administration. La rubrique demandes publiques reste non connectée. Un registre privé optionnel, activé séparément après migration et habilitation, gère maintenant les profils et opérations saisis par les collaborateurs ; sans source, les compteurs sont « — », pas des volumes inventés.
 - Les contenus sont inventoriés en lecture seule depuis le code. Les documents ouvrent leurs générateurs publics, sans archive des téléchargements.
 - Les paramètres permettent de préparer et exporter **localement** un JSON d’identité publique. L’export ne publie rien et ne contient aucun secret. Aucun bouton ne prétend sauvegarder un contenu sans adaptateur connecté.
 
@@ -69,3 +69,10 @@ Dépendances : `@supabase/ssr`, `@supabase/supabase-js`, `server-only` et les d�
 La landing `/espace-client` propose désormais le formulaire admin intégré, sans inscription admin ni modification de l’allowlist. Les cookies restent limités à `/admin`, même lorsqu’ils sont créés depuis la landing. Le service d’identité des clients est distinct et ne doit pas partager le projet admin ; voir [le guide du portail](client-portal.md).
 
 Les options d’écriture des cookies excluent le champ `name` réservé à la configuration du stockage SDK : chaque cookie de vérification PKCE ou fragment garde son nom propre dans Next.js. La connexion admin intégrée, l’isolation des cookies et la suite navigateur admin existante ont été revérifiées avec un fournisseur simulé ; les emails réels restent à valider.
+
+
+### Registre privé du groupe et MFA
+
+Le tableau de bord et les rubriques métiers peuvent utiliser le socle décrit dans [docs/group-finance.md](group-finance.md). Il ajoute sa migration PostgreSQL, ses rôles par espace, ses validations à deux personnes et ses contrôles MFA en base. Les données du groupe ne viennent pas des formulaires publics. Pour réutiliser cette partie, copier également `lib/group-finance/`, `components/group-finance/`, les actions/composants MFA et les migrations, puis refaire la recette des grants et habilitations dans le nouveau projet.
+
+Le provisionnement des identités Auth reste opéré dans le fournisseur sécurisé. Le bootstrap de groupe n’invente aucun compte admin, email, mot de passe, membre financier ou solde. Le retrait de l’allowlist de l’application ne remplace pas la désactivation des habilitations PostgreSQL déjà accordées.
