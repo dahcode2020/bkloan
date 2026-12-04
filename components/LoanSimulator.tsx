@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { useLoanClientReady, useLoanReducedMotion } from '@/lib/use-reduced-motion';
@@ -165,6 +166,11 @@ export default function LoanSimulator() {
               {exporting ? <motion.svg key="loading" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" animate={{ rotate: reducedMotion ? 0 : 360 }} transition={{ duration: reducedMotion ? 0 : 1, repeat: reducedMotion ? 0 : Infinity, ease: 'linear' }}><circle cx="12" cy="12" r="9" opacity="0.25" /><path d="M12 3a9 9 0 0 1 9 9" strokeLinecap="round" /></motion.svg> : <motion.svg key={exportStatus ? 'success' : 'download'} width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" initial={reducedMotion ? false : { opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={feedbackTransition}>{exportStatus ? <path d="m5 12 4 4L19 6" strokeLinecap="round" strokeLinejoin="round" /> : <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />}</motion.svg>}
             </motion.button>
             <p id="loan-privacy" className="mt-4 text-xs leading-relaxed text-white/65">Nom et email servent uniquement à personnaliser le PDF. Aucun envoi par email, aucune transmission ni conservation par le site. Le document est généré dans votre navigateur.</p>
+            <div className="mt-6 border-t border-white/15 pt-5">
+              <p className="mb-3 text-sm text-white/75">Prêt à préparer votre dossier ?</p>
+              <Link href="/demande" className="flex w-full items-center justify-center gap-3 rounded-[8px] border border-white/40 bg-white px-5 py-3 text-center font-bebas text-[24px] leading-tight text-[#1B1A1B] hover:bg-[#FD640F] hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Faire une demande <span aria-hidden="true">↗</span></Link>
+              <p className="mt-3 text-xs leading-relaxed text-white/65">Formulaire confidentiel, sans sauvegarde. Les paramètres seront à renseigner sur la page de demande.</p>
+            </div>
             <AnimatePresence initial={false}>{exportError && <motion.p key="pdf-error" role="alert" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={feedbackTransition} className="mt-4 text-sm text-orange-200">{exportError}</motion.p>}</AnimatePresence>
             <p role="status" aria-live="polite" className="mt-3 text-sm text-white/80"><AnimatePresence initial={false}>{exportStatus && <motion.span key="pdf-success" className="block" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={feedbackTransition}>{exportStatus}</motion.span>}</AnimatePresence></p>
           </motion.div>

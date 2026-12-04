@@ -1,9 +1,11 @@
 'use client';
 import React, { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { RollingNumber } from './RollingNumber';
 import { ColoredIcon } from './ColoredIcon';
+import FinancingHero from './FinancingHero';
 
 export const CapitalaHeader: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -11,9 +13,9 @@ export const CapitalaHeader: React.FC = () => {
   const [hoveredCard, setHoveredCard] = useState<number | null>(null);
   const brandLogoUrl = 'https://cdn.jiro.build/Capitala/All%20SVG/Capitala%20brand%20logo.svg';
   const headerBgImgUrl = 'https://cdn.jiro.build/Capitala/All%20Images/header%20bg.png';
-  const videoUrl = 'https://cdn.jiro.build/Capitala/All%20Images/capitala%20header%20video.mp4';
   const rightUpArrowUrl = 'https://cdn.jiro.build/Capitala/All%20SVG/right%20up.svg';
   const menuItems = [
+  {"label": "FAIRE UNE DEMANDE", "count": "↗", "href": "/demande"},
   {"label": "PRÊT & INVESTISSEMENT", "count": "01", "href": "#solutions"},
   {"label": "À PROPOS", "count": "02", "href": "#a-propos"},
   {"label": "SIMULER UN PRÊT", "count": "03", "href": "#simulateur"},
@@ -24,9 +26,10 @@ export const CapitalaHeader: React.FC = () => {
     <header className="relative w-full bg-[#FD640F] text-white pt-[24px] pb-[22px] 2xl:px-[64px] xl:px-[48px] lg:px-8 md:px-6 px-4 overflow-hidden min-h-screen flex flex-col justify-between">
       <div className="absolute inset-0 w-full h-full pointer-events-none z-0 bg-cover bg-center bg-no-repeat opacity-90 mix-blend-overlay" style={{ backgroundImage: `url("${headerBgImgUrl}")` }} />
       <div className="relative z-10 w-full flex flex-col justify-between flex-1">
-        <nav className="flex items-center justify-between w-full 2xl:mb-[96px] xl:mb-[80px] lg:mb-[64px] mb-[40px]">
-          <div className="flex items-center"><Image src={brandLogoUrl} alt="Capitala" width={160} height={32} className="h-[32px] w-auto object-contain" unoptimized referrerPolicy="no-referrer" /></div>
-          <button type="button" onClick={() => setIsMenuOpen(true)} aria-label="Ouvrir le menu de navigation" className="flex items-center gap-[8px] bg-transparent text-white border-none cursor-pointer group hover:opacity-90 transition-opacity py-1 px-2 rounded-md focus:outline-none focus:ring-2 focus:ring-white/40">
+        <nav className="flex flex-wrap gap-4 items-center justify-between w-full 2xl:mb-[96px] xl:mb-[80px] lg:mb-[64px] mb-[40px]">
+          <div className="order-1 flex items-center"><Image src={brandLogoUrl} alt="Capitala" width={160} height={32} className="h-[32px] w-auto object-contain" unoptimized referrerPolicy="no-referrer" /></div>
+          <Link href="/demande" className="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto inline-flex items-center justify-center gap-3 rounded-[8px] bg-[#1B1A1B] px-5 py-3 text-white font-bebas text-[22px] leading-tight tracking-wide hover:bg-white hover:text-[#1B1A1B] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Faire une demande <span aria-hidden="true">↗</span></Link>
+          <button type="button" onClick={() => setIsMenuOpen(true)} aria-label="Ouvrir le menu de navigation" className="order-2 sm:order-3 flex items-center gap-[8px] bg-transparent text-white border-none cursor-pointer group hover:opacity-90 transition-opacity py-1 px-2 rounded-md focus:outline-none focus:ring-2 focus:ring-white/40">
             <div className="w-[20px] h-[20px] flex flex-col justify-center gap-[4px]">
               <span className="w-full h-[2px] bg-white rounded-full transition-transform group-hover:scale-x-110" /><span className="w-full h-[2px] bg-white rounded-full transition-transform group-hover:scale-x-110" /><span className="w-full h-[2px] bg-white rounded-full transition-transform group-hover:scale-x-110" />
             </div>
@@ -66,15 +69,7 @@ export const CapitalaHeader: React.FC = () => {
               <div className="w-[26px] h-[26px] flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:translate-x-1"><svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26" fill="none"><g clipPath="url(#clip0_22150_142)"><path d="M22.3913 14.11L-0.0398496 13.7742M13.1849 23.3164C13.1849 23.3164 14.0869 21.1496 17.1556 18.0808C20.2244 15.012 22.3913 14.11 22.3913 14.11C22.3913 14.11 20.1965 13.1427 17.0344 9.98066C13.8723 6.8186 12.9051 4.6238 12.9051 4.6238" stroke="#FD640F" strokeWidth="2.83562" /></g><defs><clipPath id="clip0_22150_142"><rect width="26" height="26" fill="white" /></clipPath></defs></svg></div>
             </motion.button>
           </div>
-          <div className="relative w-full h-[464px] p-6 rounded-[24px] overflow-hidden flex flex-col justify-end items-start border border-white/10 shadow-2xl">
-            <motion.video initial={{ opacity: 0, scale: 1.05 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: false, amount: 0.15 }} transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }} src={videoUrl} autoPlay loop muted playsInline className="absolute inset-0 w-full h-full object-cover z-0" />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10 z-[1] pointer-events-none" />
-            <motion.div initial={{ opacity: 0, y: 35 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.15 }} transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1], delay: 0.15 }} className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 md:gap-[96px] w-full px-[24px] py-[20px] rounded-[20px] bg-[#1A1A1B]/30 backdrop-blur-md border border-white/15 shadow-lg">
-              <div className="absolute -top-[14px] left-[24px] inline-flex px-[14px] py-[3px] rounded-[99px] bg-white text-[#1A1A1B] text-[12px] sm:text-[13px] font-semibold tracking-wider uppercase font-inter shadow-sm z-20">FINANCEMENT</div>
-              <div className="flex flex-col items-start gap-[6px] flex-1 pt-1 md:pt-0"><h2 className="font-inter text-white text-[22px] sm:text-[26px] xl:text-[28px] 2xl:text-[32px] font-semibold leading-normal tracking-[-0.96px] m-0">Un financement pensé pour votre projet.</h2><p className="font-inter text-white/70 text-[15px] sm:text-[17px] xl:text-[18px] 2xl:text-[20px] font-normal leading-[140%] max-w-[568px] m-0">En France, en Europe et au-delà, chaque demande fait l’objet d’une étude selon les conditions et règles locales.</p></div>
-              <motion.button initial={{ opacity: 0, scale: 0.8 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: false, amount: 0.15 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: 0.25 }} type="button" className="w-[70px] h-[70px] flex items-center justify-center rounded-full bg-white text-[#1A1A1B] shrink-0 border-none cursor-pointer hover:scale-105 transition-transform duration-300 shadow-md group" aria-label="Découvrir les solutions de financement"><Image src={rightUpArrowUrl} alt="Flèche diagonale" width={40} height={40} className="w-[40px] h-[40px] transition-transform duration-300 group-hover:translate-x-[2px] group-hover:-translate-y-[2px]" unoptimized referrerPolicy="no-referrer" /></motion.button>
-            </motion.div>
-          </div>
+          <FinancingHero />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-[24px] w-full">
             <motion.div initial={{ opacity: 0, y: 40, scale: 0.96 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: false, amount: 0.15 }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0 }} onMouseEnter={() => setHoveredCard(1)} onMouseLeave={() => setHoveredCard(null)} className="flex justify-between items-end p-6 rounded-[20px] bg-[#EAE9E9] group cursor-pointer">
               <div className="flex flex-col items-start gap-[2px] flex-1"><div className="font-bebas text-[#1A1A1B] text-[48px] sm:text-[54px] 2xl:text-[62px] font-normal leading-[68px] tracking-[-1.24px]"><RollingNumber value="PRÊT" isHovered={hoveredCard === 1} /></div><div className="font-inter text-[#1A1A1B]/40 text-[16px] sm:text-[18px] 2xl:text-[20px] font-medium leading-[140%] uppercase">FINANCEMENT DE PROJETS</div></div>

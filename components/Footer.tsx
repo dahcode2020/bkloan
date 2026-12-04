@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 export default function Footer({ className }: { className?: string }) {
   const brandLogoUrl = 'https://cdn.jiro.build/Capitala/All%20SVG/Capitala%20brand%20logo.svg';
@@ -10,6 +11,7 @@ export default function Footer({ className }: { className?: string }) {
         <motion.div initial={{ opacity: 0, y: -30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.2 }} transition={{ duration: 0.6 }} className="flex items-center justify-between font-bebas text-[18px] tracking-wider uppercase mb-12 sm:mb-16 text-white/80"><span>SOLUTIONS</span><span className="w-2.5 h-2.5 bg-[#FC640F] inline-block rounded-xs" /></motion.div>
         <div className="grid grid-cols-2 gap-6 sm:gap-10 text-sm sm:text-base font-medium leading-relaxed overflow-hidden">
           <motion.div initial={{ opacity: 0, x: -40 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: false, amount: 0.2 }} transition={{ duration: 0.6, delay: 0.1 }} className="flex flex-col space-y-2 text-white/70">
+            <Link href="/demande" className="inline-flex w-fit items-center gap-2 rounded-lg bg-[#FC640F] px-4 py-3 font-bebas text-[22px] leading-tight text-white hover:bg-white hover:text-[#1B1A1B] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Faire une demande <span aria-hidden="true">↗</span></Link>
             <a href="#a-propos" className="hover:text-[#FC640F] transition-colors">Notre approche</a><a href="#solutions" className="hover:text-[#FC640F] transition-colors">Nos solutions</a><a href="#expertises" className="hover:text-[#FC640F] transition-colors">Nos expertises</a><a href="#simulateur" className="hover:text-[#FC640F] transition-colors">Simuler un prêt</a>
           </motion.div>
           <motion.div initial={{ opacity: 0, x: 40 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: false, amount: 0.2 }} transition={{ duration: 0.6, delay: 0.2 }} className="flex flex-col space-y-2 text-white/70">

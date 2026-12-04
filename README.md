@@ -84,3 +84,37 @@ Pour servir le build de production : `npm run build`, puis `npm start`.
 - EUR, USD, GBP et CHF : le barème porte sur le montant dans la devise choisie, sans conversion.
 - Nom et email servent uniquement à personnaliser le PDF dans le navigateur. Aucun envoi d’email ni stockage côté serveur.
 - Résultats indicatifs, hors frais et assurance. Les informations légales et les conditions commerciales restent à compléter avant publication publique.
+
+## Formulaire de demande (`/demande`)
+
+Le bouton **Faire une demande** de la section **Nos expertises** ouvre une page commune aux trois activités. L’utilisateur choisit Prêt, Investissement ou Crédit-bail. Le design de la section existante est conservé.
+
+- Identité, activité professionnelle, informations financières, revenus et charges mensuels, lieu/date et déclaration sur l’honneur.
+- Les champs professionnels non applicables, le numéro de sécurité sociale, l’IBAN et le SWIFT sont facultatifs. Format et clé de contrôle IBAN sont vérifiés si renseignés, sans vérification de l’existence du compte bancaire.
+- Montant, devise et durée pilotent les calculs de `lib/loan.ts`, identiques au simulateur. La grâce reste entièrement gratuite. Le nombre de mensualités payantes est distinct de la durée totale incluant la grâce. Pour investissement/crédit-bail, les chiffres sont explicitement une illustration de prêt, pas une offre ni des loyers contractuels.
+- **Voir l’aperçu** contrôle les données et la certification. **Modifier les informations** permet de reprendre la saisie sans perdre les valeurs.
+- **Télécharger le PDF** utilise jsPDF et les polices locales. **Imprimer / PDF** imprime uniquement le récapitulatif via les réglages du navigateur. Le document est confidentiel, non transmis et non signé électroniquement.
+- Aucune API de soumission, base de données, stockage local/session ou cookie de formulaire. Les valeurs sont seulement dans l’état React de cet onglet. Une actualisation efface la saisie. Un avertissement de sortie peut être affiché par le navigateur en cas de modifications. L’utilisateur peut aussi effacer explicitement la demande.
+- Les données ne sont pas ajoutées à l’URL ni aux requêtes réseau. Les seules ressources nécessaires au PDF sont le code et les polices du site. Les fichiers PDF, impressions, fonctions d’autoremplissage/restauration propres au navigateur et messages de la messagerie ne sont pas gérés par le site.
+
+### Messagerie : destinataire à définir
+
+L’utilisateur a choisi l’ouverture de **sa propre messagerie**, et non un service d’envoi serveur. Aucun expéditeur ne peut être imposé : l’utilisateur choisira son compte dans sa messagerie, puis devra joindre manuellement le PDF avant d’envoyer.
+
+`APPLICATION_RECIPIENT` dans `lib/application.ts` reste vide jusqu’à validation de l’adresse destinataire. Le bouton est donc **désactivé**, avec une explication visible ; aucun faux succès n’est affiché. Après configuration, le lien `mailto:` n’inclura aucune information personnelle du formulaire, seulement un objet et un message génériques. Il n’attache pas automatiquement le PDF.
+
+### Vérifications du formulaire
+
+`tests/application.test.ts` couvre les champs obligatoires, les trois expertises, la certification, dates/email/téléphone, valeurs financières, IBAN/SWIFT, calculs partagés, récapitulatif et PDF multipage avec accents. Contrôles complémentaires effectués dans un navigateur sur le build de production : lien de navigation, validation, modification depuis l’aperçu, grâce de 36 mois au-dessus de 10 millions, téléchargement réel du PDF, impression, absence de débordement à 375 px, stockage local/session vide et absence de requête contenant les données saisies, remise à zéro à l’actualisation.
+
+## Bloc financement à l’accueil
+
+Le bloc « Un financement pensé pour votre projet » utilise désormais `components/FinancingHero.tsx` : hauteur minimale de **640 px sur ordinateur**, **600 à 620 px sur mobile/tablette**, arrondis de 28 px et titre Bebas Neue dans l’esprit de la section « Notre approche ». Le reste de l’accueil est conservé. La flèche du bloc ouvre `/demande`.
+
+L’ancienne vidéo externe de cotations boursières est remplacée par une **image de réunion de travail générée par IA**, animée par un mouvement de caméra lent. Les personnes ne bougent pas : il ne s’agit pas d’une vidéo générative de personnes en action ni de collaborateurs réels de Capitala.
+
+- `public/media/financing-workspace.jpg` : visuel source et image de repli locale.
+- `public/media/financing-workspace.mp4` : boucle de 12 secondes, 1600 × 900, H.264/yuv420p, sans audio, environ 1,3 Mo, lecture progressive (`faststart`).
+- `scripts/render-financing-video.py` : reproduction de l’animation avec FFmpeg/libx264, sans dépendance de compilation ajoutée à Next.js. Utiliser `FFMPEG_BIN=/chemin/ffmpeg python scripts/render-financing-video.py` si FFmpeg n’est pas sur le PATH. Le fichier MP4 est déjà fourni : aucun rendu vidéo n’est nécessaire dans Bolt ou Vercel.
+
+Le visiteur peut mettre l’animation en pause ou la relancer. La lecture s’arrête hors écran et dans un onglet masqué. Si la préférence système de réduction des animations est active, l’image fixe est affichée et la vidéo n’est chargée qu’après une action explicite. L’image reste disponible si la lecture automatique est bloquée ou si la vidéo échoue. Les contrôles sont utilisables au clavier et le caractère illustratif du visuel est indiqué sur le bloc.
