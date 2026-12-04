@@ -107,14 +107,16 @@ L’utilisateur a choisi l’ouverture de **sa propre messagerie**, et non un se
 
 `tests/application.test.ts` couvre les champs obligatoires, les trois expertises, la certification, dates/email/téléphone, valeurs financières, IBAN/SWIFT, calculs partagés, récapitulatif et PDF multipage avec accents. Contrôles complémentaires effectués dans un navigateur sur le build de production : lien de navigation, validation, modification depuis l’aperçu, grâce de 36 mois au-dessus de 10 millions, téléchargement réel du PDF, impression, absence de débordement à 375 px, stockage local/session vide et absence de requête contenant les données saisies, remise à zéro à l’actualisation.
 
-## Bloc financement à l’accueil
+## Carrousel de financement à l’accueil
 
-Le bloc « Un financement pensé pour votre projet » utilise désormais `components/FinancingHero.tsx` : hauteur minimale de **640 px sur ordinateur**, **600 à 620 px sur mobile/tablette**, arrondis de 28 px et titre Bebas Neue dans l’esprit de la section « Notre approche ». Le reste de l’accueil est conservé. La flèche du bloc ouvre `/demande`.
+`components/FinancingHero.tsx` remplace la vidéo par trois photos illustratives générées par IA : dossier de prêt, projet d’investissement et équipements professionnels. Les photos occupent **toute la surface du bloc, sur 90 % de la hauteur de l’écran** (minimum 640 px), avec des arrondis de 28 px dans l’esprit de « Notre approche ». Le grand panneau opaque est supprimé : une légende sur dégradé reste en bas, avec un lien vers `/demande`.
 
-L’ancienne vidéo externe de cotations boursières est remplacée par une **image de réunion de travail générée par IA**, animée par un mouvement de caméra lent. Les personnes ne bougent pas : il ne s’agit pas d’une vidéo générative de personnes en action ni de collaborateurs réels de Capitala.
+- Photos locales dans `public/media/financing-{workspace,investment,equipment}.jpg`, sans hébergeur externe ; chaque photo pèse moins de 500 Ko.
+- Configuration et textes dans `lib/financing-slides.ts`.
+- Défilement automatique toutes les 6 secondes avec transition en fondu ; flèches, indicateurs directs, touches gauche/droite et balayage tactile.
+- Pause au survol, lorsque le carrousel contient le focus, hors écran et dans un onglet masqué. Une navigation manuelle met le défilement en pause jusqu’à sa réactivation.
+- La préférence système de réduction des mouvements désactive le défilement automatique et le fondu ; la navigation manuelle reste disponible.
+- Boutons de 44 px minimum et noms accessibles ; une image de repli est prévue si une photo secondaire échoue.
+- Les scènes sont fictives et ne représentent pas une équipe réelle de Capitala. Le caractère généré des images est indiqué sur le bloc.
 
-- `public/media/financing-workspace.jpg` : visuel source et image de repli locale.
-- `public/media/financing-workspace.mp4` : boucle de 12 secondes, 1600 × 900, H.264/yuv420p, sans audio, environ 1,3 Mo, lecture progressive (`faststart`).
-- `scripts/render-financing-video.py` : reproduction de l’animation avec FFmpeg/libx264, sans dépendance de compilation ajoutée à Next.js. Utiliser `FFMPEG_BIN=/chemin/ffmpeg python scripts/render-financing-video.py` si FFmpeg n’est pas sur le PATH. Le fichier MP4 est déjà fourni : aucun rendu vidéo n’est nécessaire dans Bolt ou Vercel.
-
-Le visiteur peut mettre l’animation en pause ou la relancer. La lecture s’arrête hors écran et dans un onglet masqué. Si la préférence système de réduction des animations est active, l’image fixe est affichée et la vidéo n’est chargée qu’après une action explicite. L’image reste disponible si la lecture automatique est bloquée ou si la vidéo échoue. Les contrôles sont utilisables au clavier et le caractère illustratif du visuel est indiqué sur le bloc.
+L’ancien MP4 et son script de rendu sont supprimés : aucun moteur vidéo ni FFmpeg n’est requis.
