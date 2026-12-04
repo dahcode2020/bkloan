@@ -1,0 +1,150 @@
+'use client';
+
+import Link from 'next/link';
+import { BRAND } from '@/lib/brand';
+import { BrandContact, BrandWordmark } from './BrandIdentity';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { APPLICATION_GROUPS, APPLICATION_RECIPIENT, CERTIFICATION, CREDIT_NOTICE, EXPERTISES, applicationSections, creditRows, localDate, validateApplication, type ApplicationValues } from '@/lib/application';
+import { calculateLoan, CURRENCIES, MAX_AMOUNT, MAX_REPAYMENT_MONTHS, MIN_AMOUNT, type Currency } from '@/lib/loan';
+import { useLoanClientReady } from '@/lib/use-reduced-motion';
+
+const initialValues: ApplicationValues = { expertise: 'Prêt', amount: '25000', repaymentMonths: '60', currency: 'EUR', income: '0', otherIncome: '0', expenses: '0' };
+const inputClass = 'w-full min-w-0 rounded-lg border border-black/15 bg-white px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-[#FD640F]';
+const actionClass = 'inline-flex justify-center items-center rounded-lg bg-[#1B1A1B] text-white px-6 py-3 font-medium hover:bg-[#FD640F] transition-colors disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FD640F]';
+
+export default function ApplicationForm() {
+  const [values, setValues] = useState<ApplicationValues>(initialValues);
+  const [certified, setCertified] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [preview, setPreview] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [today, setToday] = useState('');
+  const heading = useRef<HTMLHeadingElement>(null);
+  const errorSummary = useRef<HTMLDivElement>(null);
+  const ready = useLoanClientReady();
+  useEffect(() => { const date = localDate(); setToday(date); setValues(previous => ({ ...previous, date })); }, []);
+  useEffect(() => {
+    if (preview) heading.current?.focus();
+  }, [preview]);
+  useEffect(() => {
+    if (Object.keys(errors).length) errorSummary.current?.focus();
+  }, [errors]);
+  useEffect(() => {
+    const dirty = Object.keys(values).some(key => key !== 'date' && values[key] !== (initialValues[key] || '')) || certified;
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [values, certified]);
+  function change(key: string, value: string) {
+    setValues(previous => ({ ...previous, [key]: value }));
+    setMessage('');
+  }
+  let simulation = null;
+  let creditError = '';
+  try { simulation = calculateLoan({ amount: Number(values.amount), repaymentMonths: Number(values.repaymentMonths), currency: values.currency as Currency }); }
+  catch (error) { creditError = (error as Error).message; }
+  function showPreview(event: FormEvent) {
+    event.preventDefault();
+    const nextErrors = validateApplication(values, certified);
+    setErrors(nextErrors);
+    if (!Object.keys(nextErrors).length) { setPreview(true); setMessage(''); window.scrollTo({ top: 0, behavior: 'instant' }); }
+  }
+  async function download() {
+    if (busy || !preview || Object.keys(validateApplication(values, certified)).length) return;
+    setBusy(true); setMessage('Création du PDF dans votre navigateur…');
+    try {
+      const [{ buildApplicationPdf }, { loadPdfFonts }] = await Promise.all([import('@/lib/application-pdf'), import('@/lib/loan-pdf')]);
+      const pdf = buildApplicationPdf(values, await loadPdfFonts());
+      pdf.save(BRAND.downloads.application);
+      setMessage('PDF préparé. Retrouvez-le dans vos téléchargements. Aucun envoi n’a été effectué.');
+    } catch { setMessage('Le PDF n’a pas pu être créé. Réessayez ou utilisez « Imprimer » puis « Enregistrer au format PDF ».'); }
+    finally { setBusy(false); }
+  }
+  function reset() {
+    if (!window.confirm('Effacer toutes les informations de cette demande ? Cette action est irréversible.')) return;
+    setValues({ ...initialValues, date: localDate() }); setCertified(false); setPreview(false); setErrors({}); setMessage('Formulaire effacé.');
+  }
+  return <main className="application-page min-h-screen bg-[#F7F7F7] font-sans text-[#1B1A1B]">
+    <header className="application-toolbar border-b border-black/10 bg-white px-6 py-5 sm:px-12 flex flex-wrap items-center justify-between gap-4">
+      <Link href="/" className="font-bebas text-4xl"><BrandWordmark /></Link>
+      <Link href="/#expertises" className="underline underline-offset-4">← Retour aux expertises</Link>
+    </header>
+    <div className="mx-auto max-w-5xl px-5 py-12 sm:px-10 sm:py-16">
+      <p className="application-toolbar text-sm uppercase tracking-wider text-[#BF4700]">Prêt · Investissement · Crédit-bail</p>
+      <h1 ref={heading} tabIndex={-1} className="font-bebas text-5xl sm:text-7xl leading-none mt-4 mb-6 outline-none">{preview ? 'Aperçu de votre demande' : 'Faire une demande'}</h1>
+      <p className="application-toolbar max-w-3xl text-black/65 leading-relaxed mb-6">Complétez votre dossier, vérifiez les informations puis téléchargez votre PDF. Ceci est une préparation de demande, pas un accord de financement.</p>
+      <aside className="application-toolbar rounded-xl border border-orange-200 bg-orange-50 p-5 mb-8 text-sm leading-relaxed">
+        <strong>Confidentialité : aucune sauvegarde par le site.</strong> Vos informations restent uniquement en mémoire dans cet onglet, sans base de données, stockage local, cookies de formulaire ni transmission au serveur. Une actualisation ou la fermeture de la page les efface. Ne saisissez pas de données sensibles sur un appareil partagé. Les fichiers téléchargés, impressions et emails restent sous votre responsabilité.
+      </aside>
+      <nav aria-label="Informations juridiques du formulaire" className="application-toolbar mb-6 flex flex-wrap gap-4 text-sm"><Link href="/mentions-legales#donnees-personnelles" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Données personnelles (nouvel onglet)</Link><Link href="/conditions-utilisation" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">Conditions d’utilisation (nouvel onglet)</Link></nav>
+      <BrandContact className="mb-8 border-b border-black/10 pb-6 text-black/65" />
+      {!preview ? <form noValidate autoComplete="off" onSubmit={showPreview}>
+        <fieldset disabled={!ready} className="min-w-0 space-y-7">
+          <legend className="sr-only">Demande de financement</legend>
+          {Object.keys(errors).length > 0 && <div ref={errorSummary} tabIndex={-1} role="alert" className="rounded-xl border border-red-700 bg-white p-5 outline-none">
+            <p className="font-semibold mb-2">Veuillez corriger les champs suivants :</p>
+            <ul className="list-disc pl-5">{Object.entries(errors).map(([key, error]) => <li key={key}><a href={`#${key}`} className="underline">{APPLICATION_GROUPS.flatMap(group => group.fields).find(field => field.key === key)?.label || ({ expertise: 'Expertise', credit: 'Informations sur le crédit', certified: 'Déclaration' }[key])} : {error}</a></li>)}</ul>
+          </div>}
+          <section className="rounded-2xl bg-white p-6 sm:p-8">
+            <h2 className="font-bebas text-3xl mb-4">Votre projet</h2>
+            <label htmlFor="expertise" className="block text-sm mb-2">Expertise souhaitée *</label>
+            <select id="expertise" value={values.expertise} required onChange={event => change('expertise', event.target.value)} className={inputClass}>{EXPERTISES.map(item => <option key={item}>{item}</option>)}</select>
+            <p className="text-xs text-black/60 mt-3">* Champs obligatoires. Les champs marqués « facultatif / si applicable » peuvent rester vides, notamment si vous n’exercez pas d’activité professionnelle.</p>
+          </section>
+          {APPLICATION_GROUPS.map((group, index) => <div key={group.title} className="space-y-7">
+            {index === 2 && <section id="credit" tabIndex={-1} className="rounded-2xl bg-[#1B1A1B] p-6 sm:p-8 text-white">
+              <h2 className="font-bebas text-3xl mb-5">Informations sur le crédit</h2>
+              <div className="grid sm:grid-cols-3 gap-4 text-[#1B1A1B]">
+                <label className="text-sm"><span className="block text-white mb-2">Montant *</span><input aria-describedby="credit-help credit-error" name="amount" required type="number" min={MIN_AMOUNT} max={MAX_AMOUNT} step="1" value={values.amount} onChange={event => change('amount', event.target.value)} className={inputClass} /></label>
+                <label className="text-sm"><span className="block text-white mb-2">Devise *</span><select name="currency" value={values.currency} onChange={event => change('currency', event.target.value)} className={inputClass}>{CURRENCIES.map(currency => <option key={currency}>{currency}</option>)}</select></label>
+                <label className="text-sm"><span className="block text-white mb-2">Remboursement en mois *</span><input aria-describedby="credit-help credit-error" name="repaymentMonths" required type="number" min="1" max={MAX_REPAYMENT_MONTHS} step="1" value={values.repaymentMonths} onChange={event => change('repaymentMonths', event.target.value)} className={inputClass} /></label>
+              </div>
+              <p id="credit-help" className="text-xs text-white/70 mt-3">Montant entier à partir de 5 000 ; remboursement de 1 à 360 mois hors grâce. Taux et grâce automatiques, selon le barème du simulateur.</p>
+              <p id="credit-error" role="status" className="text-sm mt-3 text-orange-200">{creditError}</p>
+              {simulation && <dl className="mt-4 divide-y divide-white/15">{creditRows(simulation).slice(3).map(([label, value]) => <div key={label} className="flex flex-col sm:flex-row sm:justify-between gap-2 py-3 text-sm"><dt className="text-white/70">{label}</dt><dd className="font-medium sm:text-right">{value}</dd></div>)}</dl>}
+              <p className="text-xs leading-relaxed text-white/70 mt-4">{CREDIT_NOTICE}</p>
+            </section>}
+            <section className="rounded-2xl bg-white p-6 sm:p-8">
+              <h2 className="font-bebas text-3xl mb-5">{group.title}</h2>
+              {index === 2 && <p className="text-sm text-black/60 mb-5">Tous les revenus et charges sont exprimés dans la devise choisie ({values.currency}). IBAN et SWIFT sont facultatifs à ce stade. Le numéro de sécurité sociale est également facultatif : ne le renseignez que si sa nécessité vous a été expliquée.</p>}
+              <div className="grid sm:grid-cols-2 gap-5">{group.fields.map(field => <div key={field.key} className="min-w-0">
+                <label htmlFor={field.key} className="block text-sm mb-2">{field.label} {field.optional ? <span className="text-black/50">(facultatif / si applicable)</span> : '*'}</label>
+                {field.options ? <select id={field.key} name={field.key} required={!field.optional} value={values[field.key] || ''} onChange={event => change(field.key, event.target.value)} className={inputClass} aria-invalid={!!errors[field.key]} aria-describedby={errors[field.key] ? `${field.key}-error` : undefined}>
+                  <option value="">Sélectionner</option>{field.options.map(option => <option key={option}>{option}</option>)}
+                </select> : <input id={field.key} name={field.key} type={field.type || 'text'} required={!field.optional} maxLength={field.maxLength || 254} min={field.type === 'number' ? 0 : field.type === 'date' ? '1900-01-01' : undefined} max={field.type === 'date' ? today || undefined : field.type === 'number' ? 1e12 : undefined} step={field.type === 'number' ? '0.01' : undefined} value={values[field.key] || ''} onChange={event => change(field.key, event.target.value)} className={inputClass} aria-invalid={!!errors[field.key]} aria-describedby={errors[field.key] ? `${field.key}-error` : undefined} />}
+                {errors[field.key] && <p id={`${field.key}-error`} className="mt-2 text-sm text-red-700">{errors[field.key]}</p>}
+              </div>)}</div>
+            </section>
+          </div>)}
+          <div className="rounded-xl bg-white p-6">
+            <label className="flex items-start gap-3"><input id="certified" type="checkbox" checked={certified} onChange={event => setCertified(event.target.checked)} required aria-invalid={!!errors.certified} aria-describedby={errors.certified ? 'certified-error' : undefined} className="mt-1 h-5 w-5 shrink-0 accent-[#FD640F]" /><span className="text-sm leading-relaxed">{CERTIFICATION} *</span></label>
+            {errors.certified && <p id="certified-error" className="text-red-700 text-sm mt-3">{errors.certified}</p>}
+            <p className="mt-3 text-xs text-black/60">Cette déclaration accompagnera le document. Elle n’est pas une signature électronique certifiée. Aucune vérification n’a lieu tant que vous n’avez pas transmis le dossier à un destinataire.</p>
+          </div>
+          <div className="flex flex-wrap gap-3"><button type="submit" className={`${actionClass} !bg-[#FD640F]`}>Voir l’aperçu</button><button type="button" onClick={reset} className={actionClass}>Effacer le formulaire</button></div>
+        </fieldset>
+      </form> : <>
+        <div className="application-preview space-y-6">
+          <p className="text-sm text-black/60">Document confidentiel — demande non transmise.</p>
+          {applicationSections(values).map(section => <section key={section.title} className="rounded-2xl bg-white p-6 sm:p-8">
+            <h2 className="font-bebas text-3xl mb-4">{section.title}</h2>
+            <dl className="divide-y divide-black/10">{section.rows.map(([label, value]) => <div key={label} className="grid sm:grid-cols-2 gap-2 py-3 text-sm"><dt className="text-black/60">{label}</dt><dd className="font-medium whitespace-pre-wrap break-words min-w-0">{value}</dd></div>)}</dl>
+          </section>)}
+          <section className="rounded-xl bg-white p-6 text-sm leading-relaxed"><p>{CERTIFICATION}</p><p className="mt-2 font-semibold">Déclaration acceptée. Ne constitue pas une signature électronique certifiée.</p><p className="mt-4 text-black/60">{CREDIT_NOTICE}</p></section>
+        </div>
+        <div className="application-toolbar mt-8 space-y-5">
+          <div className="flex flex-wrap gap-3"><button type="button" disabled={busy} onClick={() => { setPreview(false); setMessage(''); }} className={actionClass}>Modifier les informations</button><button type="button" disabled={busy} onClick={download} className={`${actionClass} !bg-[#FD640F]`}>{busy ? 'Création du PDF…' : 'Télécharger le PDF'}</button><button type="button" onClick={() => window.print()} className={actionClass}>Imprimer / PDF</button></div>
+          <section className="rounded-xl border border-black/10 bg-white p-5 text-sm leading-relaxed">
+            <h2 className="font-semibold mb-2">Envoyer avec ma messagerie</h2>
+            <p id="email-help">L’adresse destinataire n’est pas encore configurée : l’envoi est désactivé. Le site n’envoie aucun email. Une fois activée, cette option ouvrira votre messagerie ; choisissez votre compte expéditeur et joignez manuellement le PDF téléchargé. Aucun dossier n’est envoyé tant que vous ne le confirmez pas dans votre messagerie.</p>
+            <button type="button" disabled={!APPLICATION_RECIPIENT} aria-describedby="email-help" className={`${actionClass} mt-4`} onClick={() => { window.location.href = `mailto:${encodeURIComponent(APPLICATION_RECIPIENT)}?subject=${encodeURIComponent(`Demande de financement — ${BRAND.name}`)}&body=${encodeURIComponent('Bonjour, veuillez trouver mon dossier en pièce jointe.\n\nPensez à joindre le PDF avant l’envoi.')}`; }}>Ouvrir ma messagerie</button>
+          </section>
+          <button type="button" disabled={busy} onClick={reset} className="text-sm underline underline-offset-4">Effacer toutes mes informations</button>
+        </div>
+      </>}
+      <p role="status" aria-live="polite" className="application-toolbar mt-5 text-sm">{message}</p>
+    </div>
+  </main>;
+}

@@ -1,0 +1,80 @@
+'use server';
+import { cookies } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { normalizeEmail } from '../admin/security';
+import { createClientAuthClient, requireClient } from './auth';
+import { clientCookieWriteOptions, clientRegistrationPolicyReady, getClientAuthConfig } from './auth-config';
+import { isConfirmedClient, safeCaptchaToken, validClientCredentials } from './security';
+export interface ClientActionState { error?: string; success?: string; }
+const unavailable = 'Le service de connexion client n’est pas encore configuré.';
+
+export async function signInClient(_previous: ClientActionState, form: FormData): Promise<ClientActionState> {
+  const config = getClientAuthConfig(); const client = await createClientAuthClient();
+  if (!config || !client) return { error: unavailable };
+  const email = normalizeEmail(String(form.get('email') || ''));
+  const password = String(form.get('password') || '');
+  const captchaToken = safeCaptchaToken(form.get('captchaToken'));
+  const generic = 'Connexion impossible. Vérifiez votre email, sa confirmation et votre mot de passe, ou réessayez plus tard.';
+  if (!email || email.length > 254 || !password || password.length > 1024 || (config.captchaSiteKey && !captchaToken)) return { error: generic };
+  // The identity provider verifies Turnstile server-side. Never consume the same
+  // single-use token locally first; native CAPTCHA must be enabled at the provider.
+  try {
+    const { data, error } = await client.auth.signInWithPassword({ email, password, options: { captchaToken } });
+    if (error || !isConfirmedClient(data.user)) {
+      if (data.session) await client.auth.signOut({ scope: 'local' });
+      return { error: generic };
+    }
+  } catch { return { error: generic }; }
+  redirect('/espace-client/compte');
+}
+
+export async function registerClient(_previous: ClientActionState, form: FormData): Promise<ClientActionState> {
+  const config = getClientAuthConfig();
+  if (!config || !config.signupEnabled) return { error: 'L’inscription publique n’est pas encore activée.' };
+  const email = normalizeEmail(String(form.get('email') || ''));
+  const password = String(form.get('password') || '');
+  const captchaToken = safeCaptchaToken(form.get('captchaToken'));
+  if (!validClientCredentials(email, password) || password !== form.get('confirmation')) return { error: 'Indiquez un email valide, un mot de passe de 12 à 128 caractères et une confirmation identique.' };
+  if (form.get('acknowledgement') !== 'on') return { error: 'Veuillez confirmer avoir compris la portée de ce compte d’accès.' };
+  if (!captchaToken) return { error: 'Veuillez terminer la vérification anti-robot.' };
+  if (!await clientRegistrationPolicyReady(config)) return { error: 'L’inscription est indisponible : la confirmation email et les paramètres du service doivent être validés par le propriétaire.' };
+  const client = await createClientAuthClient();
+  try {
+    const { data, error } = await client!.auth.signUp({ email, password, options: { emailRedirectTo: `${config.siteUrl}/espace-client/auth/retour`, captchaToken } });
+    if (data.session) { await client!.auth.signOut({ scope: 'local' }); return { error: 'L’inscription doit nécessiter une confirmation email. Contactez le propriétaire du site.' }; }
+    if (error) return { error: 'Impossible de traiter cette inscription. Réessayez plus tard ou utilisez la récupération de mot de passe si vous disposez déjà d’un compte.' };
+  } catch { return { error: 'Le service d’inscription est momentanément indisponible.' }; }
+  return { success: 'Si cette adresse peut être inscrite, un email de confirmation vous sera envoyé. Consultez vos courriers indésirables et ouvrez le lien dans ce même navigateur. Aucun droit administrateur n’est créé.' };
+}
+
+export async function requestClientRecovery(_previous: ClientActionState, form: FormData): Promise<ClientActionState> {
+  const config = getClientAuthConfig(); const client = await createClientAuthClient();
+  if (!config || !client) return { error: unavailable };
+  const email = normalizeEmail(String(form.get('email') || ''));
+  const captchaToken = safeCaptchaToken(form.get('captchaToken'));
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || (config.captchaSiteKey && !captchaToken)) return { error: 'Renseignez un email valide et terminez la vérification anti-robot si elle est affichée.' };
+  try { await client.auth.resetPasswordForEmail(email, { redirectTo: `${config.siteUrl}/espace-client/auth/retour?flow=recovery`, captchaToken }); } catch { /* Deliberately generic. */ }
+  return { success: 'Si cette adresse possède un compte et si l’envoi est disponible, un lien de récupération vous sera envoyé. Ouvrez-le dans ce même navigateur.' };
+}
+
+export async function signOutClient() {
+  const config = getClientAuthConfig();
+  try { await (await createClientAuthClient())?.auth.signOut({ scope: 'local' }); } catch { /* Clear the scoped browser session even during provider failure. */ }
+  if (config) { const jar = await cookies(); for (const cookie of jar.getAll()) if (cookie.name === config.cookieName || cookie.name.startsWith(`${config.cookieName}.`) || cookie.name.startsWith(`${config.cookieName}-`)) jar.set(cookie.name, '', clientCookieWriteOptions(config, { maxAge: 0 })); }
+  redirect('/espace-client#connexion');
+}
+
+export async function updateClientPassword(_previous: ClientActionState, form: FormData): Promise<ClientActionState> {
+  await requireClient();
+  const password = String(form.get('password') || '');
+  if (password.length < 12 || password.length > 128 || password !== form.get('confirmation')) return { error: 'Choisissez un mot de passe de 12 à 128 caractères et une confirmation identique.' };
+  const client = await createClientAuthClient();
+  try {
+    const { data: assurance, error: assuranceError } = await client!.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assuranceError || (assurance?.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2')) return { error: 'Validez votre second facteur dans la rubrique Sécurité avant de modifier le mot de passe.' };
+    const { error } = await client!.auth.updateUser({ password });
+    if (error) return { error: 'Modification impossible. Le lien ou la politique du mot de passe doit être vérifié.' };
+    await client!.auth.signOut({ scope: 'global' });
+  } catch { return { error: 'Le service est momentanément indisponible.' }; }
+  redirect('/espace-client?password=updated#connexion');
+}
