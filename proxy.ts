@@ -5,8 +5,9 @@ import { clientCookieOptions, clientCookieWriteOptions, getClientAuthConfig } fr
 
 /** Refresh only the matching identity tenant’s cookies. Page/data/action guards perform authorization independently. */
 export async function proxy(request: NextRequest) {
+  const demoPortal = request.nextUrl.pathname === '/demo-admin' || request.nextUrl.pathname.startsWith('/demo-admin/');
   const clientPortal = request.nextUrl.pathname.startsWith('/espace-client');
-  const adminConfig = clientPortal ? null : getAdminAuthConfig();
+  const adminConfig = clientPortal || demoPortal ? null : getAdminAuthConfig();
   const clientConfig = clientPortal ? getClientAuthConfig() : null;
   const config = adminConfig || clientConfig;
   const cookieOptions = adminConfig ? adminCookieOptions(adminConfig) : clientConfig ? clientCookieOptions(clientConfig) : undefined;
@@ -14,7 +15,7 @@ export async function proxy(request: NextRequest) {
   response.headers.set('Cache-Control', 'private, no-store, max-age=0');
   response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
   response.headers.set('Referrer-Policy', 'no-referrer');
-  const publicLanding = request.nextUrl.pathname === '/espace-client';
+  const publicLanding = request.nextUrl.pathname === '/espace-client' || demoPortal;
   if (!publicLanding) response.headers.set('X-Frame-Options', 'DENY');
   response.headers.set('Content-Security-Policy', `${publicLanding ? "frame-ancestors 'self' https://arena.ai https://*.arena.ai" : "frame-ancestors 'none'"}; form-action 'self'; base-uri 'self'; object-src 'none'`);
   if (!config) return response;
@@ -40,4 +41,4 @@ export async function proxy(request: NextRequest) {
   for (const name of ['Cache-Control', 'X-Robots-Tag', 'Referrer-Policy', 'X-Frame-Options', 'Content-Security-Policy']) { const value = response.headers.get(name); if (value) next.headers.set(name, value); }
   return next;
 }
-export const config = { matcher: ['/admin/:path*', '/espace-client/:path*'] };
+export const config = { matcher: ['/admin/:path*', '/espace-client/:path*', '/demo-admin/:path*'] };

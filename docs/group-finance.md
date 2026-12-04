@@ -68,3 +68,9 @@ Tests automatiques PostgreSQL WASM/PGlite : migration appliquée, tables inacces
 ### Recette locale effectuée
 
 Build de production et TypeScript réussis ; suite incluant l’exécution de la migration dans PostgreSQL WASM. Dans un processus isolé de recette, un fournisseur Auth simulé a été relié à **cette même migration réelle**, sans remplacer les décisions métier SQL : création d’un profil, activation par un validateur, compte à solde nul, saisie d’une entrée, bouton d’auto-approbation désactivé, approbation par un autre compte, solde exact, audit, téléchargement CSV et PDF, refus du non-membre et de l’espace interne sans MFA. Affichage mobile sans débordement et navigation des rubriques vérifiés ; service normal sans configuration toujours verrouillé. Le processus de recette a été arrêté ; aucun compte ou jeu financier de démonstration n’est incorporé à l’application. Les vrais services Auth/TOTP/SMTP/Supabase et les accès multi-connexion restent à recetter.
+
+## Visite publique de suivi des implémentations
+
+Pour consulter les écrans sans configurer d’identités, ouvrir `/demo-admin`. Deux accès de présentation publics sont affichés : `admin.demo@helvetiaflow.test` et `validateur.demo@helvetiaflow.test`, mot de passe commun `Demo-Helvetia-2026!`. Ne pas les provisionner chez Auth, les ajouter à l’allowlist ou les réutiliser comme de vrais accès.
+
+Cette visite est **en lecture seule** et isolée du registre : aucune création ou validation n’est exécutée, aucun token/cookie/session n’est délivré, et aucun exemple ne devient une donnée de production. Les profils et chiffres fictifs sont explicitement étiquetés ; les vues partagées suivent l’évolution du registre implémenté. Les parties non activées restent signalées. Pour réellement tester une mutation, utiliser l’espace sandbox habilité avec deux identités distinctes, pas ces identifiants publics.

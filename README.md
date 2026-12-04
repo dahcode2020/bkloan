@@ -190,3 +190,17 @@ Les rôles sont contrôlés en base (propriétaire/opérateur/validateur/lecture
 **Non activé par défaut et non configuré à distance par le code** : appliquer `supabase/migrations/202611300001_group_finance.sql` dans le projet d’identité **admin**, provisionner deux identités distinctes et les espaces via la procédure sécurisée, puis activer `GROUP_FINANCE_ENABLED`. Les données ne sont pas locales au navigateur : elles sont conservées dans PostgreSQL/Supabase configuré par le propriétaire. Un usage intranet/hors ligne nécessite un hébergement adapté ; un groupe privé n’implique pas automatiquement une architecture hors ligne.
 
 Les cartes, IBAN, paiements/virements externes et la diffusion des notifications ne sont pas raccordés. La gestion complète des crédits/échéances/remboursements et les plafonds/frais/change paramétrables restent à construire. Les notifications sont des **brouillons uniquement** ; le KYC est une décision manuelle sans dépôt documentaire. Aucune conformité bancaire n’est affirmée. Voir **[activation, périmètre exact et recette](docs/group-finance.md)**.
+
+## Accès fictifs pour consulter l’administration
+
+Une visite publique **en lecture seule** est disponible à `/demo-admin`, également liée depuis la connexion admin et le sélecteur Administration de l’espace client. Elle ne nécessite aucune configuration Supabase.
+
+- Administrateur fictif : `admin.demo@helvetiaflow.test`
+- Validateur fictif : `validateur.demo@helvetiaflow.test`
+- Mot de passe public commun : `Demo-Helvetia-2026!`
+
+Ces valeurs ne sont pas des secrets et **ne fonctionnent pas sur l’administration réelle**. Le formulaire ne crée ni cookie, ni session Auth, ni stockage navigateur ; le contrôle des identifiants est seulement une porte de présentation vers des données publiques synthétiques. Une actualisation ou la fermeture de la visite réinitialise cet accès.
+
+La démo partage les vues du registre actuel : tableau de bord, membres, comptes, opérations, validations, journal et autres rubriques. Les données d’exemple sont centralisées dans `lib/demo-admin/data.ts` et ne servent jamais de repli à une source de production absente. Les formulaires de mutation sont désactivés ; leur gestionnaire de démonstration reste local et sans effet, même après réactivation manuelle du bouton dans le navigateur. Aucun appel Auth/RPC n’est émis. Les exports éventuels ne contiennent que les exemples fictifs ; MFA et administration du site sont présentés sans simuler d’activation réelle.
+
+Ne jamais utiliser de vrais identifiants ou renseignements dans cette visite. Les rôles, migrations, TOTP et gardes de `/admin` restent inchangés. Les parcours avec écritures réelles de test se font uniquement dans un espace sandbox Supabase configuré et habilité selon `docs/group-finance.md`.
