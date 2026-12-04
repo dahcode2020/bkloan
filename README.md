@@ -166,9 +166,9 @@ Les comptes administrateurs sont nécessairement conservés par le service d’i
 
 ## Portail clients et équipes (`/espace-client`)
 
-Landing financière à défilement **vertical**, grille de huit cartes, connexion intégrée avec choix client/administration et même pied de page. Inscription publique client avec confirmation email et CAPTCHA natif Supabase/Turnstile, récupération, déconnexion et page privée de confirmation d’accès. L’identité client utilise un **projet distinct** de celui des administrateurs ; une inscription client n’accorde aucun droit admin.
+Landing financière à défilement **vertical**, grille de huit cartes, connexion intégrée avec choix client/administration et même pied de page. Inscription publique client avec confirmation email et CAPTCHA natif Supabase/Turnstile, récupération, déconnexion et espace personnel privé. L’identité client utilise un **projet distinct** de celui des administrateurs ; une inscription client n’accorde aucun droit admin.
 
-Les accès restent verrouillés sans configuration ; l’inscription reste désactivée tant que ses protections ne sont pas activées et testées. Aucun paiement, solde, transaction ou stockage des demandes publiques n’est ajouté. Voir **[la configuration et la recette du portail](docs/client-portal.md)** avant toute ouverture réelle. Ne jamais communiquer de secret dans la conversation.
+Les accès restent verrouillés sans configuration ; l’inscription reste désactivée tant que ses protections ne sont pas activées et testées. Le portail métier optionnel présente uniquement les comptes et mouvements internes autorisés, et enregistre des demandes soumises à contrôle, sans exécution de paiement externe. Aucun stockage des demandes publiques n’est ajouté. Voir **[la configuration et la recette du portail](docs/client-portal.md)** avant toute ouverture réelle. Ne jamais communiquer de secret dans la conversation.
 
 ## Défilement vertical de l’accueil
 
@@ -204,3 +204,15 @@ Ces valeurs ne sont pas des secrets et **ne fonctionnent pas sur l’administrat
 La démo partage les vues du registre actuel : tableau de bord, membres, comptes, opérations, validations, journal et autres rubriques. Les données d’exemple sont centralisées dans `lib/demo-admin/data.ts` et ne servent jamais de repli à une source de production absente. Les formulaires de mutation sont désactivés ; leur gestionnaire de démonstration reste local et sans effet, même après réactivation manuelle du bouton dans le navigateur. Aucun appel Auth/RPC n’est émis. Les exports éventuels ne contiennent que les exemples fictifs ; MFA et administration du site sont présentés sans simuler d’activation réelle.
 
 Ne jamais utiliser de vrais identifiants ou renseignements dans cette visite. Les rôles, migrations, TOTP et gardes de `/admin` restent inchangés. Les parcours avec écritures réelles de test se font uniquement dans un espace sandbox Supabase configuré et habilité selon `docs/group-finance.md`.
+
+## Espace personnel client — nouveau socle
+
+**Visite immédiate : `/espace-client/demo`**, puis « Explorer l’espace de Camille ». Démonstration publique en lecture seule, sans mot de passe ni connexion réelle ; aucun POST, cookie ou stockage navigateur. Les exemples synthétiques ne sont jamais utilisés comme repli de production.
+
+L’espace privé `/espace-client/compte` comprend 12 rubriques : tableau de bord multidevise (sans conversion), comptes, historique/relevés, demandes de dépôts/retraits/virements, bénéficiaires (ajout/modification/suppression), cartes non raccordées, demandes d’étude de crédit, messages/réclamations, profil sous contrôle et sécurité TOTP. PDF et reçus **de gestion interne**, CSV et Excel SpreadsheetML `.xml` (pas XLSX), filtres et pagination locale. Les débits demandés réduisent le disponible estimé, jamais le solde comptabilisé avant rapprochement.
+
+**Activation distincte :** appliquer seulement `supabase/client-migrations/202611300002_client_portal.sql` dans le projet **CLIENT**, provisionner explicitement un profil et un compte à zéro avec `supabase/client-bootstrap.example.sql`, contrôler l’identité, configurer TOTP et activer `CLIENT_PORTAL_ENABLED`. Les RPC contrôlent propriété, identité confirmée, AAL2, montants, statut, idempotence, réservations et quota en base. Le changement d’email exige réauthentification et AAL2 ; blocage immédiat du profil et déconnexion globale disponibles.
+
+**Pas de synchronisation automatique avec le registre ADMIN :** projection financière/import et traitement des demandes nécessitent pour l’instant une procédure opérateur sécurisée. Le connecteur inter-projets et son interface de traitement restent à construire. Aucune création de solde à l’inscription, aucun IBAN/carte/paiement externe, vérification SMS, upload de documents ou prêt automatiquement accordé. Le formulaire public `/demande` reste local.
+
+Voir **[couverture A–L, sécurité, limites, activation et recette](docs/client-account.md)**. Aucun service Supabase distant n’a été provisionné ; la recette locale avec Auth simulé ne remplace pas la validation d’un vrai fournisseur avant ouverture.

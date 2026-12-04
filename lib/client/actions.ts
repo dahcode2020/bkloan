@@ -70,6 +70,8 @@ export async function updateClientPassword(_previous: ClientActionState, form: F
   if (password.length < 12 || password.length > 128 || password !== form.get('confirmation')) return { error: 'Choisissez un mot de passe de 12 à 128 caractères et une confirmation identique.' };
   const client = await createClientAuthClient();
   try {
+    const { data: assurance, error: assuranceError } = await client!.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assuranceError || (assurance?.nextLevel === 'aal2' && assurance.currentLevel !== 'aal2')) return { error: 'Validez votre second facteur dans la rubrique Sécurité avant de modifier le mot de passe.' };
     const { error } = await client!.auth.updateUser({ password });
     if (error) return { error: 'Modification impossible. Le lien ou la politique du mot de passe doit être vérifié.' };
     await client!.auth.signOut({ scope: 'global' });

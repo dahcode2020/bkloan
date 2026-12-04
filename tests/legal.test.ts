@@ -17,10 +17,11 @@ test('les deux textes juridiques sont des projets explicites avec coordonnées e
 
 test('les textes décrivent les outils réels sans promettre un financement ou un envoi', () => {
   const terms = TERMS_OF_USE.sections.flatMap(section => section.paragraphs).join('\n');
-  for (const expected of [/mensualités dégressives/, /ne comporte ni paiement, ni intérêts/, /n’est pas un TAEG/, /actuellement désactivée/, /PDF et confirmera l’envoi/, /aucun paiement, virement, solde/, /ne constitue pas une signature électronique certifiée/, /droits impératifs des consommateurs/]) assert.match(terms, expected);
+  for (const expected of [/mensualités dégressives/, /ne comporte ni paiement, ni intérêts/, /n’est pas un TAEG/, /actuellement désactivée/, /PDF et confirmera l’envoi/, /sans exécution de paiement externe ni accord automatique/, /relevés et reçus ne certifient pas un mouvement bancaire/, /ne constitue pas une signature électronique certifiée/, /droits impératifs des consommateurs/]) assert.match(terms, expected);
   const privacy = LEGAL_NOTICES.sections.find(section => section.id === 'donnees-personnelles')!.paragraphs.join('\n');
   assert.match(privacy, /absence de dépôt des formulaires ne signifie pas absence de tout traitement technique/);
   assert.match(privacy, /responsable du traitement/);
+  assert.match(privacy, /bénéficiaires, demandes de gestion, réclamations/);
 });
 
 test('les sommaires ont des ancres uniques et les documents peuvent être rendus côté serveur', () => {

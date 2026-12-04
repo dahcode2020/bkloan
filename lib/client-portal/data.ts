@@ -1,0 +1,15 @@
+import 'server-only';
+import { createClientAuthClient, requireClient } from '@/lib/client/auth';
+import type { PortalData, PortalSnapshot } from './model';
+export async function readClientPortal():Promise<PortalData>{
+  await requireClient();
+  if(process.env.CLIENT_PORTAL_ENABLED!=='true')return {state:'disabled'};
+  try{
+    const client=await createClientAuthClient();
+    if(!client)return {state:'unavailable'};
+    const {data,error}=await client.rpc('client_portal_snapshot');
+    if(error)return {state:error.message.includes('portal_unlinked')?'unlinked':error.message.includes('portal_mfa_required')?'mfa':'unavailable'};
+    if(!data?.profile||!['accounts','transactions','requests','beneficiaries','notifications','messages'].every(k=>Array.isArray(data[k])))return {state:'unavailable'};
+    return {state:'ready',snapshot:data as PortalSnapshot};
+  }catch{return {state:'unavailable'};}
+}

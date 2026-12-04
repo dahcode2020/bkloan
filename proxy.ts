@@ -6,16 +6,17 @@ import { clientCookieOptions, clientCookieWriteOptions, getClientAuthConfig } fr
 /** Refresh only the matching identity tenant’s cookies. Page/data/action guards perform authorization independently. */
 export async function proxy(request: NextRequest) {
   const demoPortal = request.nextUrl.pathname === '/demo-admin' || request.nextUrl.pathname.startsWith('/demo-admin/');
+  const clientDemo = request.nextUrl.pathname === '/espace-client/demo' || request.nextUrl.pathname.startsWith('/espace-client/demo/');
   const clientPortal = request.nextUrl.pathname.startsWith('/espace-client');
   const adminConfig = clientPortal || demoPortal ? null : getAdminAuthConfig();
-  const clientConfig = clientPortal ? getClientAuthConfig() : null;
+  const clientConfig = clientPortal && !clientDemo ? getClientAuthConfig() : null;
   const config = adminConfig || clientConfig;
   const cookieOptions = adminConfig ? adminCookieOptions(adminConfig) : clientConfig ? clientCookieOptions(clientConfig) : undefined;
   const response = NextResponse.next();
   response.headers.set('Cache-Control', 'private, no-store, max-age=0');
   response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
   response.headers.set('Referrer-Policy', 'no-referrer');
-  const publicLanding = request.nextUrl.pathname === '/espace-client' || demoPortal;
+  const publicLanding = request.nextUrl.pathname === '/espace-client' || demoPortal || clientDemo;
   if (!publicLanding) response.headers.set('X-Frame-Options', 'DENY');
   response.headers.set('Content-Security-Policy', `${publicLanding ? "frame-ancestors 'self' https://arena.ai https://*.arena.ai" : "frame-ancestors 'none'"}; form-action 'self'; base-uri 'self'; object-src 'none'`);
   if (!config) return response;

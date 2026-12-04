@@ -1,6 +1,7 @@
+import Link from 'next/link';
 import { requireClient } from '@/lib/client/auth';
 import ClientAuthForm from '@/components/portal/ClientAuthForm';
 export default async function ClientPasswordPage() {
   await requireClient();
-  return <main className="portal-page min-h-screen bg-[#F5F6F8] px-5 py-16 text-[#1B1A1B]"><section className="mx-auto max-w-md rounded-2xl bg-white p-7"><h1 className="mb-3 text-2xl font-medium">Nouveau mot de passe</h1><p className="mb-7 text-sm leading-relaxed text-[#74777F]">Définissez un mot de passe unique. Les jetons déjà délivrés peuvent rester valides jusqu’à leur expiration après révocation des sessions.</p><ClientAuthForm configured signupEnabled={false} initialMode="password" /></section></main>;
+  return <main className="portal-page min-h-screen bg-[#F5F6F8] px-5 py-16 text-[#1B1A1B]"><section className="mx-auto max-w-md rounded-2xl bg-white p-7"><h1 className="mb-3 text-2xl font-medium">Nouveau mot de passe</h1><p className="mb-7 text-sm leading-relaxed text-[#74777F]">Définissez un mot de passe unique. Les jetons déjà délivrés peuvent rester valides jusqu’à leur expiration après révocation des sessions.</p><ClientAuthForm configured signupEnabled={false} initialMode="password" /><Link href="/espace-client/compte/securite" className="mt-6 inline-block text-xs underline">Valider mon second facteur / revenir à la sécurité ↗</Link></section></main>;
 }
