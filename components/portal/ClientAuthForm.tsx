@@ -26,7 +26,7 @@ function AuthFields({ mode, configured, captchaSiteKey }: { mode: Mode; configur
   const needsCaptcha = configured && !!captchaSiteKey && mode !== 'password';
   useEffect(() => { if (state.error || state.success) { setToken(''); setCaptchaRevision(value => value + 1); } }, [state]);
   const input = 'portal-input';
-  return <form action={submit} className="space-y-4">
+  return <form action={submit} className="portal-auth-view space-y-4">
     <fieldset disabled={!configured || pending} className="min-w-0 space-y-4">
       <legend className="sr-only">{mode === 'signup' ? 'Créer un compte client' : mode === 'recovery' ? 'Récupération du compte client' : mode === 'password' ? 'Nouveau mot de passe client' : 'Connexion client'}</legend>
       {mode !== 'password' && <label className="block text-xs font-medium">Adresse email<input name="email" type="email" autoComplete="username" required maxLength={254} className={input} placeholder="vous@exemple.fr" /></label>}

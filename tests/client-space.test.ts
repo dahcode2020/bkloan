@@ -16,8 +16,8 @@ test('landing verticale, cartes adaptées et même footer avec liens vers l’ac
   assert.match(page, /index: false/);
   const landing = readFileSync('components/portal/PortalLanding.tsx', 'utf8');
   assert.doesNotMatch(landing, /addEventListener\(['"]wheel|onWheel|scrollTo\(|translateX\(|clipPath|fonts.googleapis/);
-  assert.match(landing, /translate3d\(0,/);
-  assert.match(landing, /prefers-reduced-motion/);
+  assert.match(landing, /style=\{scrollLinked \? \{ y, opacity \}/);
+  assert.match(readFileSync('lib/portal-motion.ts', 'utf8'), /prefers-reduced-motion/);
   assert.match(landing, /onFocusCapture/);
   for (const file of ['portal-europe.jpg', 'portal-finance.jpg']) assert.ok(statSync(`public/media/${file}`).size < 500_000);
 });

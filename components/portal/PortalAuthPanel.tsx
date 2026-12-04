@@ -13,7 +13,7 @@ export default function PortalAuthPanel({ settings, notice }: { settings: Portal
     {notice === 'invalid' && <p role="alert" className="mb-4 rounded-lg bg-orange-50 p-3 text-xs text-[#924A16]">Le lien est invalide ou expiré. Recommencez depuis ce navigateur.</p>}
     {notice === 'updated' && <p role="status" className="mb-4 rounded-lg bg-green-50 p-3 text-xs text-green-800">Mot de passe modifié. Vous pouvez vous reconnecter.</p>}
     {!configured && <p role="status" className="mb-5 rounded-lg border border-orange-100 bg-orange-50 p-3 text-xs leading-relaxed text-[#924A16]">{access === 'client' ? 'Connexion client à activer : le service d’identité n’est pas encore raccordé.' : 'Administration verrouillée : le service d’identité et les comptes autorisés ne sont pas encore configurés.'}</p>}
-    {access === 'client' ? <ClientAuthForm configured={settings.clientConfigured} signupEnabled={settings.signupEnabled} captchaSiteKey={settings.captchaSiteKey} /> : <AdminAuthForm configured={settings.adminConfigured} mode="login" />}
+    <div key={access} className="portal-auth-view">{access === 'client' ? <ClientAuthForm configured={settings.clientConfigured} signupEnabled={settings.signupEnabled} captchaSiteKey={settings.captchaSiteKey} /> : <AdminAuthForm configured={settings.adminConfigured} mode="login" />}</div>
     <p className="mt-5 border-t border-black/5 pt-4 text-[10px] leading-relaxed text-[#8A8D94]">Le choix d’un espace n’accorde aucun droit administrateur. Ne communiquez jamais vos codes de sécurité bancaires.</p>
   </section>;
 }
