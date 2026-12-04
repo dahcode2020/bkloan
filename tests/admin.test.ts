@@ -70,7 +70,14 @@ test('pas de collecte publique, publication simulée ou fuite de réglages serve
 
 test('en-têtes du proxy, cookies et indexation réservés à l’administration', () => {
   const proxy = readFileSync('proxy.ts', 'utf8');
-  for (const value of ['private, no-store', 'noindex, nofollow', 'no-referrer', 'frame-ancestors', "matcher: ['/admin/:path*']"]) assert.ok(proxy.includes(value));
+  for (const value of ['private, no-store', 'noindex, nofollow', 'no-referrer', 'frame-ancestors', "'/admin/:path*'"]) assert.ok(proxy.includes(value));
   assert.match(readFileSync('app/admin/layout.tsx', 'utf8'), /force-dynamic/);
   assert.match(readFileSync('.gitignore', 'utf8'), /\.env\*/);
+});
+
+test('les écritures gardent les noms propres des cookies PKCE et des fragments', () => {
+  const config = readFileSync('lib/admin/auth-config.ts', 'utf8');
+  assert.match(config, /name: _storageName, \.\.\.writeOptions/);
+  assert.match(config, /return writeOptions/);
+  assert.match(readFileSync('lib/admin/actions.ts', 'utf8'), /adminCookieWriteOptions\(config, \{ maxAge: 0 \}\)/);
 });

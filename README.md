@@ -163,3 +163,9 @@ Une administration séparée, protégée côté serveur, est prévue avec connex
 Les rubriques couvrent vue d’ensemble, demandes, clients, contenus, documents et paramètres. **Les demandes publiques ne sont toujours pas collectées**. Les modules demandes/clients ne sont pas connectés, les contenus sont en lecture seule et les paramètres permettent uniquement un export JSON local tant qu’aucun adaptateur de publication n’est branché.
 
 Les comptes administrateurs sont nécessairement conservés par le service d’identité, pas par le formulaire public. Voir **[la documentation du module](docs/admin-module.md)** pour les variables `.env.example`, l’activation des comptes, le SMTP, les protections anti-abus, la recette et la réutilisation dans un autre projet Next.js. La vérification contre un vrai projet Supabase reste nécessaire après configuration. Ne jamais fournir les secrets dans la conversation.
+
+## Portail clients et équipes (`/espace-client`)
+
+Landing financière à défilement **vertical**, grille de huit cartes, connexion intégrée avec choix client/administration et même pied de page. Inscription publique client avec confirmation email et CAPTCHA natif Supabase/Turnstile, récupération, déconnexion et page privée de confirmation d’accès. L’identité client utilise un **projet distinct** de celui des administrateurs ; une inscription client n’accorde aucun droit admin.
+
+Les accès restent verrouillés sans configuration ; l’inscription reste désactivée tant que ses protections ne sont pas activées et testées. Aucun paiement, solde, transaction ou stockage des demandes publiques n’est ajouté. Voir **[la configuration et la recette du portail](docs/client-portal.md)** avant toute ouverture réelle. Ne jamais communiquer de secret dans la conversation.

@@ -63,3 +63,9 @@ Dépendances : `@supabase/ssr`, `@supabase/supabase-js`, `server-only` et les d�
 - Parcours navigateur sur le build de production **sans configuration** : accès direct aux rubriques et à la réinitialisation refusé, connexion/récupération désactivées, en-têtes de protection présents.
 - Dans un processus de test isolé et arrêté après les essais, un **fournisseur d’identité simulé** a permis de vérifier le contrat : refus d’un mauvais mot de passe et d’un compte hors liste, session autorisée, cookies HttpOnly/Secure/scopés, navigation des six rubriques, menu mobile sans débordement, export JSON local, déconnexion, réponse de récupération générique et refus du callback invalide. Aucun mode de contournement ou compte de test n’a été ajouté à l’application.
 - Ces essais **ne valident pas** un vrai compte Supabase, l’envoi d’un email, le callback de récupération réel, les limites de débit de votre fournisseur ou son déploiement en production. La recette réelle ci-dessus reste à effectuer après raccordement.
+
+### Point d’entrée partagé avec les clients
+
+La landing `/espace-client` propose désormais le formulaire admin intégré, sans inscription admin ni modification de l’allowlist. Les cookies restent limités à `/admin`, même lorsqu’ils sont créés depuis la landing. Le service d’identité des clients est distinct et ne doit pas partager le projet admin ; voir [le guide du portail](client-portal.md).
+
+Les options d’écriture des cookies excluent le champ `name` réservé à la configuration du stockage SDK : chaque cookie de vérification PKCE ou fragment garde son nom propre dans Next.js. La connexion admin intégrée, l’isolation des cookies et la suite navigateur admin existante ont été revérifiées avec un fournisseur simulé ; les emails réels restent à valider.

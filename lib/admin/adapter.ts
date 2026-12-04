@@ -17,7 +17,7 @@ const projectAdapter: AdminDataAdapter = {
       pages: [
         { title: 'Accueil', path: '/', status: 'Disponible dans le code' },
         { title: 'Demande de financement', path: '/demande', status: 'Disponible dans le code' },
-        { title: 'Espace client', path: '/espace-client', status: 'En préparation' },
+        { title: 'Portail clients et équipes', path: '/espace-client', status: 'Disponible dans le code' },
         { title: 'Mentions légales', path: '/mentions-legales', status: 'Projet à valider' },
         { title: 'Conditions d’utilisation', path: '/conditions-utilisation', status: 'Projet à valider' },
       ],

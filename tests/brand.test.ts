@@ -61,5 +61,5 @@ test('l’ancien nom et le logo ne sont plus affichés dans les pages ni les doc
     const text = readFileSync(path, 'utf8').replace(/https:\/\/cdn\.jiro\.build\/Capitala\/[^'"\s]+/g, '').replaceAll('CapitalaHeader', '');
     assert.doesNotMatch(text, /capitala/i, path);
   }
-  for (const path of ['components/Footer.tsx', 'components/ApplicationForm.tsx', 'app/espace-client/page.tsx']) assert.match(readFileSync(path, 'utf8'), /<BrandContact/);
+  for (const path of ['components/Footer.tsx', 'components/ApplicationForm.tsx']) assert.match(readFileSync(path, 'utf8'), /<BrandContact/);
 });

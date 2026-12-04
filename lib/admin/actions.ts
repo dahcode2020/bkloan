@@ -2,7 +2,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createAdminAuthClient, requireAdmin } from './auth';
-import { adminCookieOptions, getAdminAuthConfig } from './auth-config';
+import { adminCookieWriteOptions, getAdminAuthConfig } from './auth-config';
 import { isAllowedAdmin, normalizeEmail } from './security';
 
 export interface AdminActionState { error?: string; success?: string; }
@@ -31,7 +31,7 @@ export async function signOutAdmin() {
   if (config) {
     const jar = await cookies();
     for (const cookie of jar.getAll()) if (cookie.name === config.cookieName || cookie.name.startsWith(`${config.cookieName}.`) || cookie.name.startsWith(`${config.cookieName}-`)) {
-      jar.set(cookie.name, '', { ...adminCookieOptions(config), maxAge: 0 });
+      jar.set(cookie.name, '', adminCookieWriteOptions(config, { maxAge: 0 }));
     }
   }
   redirect('/admin/connexion');

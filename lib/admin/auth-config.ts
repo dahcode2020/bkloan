@@ -21,5 +21,9 @@ export function adminCookieOptions(config: NonNullable<ReturnType<typeof getAdmi
 
 export function adminCookieWriteOptions(config: NonNullable<ReturnType<typeof getAdminAuthConfig>>, overrides: { maxAge?: number; [key: string]: unknown } = {}) {
   const base = adminCookieOptions(config);
-  return { ...overrides, ...base, maxAge: Math.min(overrides.maxAge ?? base.maxAge, base.maxAge) };
+  const options = { ...overrides, ...base, maxAge: Math.min(overrides.maxAge ?? base.maxAge, base.maxAge) };
+  // The SDK storage name is NOT a per-cookie write option. Leaking it here
+  // overwrites PKCE verifier/chunk names in Next.js and breaks email callbacks.
+  const { name: _storageName, ...writeOptions } = options;
+  return writeOptions;
 }
