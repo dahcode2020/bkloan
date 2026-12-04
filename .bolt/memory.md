@@ -2,8 +2,8 @@
 
 ## Product intent & audience
 
-- Next.js project; specific product/domain not yet defined.
-- User's first concern was preview visibility, suggesting early stage or initial setup.
+- Next.js project named **Capitala** — includes a homepage and a **loan simulator (simulateur de prêt)**; financial services positioning.
+- User initially focused on preview visibility (early-stage workflow); app now compiles cleanly and is functional.
 
 ## Brand personality & voice
 
@@ -11,16 +11,17 @@
 
 ## Visual design & UX direction
 
-- No visual or UX direction inferred yet.
+- Multi-section homepage with an interactive loan simulator as a key feature (implies forms/inputs and results display).
+- No styling approach or design system confirmed yet.
 
 ## Decisions, constraints & rationale
 
 - Framework: Next.js.
 - No `.bolt/prompt` file present; no explicit global instructions to follow.
-- Bolt preview pane renders the app live in the right panel; auto-reloads on changes.
+- Bolt preview renders live in the right panel with auto-reload; known workaround paths: forced reload (Ctrl/Cmd+Shift+R), open in new tab, mobile chat preview card.
 
 ## Open questions & assumptions
 
-- Actual product purpose, feature scope, and target audience unknown.
-- No styling approach confirmed yet (Tailwind, CSS Modules, styled-components, etc.).
+- Full feature scope, target audience, and business model unknown beyond the loan simulator.
+- Styling approach unconfirmed (Tailwind, CSS Modules, etc.).
 - TypeScript vs JavaScript not yet confirmed — default assumption may be TypeScript per Next.js conventions.
