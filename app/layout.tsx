@@ -1,7 +1,8 @@
+import { BRAND } from '@/lib/brand';
 import type { Metadata } from 'next';
 import './globals.css';
 export const metadata: Metadata = {
-  title: 'Capitala — Prêt, investissement et crédit-bail',
+  title: `${BRAND.name} — Prêt, investissement et crédit-bail`,
   description: 'Prêt direct, investissement et crédit-bail : des solutions pour vos projets en France, en Europe et sur les marchés éligibles.',
 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { BRAND } from '@/lib/brand';
 import { useInView } from 'framer-motion';
 import { useLoanClientReady, useLoanReducedMotion } from '@/lib/use-reduced-motion';
 import { CAROUSEL_INTERVAL_MS, FINANCING_SLIDES, nextSlide } from '@/lib/financing-slides';
@@ -64,7 +65,7 @@ export default function FinancingHero() {
     </div>)}
     <div aria-hidden="true" className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-t from-black/90 via-transparent to-black/30" />
     <div className="absolute top-5 left-5 right-5 sm:top-8 sm:left-8 sm:right-8 z-20 flex flex-wrap items-center justify-between gap-3">
-      <span title="Scènes fictives générées par IA, ne représentant pas une équipe réelle de Capitala." className="rounded-full border border-white/20 bg-black/30 px-3 py-2 font-inter text-[11px] sm:text-xs text-white/90 backdrop-blur-md">Visuels générés · Illustrations</span>
+      <span title={`Scènes fictives générées par IA, ne représentant pas une équipe réelle de ${BRAND.name}.`} className="rounded-full border border-white/20 bg-black/30 px-3 py-2 font-inter text-[11px] sm:text-xs text-white/90 backdrop-blur-md">Visuels générés · Illustrations</span>
       <button type="button" disabled={!ready || reducedMotion} onClick={() => {
         if (paused) { setPaused(false); setHovered(false); setFocused(false); }
         else setPaused(true);

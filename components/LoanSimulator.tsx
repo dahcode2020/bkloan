@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { BRAND } from '@/lib/brand';
 import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { useLoanClientReady, useLoanReducedMotion } from '@/lib/use-reduced-motion';
@@ -74,7 +75,7 @@ export default function LoanSimulator() {
       const { buildLoanPdf, loadPdfFonts } = await import('@/lib/loan-pdf');
       const fonts = await loadPdfFonts();
       const doc = buildLoanPdf(simulation, { fullName, email }, fonts);
-      doc.save('capitala-simulation-pret.pdf');
+      doc.save(BRAND.downloads.simulation);
       setExportStatus('PDF généré. Le téléchargement a été lancé dans votre navigateur.');
     } catch {
       setExportError('Le PDF n’a pas pu être généré. Vérifiez votre connexion pour charger les ressources locales, puis réessayez. Vos données ne sont pas transmises.');

@@ -2,9 +2,10 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import Image from 'next/image';
+import { BRAND } from '@/lib/brand';
 interface FAQItem { id: number; question: string; answer: string; }
 const faqData: FAQItem[] = [
-  {"id": 1, "question": "Quels projets et quels pays sont concernés ?", "answer": "Capitala se positionne comme prêteur direct, investisseur et crédit-bailleur. La France est le marché prioritaire ; les projets européens et sur d’autres marchés sont étudiés selon le pays, le profil et les autorisations locales requises. La disponibilité n’est pas universelle."},
+  {"id": 1, "question": "Quels projets et quels pays sont concernés ?", "answer": `${BRAND.name} se positionne comme prêteur direct, investisseur et crédit-bailleur. La France est le marché prioritaire ; les projets européens et sur d’autres marchés sont étudiés selon le pays, le profil et les autorisations locales requises. La disponibilité n’est pas universelle.`},
   {"id": 2, "question": "Quelles sont les conditions d’un prêt ?", "answer": "Le montant, la durée, le taux, les frais et les garanties éventuelles dépendent du dossier et sont précisés avant tout engagement. Aucun taux ni accord n’est garanti. Un crédit vous engage et doit être remboursé. Vérifiez vos capacités de remboursement avant de vous engager."},
   {"id": 3, "question": "Quelles pièces fournir et sous quel délai ?", "answer": "Selon le projet : justificatifs d’identité et de domicile, revenus et charges, comptes de l’entreprise, prévisionnel ou devis du bien. Le délai dépend de la complétude et de la complexité du dossier. Cette maquette ne collecte aucun document et ne permet pas de déposer une demande."},
   {"id": 4, "question": "Comment fonctionne le crédit-bail ?", "answer": "Le crédit-bailleur achète un bien professionnel et vous le loue pour une durée contractuelle. Il en reste propriétaire. Une option d’achat peut être exercée selon les modalités prévues au contrat ; les loyers, frais et engagements doivent être examinés avant signature."},

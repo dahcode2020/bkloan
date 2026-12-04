@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { BRAND } from '@/lib/brand';
+import { BrandContact, BrandWordmark } from './BrandIdentity';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { APPLICATION_GROUPS, APPLICATION_RECIPIENT, CERTIFICATION, CREDIT_NOTICE, EXPERTISES, applicationSections, creditRows, localDate, validateApplication, type ApplicationValues } from '@/lib/application';
 import { calculateLoan, CURRENCIES, MAX_AMOUNT, MAX_REPAYMENT_MONTHS, MIN_AMOUNT, type Currency } from '@/lib/loan';
@@ -55,7 +57,7 @@ export default function ApplicationForm() {
     try {
       const [{ buildApplicationPdf }, { loadPdfFonts }] = await Promise.all([import('@/lib/application-pdf'), import('@/lib/loan-pdf')]);
       const pdf = buildApplicationPdf(values, await loadPdfFonts());
-      pdf.save('capitala-demande-financement.pdf');
+      pdf.save(BRAND.downloads.application);
       setMessage('PDF préparé. Retrouvez-le dans vos téléchargements. Aucun envoi n’a été effectué.');
     } catch { setMessage('Le PDF n’a pas pu être créé. Réessayez ou utilisez « Imprimer » puis « Enregistrer au format PDF ».'); }
     finally { setBusy(false); }
@@ -66,7 +68,7 @@ export default function ApplicationForm() {
   }
   return <main className="application-page min-h-screen bg-[#F7F7F7] font-sans text-[#1B1A1B]">
     <header className="application-toolbar border-b border-black/10 bg-white px-6 py-5 sm:px-12 flex flex-wrap items-center justify-between gap-4">
-      <Link href="/" className="font-bebas text-4xl">CAPITALA<span className="text-[#FD640F]">.</span></Link>
+      <Link href="/" className="font-bebas text-4xl"><BrandWordmark /></Link>
       <Link href="/#expertises" className="underline underline-offset-4">← Retour aux expertises</Link>
     </header>
     <div className="mx-auto max-w-5xl px-5 py-12 sm:px-10 sm:py-16">
@@ -76,6 +78,7 @@ export default function ApplicationForm() {
       <aside className="application-toolbar rounded-xl border border-orange-200 bg-orange-50 p-5 mb-8 text-sm leading-relaxed">
         <strong>Confidentialité : aucune sauvegarde par le site.</strong> Vos informations restent uniquement en mémoire dans cet onglet, sans base de données, stockage local, cookies de formulaire ni transmission au serveur. Une actualisation ou la fermeture de la page les efface. Ne saisissez pas de données sensibles sur un appareil partagé. Les fichiers téléchargés, impressions et emails restent sous votre responsabilité.
       </aside>
+      <BrandContact className="mb-8 border-b border-black/10 pb-6 text-black/65" />
       {!preview ? <form noValidate autoComplete="off" onSubmit={showPreview}>
         <fieldset disabled={!ready} className="min-w-0 space-y-7">
           <legend className="sr-only">Demande de financement</legend>
@@ -135,7 +138,7 @@ export default function ApplicationForm() {
           <section className="rounded-xl border border-black/10 bg-white p-5 text-sm leading-relaxed">
             <h2 className="font-semibold mb-2">Envoyer avec ma messagerie</h2>
             <p id="email-help">L’adresse destinataire n’est pas encore configurée : l’envoi est désactivé. Le site n’envoie aucun email. Une fois activée, cette option ouvrira votre messagerie ; choisissez votre compte expéditeur et joignez manuellement le PDF téléchargé. Aucun dossier n’est envoyé tant que vous ne le confirmez pas dans votre messagerie.</p>
-            <button type="button" disabled={!APPLICATION_RECIPIENT} aria-describedby="email-help" className={`${actionClass} mt-4`} onClick={() => { window.location.href = `mailto:${encodeURIComponent(APPLICATION_RECIPIENT)}?subject=${encodeURIComponent('Demande de financement — Capitala')}&body=${encodeURIComponent('Bonjour, veuillez trouver mon dossier en pièce jointe.\n\nPensez à joindre le PDF avant l’envoi.')}`; }}>Ouvrir ma messagerie</button>
+            <button type="button" disabled={!APPLICATION_RECIPIENT} aria-describedby="email-help" className={`${actionClass} mt-4`} onClick={() => { window.location.href = `mailto:${encodeURIComponent(APPLICATION_RECIPIENT)}?subject=${encodeURIComponent(`Demande de financement — ${BRAND.name}`)}&body=${encodeURIComponent('Bonjour, veuillez trouver mon dossier en pièce jointe.\n\nPensez à joindre le PDF avant l’envoi.')}`; }}>Ouvrir ma messagerie</button>
           </section>
           <button type="button" disabled={busy} onClick={reset} className="text-sm underline underline-offset-4">Effacer toutes mes informations</button>
         </div>

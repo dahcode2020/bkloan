@@ -1,3 +1,5 @@
+import { BRAND } from './brand';
+import { addBrandPdfFooters } from './brand-pdf';
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { formatMoney, formatRate, type LoanSimulation } from './loan';
@@ -12,18 +14,18 @@ export function buildLoanPdf(simulation: LoanSimulation, identity: BorrowerIdent
   doc.addFileToVFS('NotoSans-Bold.ttf', fonts.bold);
   doc.addFont('NotoSans-Bold.ttf', 'NotoSans', 'bold');
   doc.setFont('NotoSans', 'normal');
-  doc.setProperties({ title: 'Capitala — Simulation de prêt', subject: 'Simulation indicative, sans accord de financement', creator: 'Capitala' });
+  doc.setProperties({ title: `${BRAND.name} — Simulation de prêt`, subject: 'Simulation indicative, sans accord de financement', creator: BRAND.name });
   const money = (cents: number) => formatMoney(cents, simulation.currency).replace(/[\u202f\u00a0]/g, ' ');
   const orange: [number, number, number] = [253, 100, 15];
   const dark: [number, number, number] = [27, 26, 27];
   const styles = { font: 'NotoSans', fontSize: 9, cellPadding: 3, textColor: dark };
-  const margin = { left: 14, right: 14, top: 20, bottom: 20 };
+  const margin = { left: 14, right: 14, top: 20, bottom: 30 };
   doc.setFillColor(...orange);
   doc.rect(0, 0, 210, 37, 'F');
   doc.setTextColor(255, 255, 255);
   doc.setFont('NotoSans', 'bold');
   doc.setFontSize(20);
-  doc.text('CAPITALA', 14, 16);
+  doc.text(BRAND.name, 14, 16);
   doc.setFontSize(12);
   doc.text('Simulation de prêt à mensualités dégressives', 14, 27);
   doc.setTextColor(...dark);
@@ -76,15 +78,7 @@ export function buildLoanPdf(simulation: LoanSimulation, identity: BorrowerIdent
     columnStyles: { 0: { cellWidth: 11 }, 1: { cellWidth: 16 }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' }, 6: { halign: 'right' } },
     showHead: 'everyPage', rowPageBreak: 'avoid',
   });
-  const count = doc.getNumberOfPages();
-  for (let page = 1; page <= count; page++) {
-    doc.setPage(page);
-    doc.setFont('NotoSans', 'normal');
-    doc.setFontSize(8);
-    doc.setTextColor(100);
-    doc.text('Capitala · Simulation indicative · Sans accord de financement', 14, 287);
-    doc.text(`${page} / ${count}`, 196, 287, { align: 'right' });
-  }
+  addBrandPdfFooters(doc, 'Simulation indicative · Sans accord de financement');
   return doc;
 }
 

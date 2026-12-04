@@ -1,4 +1,4 @@
-# Capitala / bkloan
+# HelvetiaFlow / bkloan
 
 Site de financement en français : prêt direct, investissement, crédit-bail et simulateur de prêt avec export PDF local.
 
@@ -117,6 +117,19 @@ L’utilisateur a choisi l’ouverture de **sa propre messagerie**, et non un se
 - Pause au survol, lorsque le carrousel contient le focus, hors écran et dans un onglet masqué. Une navigation manuelle met le défilement en pause jusqu’à sa réactivation.
 - La préférence système de réduction des mouvements désactive le défilement automatique et le fondu ; la navigation manuelle reste disponible.
 - Boutons de 44 px minimum et noms accessibles ; une image de repli est prévue si une photo secondaire échoue.
-- Les scènes sont fictives et ne représentent pas une équipe réelle de Capitala. Le caractère généré des images est indiqué sur le bloc.
+- Les scènes sont fictives et ne représentent pas une équipe réelle de HelvetiaFlow. Le caractère généré des images est indiqué sur le bloc.
 
 L’ancien MP4 et son script de rendu sont supprimés : aucun moteur vidéo ni FFmpeg n’est requis.
+
+## Identité et coordonnées
+
+Le nom affiché est **HelvetiaFlow**. Les coordonnées communiquées par le propriétaire sont centralisées dans `lib/brand.ts` :
+
+- Filiale Financière Helvetia.
+- St. Alban-Anlage 26 · CH-4002 Bâle.
+- © 2026 Helvetia.
+- +41 58 280 10 00 / +33 7 48 39 14 29.
+
+Le nom est repris dans les en-têtes, le menu, le pied de page, les métadonnées, le formulaire, l’espace client, le sujet de messagerie et les noms des téléchargements (`helvetiaflow-demande-financement.pdf`, `helvetiaflow-simulation-pret.pdf`). L’aperçu imprimable comporte les coordonnées ; les deux PDF les reprennent sur chaque page, avec une marge réservée afin d’éviter les chevauchements.
+
+Aucun logo officiel d’un tiers, numéro d’agrément ou autre information réglementaire n’est ajouté. La dénomination et les coordonnées sont celles fournies par le propriétaire ; elles ne constituent pas une vérification de l’affiliation ou des autorisations. Le destinataire des emails reste à définir. Les chemins des anciens assets décoratifs externes et certains identifiants internes conservent leur nom historique pour ne pas casser les imports et URLs ; l’ancien logo n’est plus affiché.

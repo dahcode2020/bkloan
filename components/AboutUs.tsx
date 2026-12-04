@@ -1,6 +1,8 @@
 'use client';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Image from 'next/image';
+import { BRAND } from '@/lib/brand';
+import Link from 'next/link';
 import { motion, useInView } from 'framer-motion';
 export { RollingNumber } from './RollingNumber';
 interface MetricItemProps { prefix?: string; targetNumber: number; decimals?: number; suffix?: string; label: string; delay: number; displayValue?: string; }
@@ -47,11 +49,11 @@ export default function AboutUs() {
         <motion.div initial={{ opacity: 0, x: -60 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: false, amount: 0.2 }} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }} className="flex flex-col items-start gap-[48px] w-full max-w-[500px] z-10">
           <div className="font-inter text-[#1B1A1B] text-[20px] sm:text-[22px] font-medium tracking-[-0.66px] uppercase">À PROPOS</div>
           <h2 className="font-bebas text-[#1B1A1B] text-[58px] sm:text-[68px] xl:text-[76px] font-normal leading-[1.05] xl:leading-[80px] tracking-[-2.5px] sm:tracking-[-3.04px] m-0">FINANCER VOS IDÉES.<br />INVESTIR DANS DEMAIN.</h2>
-          <p className="font-inter text-[#1B1A1B]/70 text-[19px] sm:text-[22px] font-normal leading-[140%] m-0">Capitala intervient comme prêteur direct, investisseur et crédit-bailleur pour accompagner les projets selon leur profil et leur éligibilité.</p>
-          <button type="button" className="flex items-center gap-[16px] px-[20px] pt-[14px] pb-[12px] bg-[#1B1A1B] hover:bg-[#FC640F] transition-colors duration-300 rounded-[12px] cursor-pointer border-none group select-none overflow-hidden">
-            <span className="font-bebas text-white text-[28px] sm:text-[32px] font-normal leading-[1.15em] tracking-wide relative overflow-hidden inline-block h-[1.15em]"><span className="flex flex-col transition-transform duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1/2"><span className="block whitespace-nowrap h-[1.15em] leading-[1.15em]">NOTRE APPROCHE</span><span className="block whitespace-nowrap h-[1.15em] leading-[1.15em]">NOTRE APPROCHE</span></span></span>
+          <p className="font-inter text-[#1B1A1B]/70 text-[19px] sm:text-[22px] font-normal leading-[140%] m-0">{BRAND.name} intervient comme prêteur direct, investisseur et crédit-bailleur pour accompagner les projets selon leur profil et leur éligibilité.</p>
+          <Link href="/espace-client" aria-label="Espace client" className="flex items-center gap-[16px] px-[20px] pt-[14px] pb-[12px] bg-[#1B1A1B] hover:bg-[#FC640F] transition-colors duration-300 rounded-[12px] cursor-pointer border-none group select-none overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FC640F]">
+            <span className="font-bebas text-white text-[28px] sm:text-[32px] font-normal leading-[1.15em] tracking-wide relative overflow-hidden inline-block h-[1.15em]"><span className="flex flex-col transition-transform duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1/2"><span className="block whitespace-nowrap h-[1.15em] leading-[1.15em]">ESPACE CLIENT</span><span className="block whitespace-nowrap h-[1.15em] leading-[1.15em]">ESPACE CLIENT</span></span></span>
             <Image src={rightArrowWhiteUrl} alt="Flèche vers la droite" width={26} height={26} className="w-[26px] h-[26px] shrink-0 transition-transform duration-300 group-hover:translate-x-1" unoptimized referrerPolicy="no-referrer" />
-          </button>
+          </Link>
         </motion.div>
         <motion.div initial={{ opacity: 0, x: 60 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: false, amount: 0.2 }} transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }} className="w-full lg:w-[788px] h-auto lg:h-[640px] relative rounded-[28px] overflow-hidden shrink-0 self-center lg:self-start lg:mr-[24px]">
           <Image src={rightImgUrl} alt="Illustration de notre approche du financement" width={788} height={640} className="w-full h-full object-cover rounded-[28px]" unoptimized referrerPolicy="no-referrer" />

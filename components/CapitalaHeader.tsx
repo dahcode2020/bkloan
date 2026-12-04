@@ -1,6 +1,8 @@
 'use client';
 import React, { useState } from 'react';
 import Image from 'next/image';
+import { BrandWordmark } from './BrandIdentity';
+import { BRAND } from '@/lib/brand';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { RollingNumber } from './RollingNumber';
@@ -11,7 +13,6 @@ export const CapitalaHeader: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isButtonHovered, setIsButtonHovered] = useState(false);
   const [hoveredCard, setHoveredCard] = useState<number | null>(null);
-  const brandLogoUrl = 'https://cdn.jiro.build/Capitala/All%20SVG/Capitala%20brand%20logo.svg';
   const headerBgImgUrl = 'https://cdn.jiro.build/Capitala/All%20Images/header%20bg.png';
   const rightUpArrowUrl = 'https://cdn.jiro.build/Capitala/All%20SVG/right%20up.svg';
   const menuItems = [
@@ -27,7 +28,7 @@ export const CapitalaHeader: React.FC = () => {
       <div className="absolute inset-0 w-full h-full pointer-events-none z-0 bg-cover bg-center bg-no-repeat opacity-90 mix-blend-overlay" style={{ backgroundImage: `url("${headerBgImgUrl}")` }} />
       <div className="relative z-10 w-full flex flex-col justify-between flex-1">
         <nav className="flex flex-wrap gap-4 items-center justify-between w-full 2xl:mb-[96px] xl:mb-[80px] lg:mb-[64px] mb-[40px]">
-          <div className="order-1 flex items-center"><Image src={brandLogoUrl} alt="Capitala" width={160} height={32} className="h-[32px] w-auto object-contain" unoptimized referrerPolicy="no-referrer" /></div>
+          <div className="order-1 flex items-center"><BrandWordmark className="text-[28px] sm:text-[32px]" /></div>
           <Link href="/demande" className="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto inline-flex items-center justify-center gap-3 rounded-[8px] bg-[#1B1A1B] px-5 py-3 text-white font-bebas text-[22px] leading-tight tracking-wide hover:bg-white hover:text-[#1B1A1B] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">Faire une demande <span aria-hidden="true">↗</span></Link>
           <button type="button" onClick={() => setIsMenuOpen(true)} aria-label="Ouvrir le menu de navigation" className="order-2 sm:order-3 flex items-center gap-[8px] bg-transparent text-white border-none cursor-pointer group hover:opacity-90 transition-opacity py-1 px-2 rounded-md focus:outline-none focus:ring-2 focus:ring-white/40">
             <div className="w-[20px] h-[20px] flex flex-col justify-center gap-[4px]">
@@ -41,7 +42,7 @@ export const CapitalaHeader: React.FC = () => {
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} onClick={() => setIsMenuOpen(false)} className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 cursor-pointer" />
             <motion.div initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'spring', damping: 25, stiffness: 220 }} className="fixed top-0 right-0 bottom-0 w-full sm:w-[480px] bg-[#1A1A1B] text-white z-50 p-8 flex flex-col justify-between shadow-2xl overflow-y-auto border-l border-white/10">
               <div className="flex items-center justify-between w-full border-b border-white/10 pb-6">
-                <Image src={brandLogoUrl} alt="Capitala" width={140} height={28} className="h-[28px] w-auto object-contain" unoptimized referrerPolicy="no-referrer" />
+                <BrandWordmark className="text-[28px]" />
                 <button type="button" onClick={() => setIsMenuOpen(false)} aria-label="Fermer le menu de navigation" className="w-[40px] h-[40px] flex items-center justify-center rounded-full bg-white/10 hover:bg-[#FD640F] text-white transition-colors cursor-pointer border-none group">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="transition-transform group-hover:rotate-90 duration-300"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
                 </button>
@@ -54,7 +55,7 @@ export const CapitalaHeader: React.FC = () => {
                   </a>
                 </motion.div>)}
               </div>
-              <div className="pt-6 border-t border-white/10 flex flex-col gap-3 font-inter text-[14px] text-white/60"><div className="flex justify-between items-center"><span>CAPITALA · FINANCEMENT</span><span className="text-[#FD640F] font-semibold">FRANCE & EUROPE</span></div><p className="m-0 text-[13px] text-white/40">Prêteur direct, investisseur et crédit-bailleur, selon le cadre local applicable.</p></div>
+              <div className="pt-6 border-t border-white/10 flex flex-col gap-3 font-inter text-[14px] text-white/60"><div className="flex justify-between items-center"><span>{BRAND.name} · FINANCEMENT</span><span className="text-[#FD640F] font-semibold">FRANCE & EUROPE</span></div><p className="m-0 text-[13px] text-white/40">Prêteur direct, investisseur et crédit-bailleur, selon le cadre local applicable.</p></div>
             </motion.div>
           </>}
         </AnimatePresence>
