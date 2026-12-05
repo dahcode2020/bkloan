@@ -1,4 +1,5 @@
 import 'server-only';
+import {trackingReady} from '@/lib/withdrawal-tracking/config';
 import {communicationsStatus} from '@/lib/communications/config';
 import { createClient } from '@supabase/supabase-js';
 import { createAdminAuthClient,requireAdmin } from '@/lib/admin/auth';
@@ -21,6 +22,6 @@ export async function requirePlatformContext(){
 export async function readPlatformAdmin():Promise<PlatformPage>{
  const ctx=await requirePlatformContext();if(ctx.state!=='ready')return {state:ctx.state};
  try{const {data,error}=await ctx.service.rpc('client_admin_snapshot',{p_actor:ctx.actor.id});if(error)return {state:error.message.includes('portal_staff_denied')?'forbidden':'unavailable'};
- if(data?.schema_version!==6||!['owner','operator','auditor'].includes(data.role)||!['clients','accounts','requests','operations','treasury','audit','notices','cards','credit_decisions','notification_policies','deliveries','documents','kyc_cases'].every(k=>Array.isArray(data[k])))return {state:'unavailable'};
- return {state:'ready',snapshot:data as PlatformSnapshot,delivery:communicationsStatus()};}catch{return {state:'unavailable'};}
+ if(data?.schema_version!==7||!['owner','operator','auditor'].includes(data.role)||!['clients','accounts','requests','operations','treasury','audit','notices','cards','credit_decisions','notification_policies','deliveries','documents','kyc_cases','withdrawal_tracking'].every(k=>Array.isArray(data[k])))return {state:'unavailable'};
+ return {state:'ready',trackingReady:trackingReady(),snapshot:data as PlatformSnapshot,delivery:communicationsStatus()};}catch{return {state:'unavailable'};}
 }

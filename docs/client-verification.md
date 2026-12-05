@@ -1,8 +1,10 @@
+> **Version courante : v7.** Le code exige les migrations CLIENT 002 → 007 en maintenance coordonnée ; voir [le suivi administratif des retraits](withdrawal-tracking.md). Les étapes historiques ci-dessous ne remplacent pas cette exigence.
+
 # Photo de profil et vérification documentaire interne — CLIENT v6
 
 ## Activation et portée
 
-Appliquer dans la console sécurisée du **projet CLIENT**, après sauvegarde et recette sur une copie : migrations **002 → 003 → 004 → 005 → 006**. Sur une base déjà v5, appliquer seulement `202611300006_client_verification.sql`. Ne pas exécuter au projet ADMIN ni réappliquer les anciennes migrations. Code et migration doivent être déployés en maintenance coordonnée : snapshots/capacités désormais **v6** et gardes fermées sur les versions précédentes.
+Appliquer dans la console sécurisée du **projet CLIENT**, après sauvegarde et recette sur une copie : migrations **002 → 003 → 004 → 005 → 006 → 007**. Sur une base déjà v5, appliquer `202611300006_client_verification.sql` puis `202611300007_withdrawal_tracking.sql`. Ne pas exécuter au projet ADMIN ni réappliquer les anciennes migrations. Code et migration doivent être déployés en maintenance coordonnée : snapshots/capacités désormais **v7** et gardes fermées sur les versions précédentes.
 
 Conserver les deux projets Auth distincts, les habilitations staff exactes, confirmation email, TOTP/AAL2 et clés serveur privées. `CLIENT_PORTAL_ENABLED=true`, `ADMIN_CLIENT_BRIDGE_ENABLED=true` et `CLIENT_PORTAL_SERVER_KEY` restent requis pour les écritures privilégiées du pont. Aucun secret dans le navigateur, Git ou chat.
 
