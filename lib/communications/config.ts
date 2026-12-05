@@ -15,3 +15,4 @@ export function getDocumentConfig(){
  return {recipient,scannerToken,scannerUrl:scannerUrl.href};
 }
 export function communicationsStatus(){return {email_configured:!!getMailConfig(),email_enabled:mailEnabled(),documents_ready:process.env.DOCUMENTS_UPLOAD_ENABLED==='true'&&mailEnabled()&&!!getMailConfig()&&!!getDocumentConfig()};}
+export function verificationStatus(){return {kyc_ready:process.env.CLIENT_KYC_UPLOAD_ENABLED==='true'&&mailEnabled()&&!!getMailConfig()&&!!getDocumentConfig(),photo_ready:process.env.CLIENT_AVATAR_UPLOAD_ENABLED==='true'};}

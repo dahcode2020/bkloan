@@ -1,5 +1,7 @@
 # Retraits vers une banque externe — CLIENT version 5
 
+**Code actuel v6** : appliquer également la migration 006 de `client-verification.md`. Elle ajoute photo/dossier documentaire et conditionne les nouvelles activations ; les règles de retrait ci-dessous restent inchangées.
+
 ## Demande client
 
 Le menu **Retraits** contient : compte interne à débiter, **nom et prénoms**, **adresse**, **email**, **téléphone**, **IBAN externe**, **BIC/SWIFT**, **nom de la banque**, **adresse de la banque**, **montant à retirer**, **motif du retrait**, **solde restant après retrait (estimé, lecture seule)** et confirmation.

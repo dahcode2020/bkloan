@@ -1,4 +1,4 @@
-# Registre intégré admin / clients — version 5
+# Registre intégré admin / clients — version 6
 
 Ce document **remplace les règles métier de la première projection client (002)**. Il ne remplace pas les procédures de configuration Auth de `admin-module.md` et `client-portal.md`.
 
@@ -53,7 +53,7 @@ Les réponses sont persistées au portail ; les alertes espace client et/ou emai
 - **Pont serveur** : `lib/platform-admin/bridge.ts` est `server-only`. Une clé privilégiée **du projet CLIENT**, stockée exclusivement dans les secrets serveur, permet d’appeler deux RPC restreintes à `service_role` : `client_admin_snapshot` et `client_admin_command`. La clé n’est jamais envoyée dans une prop, un export, un stockage navigateur ou un champ de formulaire.
 - Les RPC exigent en plus le rattachement actif de l’UUID ADMIN exact dans `client_private.staff` (`owner`, `operator`, `auditor`). L’acteur est imposé par la session admin vérifiée côté serveur, jamais accepté depuis le formulaire. Aucun rapprochement inter-projets par email. L’auditeur lit ; l’opérateur gère dossiers/opérations ; le propriétaire seul initialise/alimente la trésorerie et consigne les décisions KYC.
 - La clé serveur est une capacité hautement privilégiée (y compris Auth invitations). Sa fuite compromet le projet CLIENT : rotation, accès restreints, supervision et sécurité de l’hébergeur sont indispensables. Les RPC n’authentifient pas elles-mêmes le JWT d’un autre projet : elles **font confiance au pont serveur** + sa clé et son sujet vérifié. Ne jamais exposer ces RPC sous un proxy public acceptant un acteur fourni par l’appelant.
-- Toutes les tables privées sont RLS sans politiques d’ouverture et sans privilèges directs publics. Les anciennes RPC v1 sont révoquées. Les fonctions métier ont `search_path=''`, contrôles fermés des champs, montants entiers, états et propriété. `client_portal_capabilities` et les snapshots annoncent la version 5 ; l’UI/DAL et l’action client refusent une base 002 incompatible **avant** toute nouvelle commande.
+- Toutes les tables privées sont RLS sans politiques d’ouverture et sans privilèges directs publics. Les anciennes RPC v1 sont révoquées. Les fonctions métier ont `search_path=''`, contrôles fermés des champs, montants entiers, états et propriété. `client_portal_capabilities` et les snapshots annoncent la version 6 ; l’UI/DAL et l’action client refusent une base 002 incompatible **avant** toute nouvelle commande.
 - Un verrou global `finance_settings` sérialise les commandes clients/admin avant les autres verrous. Les montants et réservations sont recalculés dessous. Les écritures équilibrées par devise, projection client, états, messages et audit sont atomiques ; idempotence par acteur + UUID + contenu. La petite taille du groupe justifie ce verrou ; ce n’est pas un moteur de paiements à haut débit.
 - `ledger_entries`, transactions projetées, commandes, notices et audit sont append-only. La somme des deux jambes vaut zéro ; un en-tête vide, une projection absente ou une jambe divergente ne peut pas être validé. L’original n’est modifiable que vers cancelled avec une contre-écriture existante.
 
@@ -62,7 +62,7 @@ La création/invitation Auth reste un appel **externe non transactionnel** : int
 ## Activation par le propriétaire
 
 1. Sauvegarder les bases et garder des projets Auth **réellement distincts**. Configurer `ADMIN_*`, confirmation email, CAPTCHA natif client/SMTP, HTTPS, durées des jetons, mots de passe et TOTP selon les autres guides. Aucun secret dans Git ou le chat.
-2. Dans la console SQL sécurisée du **projet CLIENT seulement**, appliquer **002 puis 003 puis 004 puis 005** dans `supabase/client-migrations`. Ne pas appliquer ces fichiers au projet ADMIN. `supabase/migrations/202611300001_group_finance.sql` reste le registre historique ADMIN indépendant.
+2. Dans la console SQL sécurisée du **projet CLIENT seulement**, appliquer **002 puis 003 puis 004 puis 005 puis 006** dans `supabase/client-migrations`. Ne pas appliquer ces fichiers au projet ADMIN. `supabase/migrations/202611300001_group_finance.sql` reste le registre historique ADMIN indépendant.
 3. La migration 003 reprend les montants importés 002 exactement (catégorie historique à rapprocher), génère les références, fusionne les alias bénéficiaires pointant vers le même client, crée les poches manquantes à zéro et annule les anciens débits en attente. Revoir le plan sur une copie. Il n’existe pas de rollback financier automatique : les écritures comptabilisées se corrigent par contre-écriture supervisée.
 4. Vérifier l’UUID du propriétaire dans **Auth ADMIN**, son email confirmé et son allowlist. Adapter `supabase/platform-staff.example.sql` dans la console CLIENT pour rattacher cet UUID exact comme owner. Pour les suivants, provisionner explicitement operator/auditor. Un UUID CLIENT identique visuellement à une adresse email ADMIN n’est jamais une preuve de rattachement.
 5. Dans le gestionnaire de secrets de l’hébergeur, configurer `CLIENT_PORTAL_SERVER_KEY` (clé `sb_secret_...` ou ancien JWT `service_role` du CLIENT), `CLIENT_PORTAL_ENABLED=true` et `ADMIN_CLIENT_BRIDGE_ENABLED=true`. Pas de préfixe `NEXT_PUBLIC_`, pas de copie dans les paramètres JSON du site. Redémarrer/redéployer.
@@ -82,10 +82,14 @@ Recette historique v3/v4 (les tests v5 de `external-withdrawals.md` couvrent la 
 
 L’actualisation ou une nouvelle navigation charge les données récentes ; aucun temps réel/push inter-navigateurs n’est livré. Snapshots exhaustifs et filtres locaux : prévoir pagination serveur/export en flux avant gros volumes. Emails désactivés par défaut et à configurer selon `communications.md`. Émission bancaire de cartes, IBAN utilisables, SEPA/SWIFT, change, relevés bancaires certifiés, gestion contractuelle des prêts, facturation/règlement automatique des frais et KYC documentaire ne sont pas livrés. Le formulaire public de financement reste local et sans collecte.
 
-## Services version 5
+## Services version 6
 
 Voir **[cartes, décisions de crédit, catalogue de notifications, Resend et documents par email](communications.md)** : migration 004 obligatoire, variables, planificateur POST, scanner obligatoire, consentement, métadonnées seules et procédures de recette.
 
-## Retraits vers une banque externe — version 5
+## Retraits vers une banque externe — version 6
 
 La migration CLIENT **005** remplace les nouveaux retraits internes immédiats par des demandes avec coordonnées bancaires externes et réservation. Les anciens mouvements sont préservés. Voir **[champs, calcul du solde restant, règles et activation](external-withdrawals.md)**. Ce périmètre prévaut sur toute description historique du retrait vers trésorerie.
+
+## Vérification documentaire et photo — v6
+
+La migration 006 et `docs/client-verification.md` remplacent les descriptions historiques de KYC uniquement manuel sans pièces et de photo indisponible : dossier de trois pièces dans Sécurité, email direct scanné, attente admin et décision propriétaire, activation distincte ; photo privée réduite sans métadonnées. Aucun KYC certifié.

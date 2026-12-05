@@ -1,0 +1,4 @@
+export const KYC_DOCUMENTS=[['identity','Pièce d’identité'],['acceptance','Lettre d’acceptation de crédit'],['partner_contract','Contrat de prêt d’une structure partenaire']] as const;
+export const MAX_KYC_TOTAL_BYTES=3*1024*1024;
+export interface KycCase{id:string;user_id?:string;client_name?:string;status:string;files:{kind:string;name:string}[];created_at:string;response:string|null;profile_current:boolean;}
+export const kycCaseLabel=(status:string)=>({processing:'Transmission en cours',pending_review:'En attente de validation KYC',approved:'Dossier validé manuellement',rejected:'Dossier refusé — nouvelles pièces requises',failed:'Échec de transmission',uncertain:'Transmission incertaine — vérification requise',superseded:'Dossier remplacé après modification du profil'} as Record<string,string>)[status]||status;

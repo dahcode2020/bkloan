@@ -1,10 +1,10 @@
 # Cartes, crédits, notifications et documents — version CLIENT 4
 
-Complète `integrated-platform.md`. La version courante exige aussi la migration CLIENT **005** décrite dans `external-withdrawals.md`. Rien n’est configuré chez Resend, dans un projet Supabase distant ou chez l’hébergeur par le seul ajout de ce code. Le formulaire public `/demande` reste **local, sans collecte ni transmission serveur**.
+Complète `integrated-platform.md`. La version courante exige aussi les migrations CLIENT **005** (`external-withdrawals.md`) et **006** (`client-verification.md`). Rien n’est configuré chez Resend, dans un projet Supabase distant ou chez l’hébergeur par le seul ajout de ce code. Le formulaire public `/demande` reste **local, sans collecte ni transmission serveur**.
 
 ## Activation sûre
 
-1. Sauvegarder puis tester sur une copie du **projet CLIENT**. Appliquer dans l’ordre `202611300002_client_portal.sql`, `202611300003_integrated_ledger.sql`, puis `202611300004_services_notifications.sql`, enfin `202611300005_external_withdrawals.sql`. Sur une base déjà en 003, appliquer 004 puis 005. Ne pas réexécuter les migrations ni les appliquer au projet ADMIN. Déployer le code v5 en maintenance coordonnée : les gardes exigent les snapshots/capacités v5.
+1. Sauvegarder puis tester sur une copie du **projet CLIENT**. Appliquer dans l’ordre `202611300002_client_portal.sql`, `202611300003_integrated_ledger.sql`, puis `202611300004_services_notifications.sql`, puis `202611300005_external_withdrawals.sql` et `202611300006_client_verification.sql`. Sur une base déjà en 003, appliquer 004 puis 005 puis 006. Ne pas réexécuter les migrations ni les appliquer au projet ADMIN. Déployer le code v6 en maintenance coordonnée : les gardes exigent les snapshots/capacités v6.
 2. Conserver les deux projets Auth distincts, le rattachement staff explicite, la confirmation email et AAL2. `CLIENT_PORTAL_ENABLED=true`, `ADMIN_CLIENT_BRIDGE_ENABLED=true` et `CLIENT_PORTAL_SERVER_KEY` restent nécessaires. Les droits serveur ne sont jamais des clés publiques. L’auditeur ne peut pas écrire ; les politiques de canaux sont réservées au propriétaire.
 3. Configurer les variables ci-dessous dans le gestionnaire de secrets, jamais dans le navigateur/Git/chat. Redéployer après changement. Garder les deux drapeaux d’envoi à `false` jusqu’à recette et revue de confidentialité.
 
