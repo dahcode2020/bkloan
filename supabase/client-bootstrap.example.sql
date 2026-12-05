@@ -1,3 +1,5 @@
+-- LEGACY template for migration 002 ONLY. After migration 003, profiles/wallets are automatic.
+-- Do NOT run this template after 003; use the integrated admin invitation and activation.
 -- CLIENT project secure SQL console ONLY, after client-migrations/202611300002_client_portal.sql.
 -- Template refuses to create an Auth user and adds NO MONEY, transaction or administrator.
 -- Replace the example email after the client has confirmed it; never commit a real email here.

@@ -1,0 +1,23 @@
+'use server';
+import { revalidatePath } from 'next/cache';
+import { requirePlatformContext } from './bridge';
+import { validatePlatformCommand } from './model';
+export interface PlatformActionState {error?:string;success?:string;}
+export async function mutatePlatform(_state:PlatformActionState,form:FormData):Promise<PlatformActionState>{
+ const ctx=await requirePlatformContext();if(ctx.state!=='ready')return {error:ctx.state==='mfa'?'Confirmez votre second facteur dans Sécurité.':'Le pont privé vers le registre client est indisponible ou désactivé.'};
+ const input=validatePlatformCommand(form);if(!input)return {error:'Saisie invalide : vérifiez les champs, le montant et le motif.'};
+ const errors:Record<string,string>={portal_staff_denied:'Votre habilitation ne permet pas cette action.',portal_treasury_insufficient:'Trésorerie interne insuffisante. Aucune écriture ajoutée.',portal_insufficient_balance:'Annulation impossible : les fonds ne sont plus disponibles chez le destinataire.',portal_kyc_required:'Contrôlez l’identité et la confirmation email avant activation.',portal_account_invalid:'Compte, profil ou devise incompatible avec cette action.',portal_not_pending:'Cet élément a déjà été traité ou annulé.',portal_account_not_empty:'La clôture exige un solde nul et aucune demande en attente.',portal_duplicate:'Cet élément existe déjà ou la trésorerie est déjà initialisée.',portal_idempotency_conflict:'Référence déjà utilisée pour un autre contenu. Actualisez le suivi.'};
+ try{
+  if(input.command==='client_invite'){
+   const {error:denied}=await ctx.service.rpc('client_admin_command',{p_actor:ctx.actor.id,p_command:'client_invite_prepare',p_data:input.data,p_request_id:input.requestId});if(denied)return {error:'Invitation non autorisée. Vérifiez votre habilitation et les champs.'};
+   // Verified staff authorization BEFORE using the privileged invitation API. No password is generated.
+   const site=process.env.CLIENT_SITE_URL;const {data,error}=await ctx.service.auth.admin.inviteUserByEmail(input.data.email,{data:{full_name:input.data.name,country:input.data.country},redirectTo:`${site}/espace-client/auth/retour`});
+   if(error||!data.user)return {error:'L’invitation n’a pas été confirmée par le fournisseur. Vérifiez Auth et le suivi avant de réessayer. Aucun mot de passe n’est partagé ici.'};
+   const {error:recordError}=await ctx.service.rpc('client_admin_command',{p_actor:ctx.actor.id,p_command:'client_mark_admin_created',p_data:{id:data.user.id,reason:input.data.reason},p_request_id:crypto.randomUUID()});
+   if(recordError)return {error:'Identité invitée, mais rattachement administratif non confirmé. Vérifiez la liste des clients avant de réessayer.'};
+  }else{
+   const {error}=await ctx.service.rpc('client_admin_command',{p_actor:ctx.actor.id,p_command:input.command,p_data:input.data,p_request_id:input.requestId});if(error){const code=Object.keys(errors).find(k=>error.message.includes(k));return {error:code?errors[code]:'Action refusée ou service indisponible. Vérifiez le journal avant de réessayer.'};}
+  }
+ }catch{return {error:'Confirmation indisponible. Vérifiez le journal avant de recommencer ; conservez la même référence de saisie.'};}
+ revalidatePath('/admin','layout');revalidatePath('/espace-client/compte','layout');return {success:'Action enregistrée et auditée dans le registre interne. Aucun paiement bancaire externe n’a été exécuté.'};
+}

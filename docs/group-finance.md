@@ -78,3 +78,7 @@ Cette visite est **en lecture seule** et isolée du registre : aucune création 
 ## Portail personnel client
 
 Le socle `/espace-client/compte` et sa visite publique `/espace-client/demo` sont décrits dans `docs/client-account.md`. Ils utilisent exclusivement le projet CLIENT et sa migration dans `supabase/client-migrations`, pas celle du registre ADMIN. Aucun rapprochement par email ou partage implicite de soldes n’est ajouté. Le connecteur serveur autoritatif et l’écran de traitement inter-projets restent à construire ; ne pas activer le portail réel en supposant que les opérations admin y sont déjà répliquées.
+
+## Version intégrée actuelle
+
+Le pont serveur admin/client et son registre autoritatif CLIENT sont désormais livrés : voir `docs/integrated-platform.md`. Ce guide `group-finance.md` décrit toujours le registre historique ADMIN à double validation, pas les nouveaux retraits/virements autonomes du portail. Les espaces ne sont pas fusionnés implicitement et ne doivent pas partager des identités par simple égalité d’email.

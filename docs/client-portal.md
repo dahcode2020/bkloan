@@ -14,7 +14,7 @@ Les formulaires utilisent les Server Actions ; aucun jeton n’est placé dans l
 - Clients : **autre projet Supabase**, inscription email activable, emails confirmés, cookies HttpOnly `/espace-client`.
 - Le code refuse la configuration client si les deux origines Supabase sont identiques. Ne pas utiliser des domaines/alias différents vers un même projet : l’isolation doit être réelle.
 - Un choix visuel « Administration » ne donne aucun droit. Ce formulaire réutilise l’action et les gardes admin existants ; même depuis la landing, ses cookies restent limités à `/admin`. Le formulaire de récupération admin renvoie vers sa route dédiée.
-- Ni métadonnée de rôle fournie à l’inscription, ni inscription publique administrateur, ni clé privilégiée. Chaque page privée et chaque action sensible vérifie l’utilisateur auprès du fournisseur (`getUser()`).
+- Ni métadonnée de rôle fournie à l’inscription, ni inscription publique administrateur, ni clé privilégiée dans les parcours publics. Le pont admin facultatif utilise une capacité serveur séparée selon `integrated-platform.md`. Chaque page privée et chaque action sensible vérifie l’utilisateur auprès du fournisseur (`getUser()`).
 
 ## Activation — à réaliser par le propriétaire
 
@@ -80,3 +80,7 @@ La restriction initiale 1280 × 960 rendait l’animation inactive sur de nombre
 - Les variantes de cartes sont remontées lors du passage flux/épinglé : une animation d’entrée mobile ne peut plus prendre le dessus sur les transforms liés au scroll à l’hydratation. Un simple clic ne désactive plus les animations de toute la grille.
 
 La recette navigateur mesure les matrices de transformation à plusieurs positions de défilement (aller et retour), la stabilité de la position épinglée et les limites des contenus, plutôt que de vérifier uniquement la présence de classes CSS. Les formats contrôlés incluent 1280 × 720, 1366 × 768, 1440 × 900, 1024 × 600, 375 × 812, 768 × 900, 1280 × 540 et 320 × 700. Les modes clavier, réduction des mouvements et JavaScript désactivé sont également contrôlés.
+
+## Règles métier version 3
+
+Le registre client actuel exige les migrations CLIENT 002 puis 003, les profils et poches sont automatiques mais non activés à l’inscription. Dépôts soumis à décision ; retraits/virements internes immédiats après activation/AAL2. Inviter un client depuis l’admin exige aussi le modèle d’email OTP décrit dans `integrated-platform.md`. Le KYC documentaire reste à construire ; seuls des contrôles manuels sont consignés. Voir ce guide intégré pour les clés serveur et la recette réelle obligatoire.

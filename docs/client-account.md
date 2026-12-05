@@ -1,4 +1,6 @@
-# Espace personnel client — gestion privée du groupe
+# Espace personnel client — socle historique version 002
+
+> **Historique uniquement.** Les règles métier actuelles nécessitent la migration 003 et sont décrites dans [le registre intégré](integrated-platform.md). Le pont admin/client, les profils automatiques, les dépôts soumis à décision et les retraits/virements immédiats remplacent les règles de projection et les demandes de débit décrites ci-dessous. Ne pas utiliser cette procédure 002 seule pour activer le code actuel.
 
 ## Accès et périmètre livré
 

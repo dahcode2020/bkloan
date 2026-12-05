@@ -34,13 +34,15 @@ export async function registerClient(_previous: ClientActionState, form: FormDat
   const email = normalizeEmail(String(form.get('email') || ''));
   const password = String(form.get('password') || '');
   const captchaToken = safeCaptchaToken(form.get('captchaToken'));
+  const fullName=String(form.get('full_name')||'').trim();const country=String(form.get('country')||'FR');
+  if(fullName.length<2||fullName.length>150||!['LV','FR','ES','DE','IT','BE','CH'].includes(country))return {error:'Renseignez le nom et choisissez un format de référence interne autorisé.'};
   if (!validClientCredentials(email, password) || password !== form.get('confirmation')) return { error: 'Indiquez un email valide, un mot de passe de 12 à 128 caractères et une confirmation identique.' };
   if (form.get('acknowledgement') !== 'on') return { error: 'Veuillez confirmer avoir compris la portée de ce compte d’accès.' };
   if (!captchaToken) return { error: 'Veuillez terminer la vérification anti-robot.' };
   if (!await clientRegistrationPolicyReady(config)) return { error: 'L’inscription est indisponible : la confirmation email et les paramètres du service doivent être validés par le propriétaire.' };
   const client = await createClientAuthClient();
   try {
-    const { data, error } = await client!.auth.signUp({ email, password, options: { emailRedirectTo: `${config.siteUrl}/espace-client/auth/retour`, captchaToken } });
+    const { data, error } = await client!.auth.signUp({ email, password, options: { emailRedirectTo: `${config.siteUrl}/espace-client/auth/retour`, captchaToken, data:{full_name:fullName,country} } });
     if (data.session) { await client!.auth.signOut({ scope: 'local' }); return { error: 'L’inscription doit nécessiter une confirmation email. Contactez le propriétaire du site.' }; }
     if (error) return { error: 'Impossible de traiter cette inscription. Réessayez plus tard ou utilisez la récupération de mot de passe si vous disposez déjà d’un compte.' };
   } catch { return { error: 'Le service d’inscription est momentanément indisponible.' }; }

@@ -5,14 +5,19 @@ import { isConfirmedClient } from '@/lib/client/security';
 export async function GET(request: NextRequest) {
   const config = getClientAuthConfig(); const client = await createClientAuthClient();
   const code = request.nextUrl.searchParams.get('code');
+  const invitation=request.nextUrl.searchParams.get('type')==='invite';
+  const tokenHash=request.nextUrl.searchParams.get('token_hash');
   let accepted = false;
-  if (code && code.length < 4096 && config && client) {
+  if(invitation&&tokenHash&&tokenHash.length<4096&&config&&client){
+    try{const {data,error}=await client.auth.verifyOtp({token_hash:tokenHash,type:'invite'});accepted=!error&&isConfirmedClient(data.user);if(!accepted&&data.session)await client.auth.signOut({scope:'local'});}catch{/* No token or provider diagnostics in responses/logs. */}
+  }
+  if (!invitation && code && code.length < 4096 && config && client) {
     try {
       const { data, error } = await client.auth.exchangeCodeForSession(code);
       accepted = !error && isConfirmedClient(data.user);
       if (!accepted && data.session) await client.auth.signOut({ scope: 'local' });
     } catch { /* Never echo codes or provider errors. */ }
   }
-  const target = !accepted ? '/espace-client?confirmation=invalid#connexion' : request.nextUrl.searchParams.get('flow') === 'recovery' ? '/espace-client/reinitialisation' : '/espace-client/compte';
+  const target = !accepted ? '/espace-client?confirmation=invalid#connexion' : (invitation || request.nextUrl.searchParams.get('flow') === 'recovery') ? '/espace-client/reinitialisation' : '/espace-client/compte';
   return NextResponse.redirect(new URL(target, config?.siteUrl || request.nextUrl.origin), { headers: { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' } });
 }
