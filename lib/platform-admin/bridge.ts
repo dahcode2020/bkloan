@@ -21,6 +21,6 @@ export async function requirePlatformContext(){
 export async function readPlatformAdmin():Promise<PlatformPage>{
  const ctx=await requirePlatformContext();if(ctx.state!=='ready')return {state:ctx.state};
  try{const {data,error}=await ctx.service.rpc('client_admin_snapshot',{p_actor:ctx.actor.id});if(error)return {state:error.message.includes('portal_staff_denied')?'forbidden':'unavailable'};
- if(data?.schema_version!==4||!['owner','operator','auditor'].includes(data.role)||!['clients','accounts','requests','operations','treasury','audit','notices','cards','credit_decisions','notification_policies','deliveries','documents'].every(k=>Array.isArray(data[k])))return {state:'unavailable'};
+ if(data?.schema_version!==5||!['owner','operator','auditor'].includes(data.role)||!['clients','accounts','requests','operations','treasury','audit','notices','cards','credit_decisions','notification_policies','deliveries','documents'].every(k=>Array.isArray(data[k])))return {state:'unavailable'};
  return {state:'ready',snapshot:data as PlatformSnapshot,delivery:communicationsStatus()};}catch{return {state:'unavailable'};}
 }

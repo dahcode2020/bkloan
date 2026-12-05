@@ -1,3 +1,4 @@
+import {normalizeIban,validExternalIban,validBic,WITHDRAWAL_FIELDS} from '@/lib/withdrawals/model';
 import { INTERNAL_REFERENCE } from '@/lib/platform-admin/model';
 import { parseMinor, UUID } from '@/lib/group-finance/model';
 export const CLIENT_SECTIONS = [
@@ -33,7 +34,11 @@ export function validatePortalCommand(form:FormData):{command:ClientCommand;requ
   const amount=()=>{const n=parseMinor(String(form.get('amount')||''));if(!n)return false;data.amount_minor=n;return true;};
   if(['deposit','withdrawal','transfer'].includes(command)) {
     if(!id('account_id')||!amount()||!text('reference',3,160)||form.get('confirmation')!=='on')return null;
-    if(command==='transfer'){if(!text('destination',5,64)||!INTERNAL_REFERENCE.test(data.destination))return null;}
+    if(command==='withdrawal'){
+      for(const[k,,max]of WITHDRAWAL_FIELDS)if(!text(k,k==='address'||k==='bank_address'?5:2,max+(k==='iban'?16:0))||/[\x00-\x1f\x7f]/.test(data[k]))return null;
+      data.iban=normalizeIban(data.iban);data.bic=data.bic.toUpperCase();
+      if(!validExternalIban(data.iban)||!validBic(data.bic)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)||!/^\+?[0-9 ()-]{6,30}$/.test(data.phone))return null;
+    }else if(command==='transfer'){if(!text('destination',5,64)||!INTERNAL_REFERENCE.test(data.destination))return null;}
     else if(!text('method')||!['bank_transfer','manual'].includes(data.method))return null;
   }else if(['beneficiary_add','beneficiary_update'].includes(command)){if(command==='beneficiary_update'&&!id('id'))return null;if(!text('name',2,100)||!text('number',5,64)||!INTERNAL_REFERENCE.test(data.number))return null;}
   else if(['beneficiary_delete','cancel','notification_read'].includes(command)){if(!id('id'))return null;}

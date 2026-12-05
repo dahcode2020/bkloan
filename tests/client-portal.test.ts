@@ -14,7 +14,7 @@ test('client : calcul exact par devise, disponible, recherche et fixtures cohér
  s.accounts[0].balance_minor='9';assert.notEqual(clientDemoSnapshot().accounts[0].balance_minor,'9');
 });
 test('client : validation des demandes et exports Excel sans formule',()=>{
- const f=new FormData();for(const [k,v] of Object.entries({command:'withdrawal',request_id:crypto.randomUUID(),account_id:AA,amount:'15,25',reference:'Mon retrait',method:'manual',confirmation:'on'}))f.set(k,v);
+ const f=new FormData();for(const [k,v] of Object.entries({command:'withdrawal',request_id:crypto.randomUUID(),account_id:AA,amount:'15,25',reference:'Mon retrait',name:'Camille Test',address:'12 rue Test, Paris',email:'camille@example.test',phone:'+33 123456789',iban:'FR1420041010050500013M02606',bic:'PSSTFRPPXXX',bank_name:'Banque Exemple',bank_address:'10 rue Test, Paris',confirmation:'on'}))f.set(k,v);
  assert.equal(validatePortalCommand(f)?.data.amount_minor,'1525');for(const bad of ['0','-1','NaN','1.222','1e5']){f.set('amount',bad);assert.equal(validatePortalCommand(f),null);}
  f.set('amount','15');f.delete('confirmation');assert.equal(validatePortalCommand(f),null);
  const rows=[['2026-11-30','=HYPERLINK("x")','< & >','@CMD','-1','EUR']];assert.ok(statementCsv(rows).includes("'=HYPERLINK"));assert.ok(statementExcel(rows).includes('&lt; &amp; &gt;'));assert.doesNotMatch(statementExcel(rows),/ss:Formula/);assert.match(statementExcel(rows),/ss:Type="String"/);
