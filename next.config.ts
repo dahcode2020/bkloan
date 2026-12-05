@@ -1,5 +1,7 @@
 import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
+  // Authenticated documents are limited to 3 MiB in the action, with scanner + explicit opt-in.
+  experimental: { serverActions: { bodySizeLimit: '8mb' } },
   // Development previews only; keep the Arena origin alongside Bolt/StackBlitz.
   allowedDevOrigins: [
     '*.e2b.app',

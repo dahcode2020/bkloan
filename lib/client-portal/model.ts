@@ -1,7 +1,7 @@
 import { INTERNAL_REFERENCE } from '@/lib/platform-admin/model';
 import { parseMinor, UUID } from '@/lib/group-finance/model';
 export const CLIENT_SECTIONS = [
-  ['','Vue d’ensemble','◉'],['comptes','Mes comptes','▤'],['transactions','Historique & relevés','↕'],['depots','Dépôts','↙'],['retraits','Retraits','↗'],['virements','Virements','⇄'],['beneficiaires','Bénéficiaires','♧'],['cartes','Mes cartes','▱'],['credits','Crédits & prêts','⌁'],['messages','Messages & assistance','✉'],['profil','Mon profil','◎'],['securite','Sécurité','◇'],
+  ['','Vue d’ensemble','◉'],['comptes','Mes comptes','▤'],['transactions','Historique & relevés','↕'],['depots','Dépôts','↙'],['retraits','Retraits','↗'],['virements','Virements','⇄'],['beneficiaires','Bénéficiaires','♧'],['cartes','Mes cartes','▱'],['credits','Crédits & prêts','⌁'],['messages','Messages & assistance','✉'],['documents','Mes documents','▤'],['profil','Mon profil','◎'],['securite','Sécurité','◇'],
 ] as const;
 export type ClientCommand = 'deposit'|'withdrawal'|'transfer'|'beneficiary_add'|'beneficiary_update'|'beneficiary_delete'|'profile_change'|'account_open'|'account_close'|'loan'|'support'|'complaint'|'suspicious'|'freeze'|'cancel'|'notification_read';
 export interface PortalProfile { name:string; address:string; phone:string; kyc:'pending'|'verified'|'rejected'; status:'pending'|'active'|'blocked';identifier?:string;country?:string;origin?:string; }
@@ -11,8 +11,8 @@ export interface PortalRequest { id:string; kind:string; account_id:string|null;
 export interface PortalBeneficiary { id:string; name:string; number:string; }
 export interface PortalNotice { id:string; title:string; body:string; read:boolean; created_at:string; }
 export interface PortalMessage { id:string; request_id:string; body:string; created_at:string; }
-export interface PortalSnapshot { profile:PortalProfile; accounts:PortalAccount[]; transactions:PortalTransaction[]; requests:PortalRequest[]; beneficiaries:PortalBeneficiary[]; notifications:PortalNotice[]; messages:PortalMessage[];notices?:import('@/lib/platform-admin/model').RequestNotice[]; }
-export interface PortalData { state:'ready'|'disabled'|'unavailable'|'unlinked'|'mfa'; snapshot?:PortalSnapshot; }
+export interface PortalSnapshot { cards?:import('@/lib/communications/model').CardRecord[];credit_decisions?:import('@/lib/communications/model').CreditDecision[];documents?:import('@/lib/communications/model').ClientDocument[];profile:PortalProfile; accounts:PortalAccount[]; transactions:PortalTransaction[]; requests:PortalRequest[]; beneficiaries:PortalBeneficiary[]; notifications:PortalNotice[]; messages:PortalMessage[];notices?:import('@/lib/platform-admin/model').RequestNotice[]; }
+export interface PortalData { state:'ready'|'disabled'|'unavailable'|'unlinked'|'mfa'; snapshot?:PortalSnapshot;documentUploadReady?:boolean; }
 export const PORTAL_LABELS:Record<string,string> = {deposit:'Dépôt',withdrawal:'Retrait',transfer:'Virement interne',pending:'En attente de traitement',rejected:'Refusée',completed:'Traitée',cancelled:'Annulée',active:'Actif',blocked:'Bloqué',closed:'Clôturé',verified:'Identité contrôlée',profile_change:'Modification du profil',account_open:'Ouverture de compte',account_close:'Clôture de compte',loan:'Demande de crédit',support:'Assistance',complaint:'Réclamation',suspicious:'Signalement de sécurité',freeze:'Blocage de sécurité'};
 export const portalLabel=(s:string)=>PORTAL_LABELS[s]||s;
 export const availableMinor=(a:PortalAccount)=>a.status==='active'?(BigInt(a.balance_minor)-BigInt(a.reserved_minor)).toString():'0';

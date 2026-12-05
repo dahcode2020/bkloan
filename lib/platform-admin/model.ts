@@ -1,6 +1,7 @@
+import {NOTIFICATION_EVENTS,type CardRecord,type CreditDecision,type NotificationPolicy,type DeliveryStatus} from '@/lib/communications/model';
 import { parseMinor, UUID } from '@/lib/group-finance/model';
 import type { PortalAccount,PortalProfile,PortalRequest } from '@/lib/client-portal/model';
-export const PLATFORM_SECTIONS=['','demandes','clients','comptes','transactions','depots','virements','validations','notifications','journal'] as const;
+export const PLATFORM_SECTIONS=['','demandes','clients','comptes','transactions','depots','virements','validations','notifications','journal','cartes','credits','documents'] as const;
 export const PLATFORM_CURRENCIES=['EUR','CHF','USD','CAD','GBP'] as const;
 export const COUNTRIES=[{value:'LV',label:'Lettonie'},{value:'FR',label:'France'},{value:'ES',label:'Espagne'},{value:'DE',label:'Allemagne'},{value:'IT',label:'Italie'},{value:'BE',label:'Belgique'},{value:'CH',label:'Suisse'}];
 /** Non-routable IBAN-shaped identifiers: deliberately invalid 00 check digits. */
@@ -9,9 +10,9 @@ export interface PlatformClient extends PortalProfile {user_id:string;identifier
 export interface PlatformAccount extends PortalAccount {user_id:string;client_name:string;identifier:string;}
 export interface PlatformOperation {id:string;category:string;source_bucket:string;source_id:string|null;destination_bucket:string;destination_id:string|null;amount_minor:string;currency:string;reference:string;reason:string;metadata:Record<string,string>;actor_client:string|null;actor_admin:string|null;status:string;reversal_of:string|null;created_at:string;}
 export interface RequestNotice {id:string;request_id:string;kind:string;title:string;body:string;amount_minor:string|null;currency:string|null;created_at:string;}
-export interface PlatformSnapshot {role:'owner'|'operator'|'auditor';staff_identifier:string;treasury_identifier:string|null;initialized:boolean;treasury:{currency:string;balance_minor:string}[];clients:PlatformClient[];accounts:PlatformAccount[];requests:(PortalRequest&{client_name:string;identifier:string;user_id:string})[];operations:PlatformOperation[];notices:RequestNotice[];audit:{id:string;admin_subject:string;action:string;entity_id:string;reason:string;created_at:string}[];}
-export interface PlatformPage {state:'ready'|'disabled'|'unavailable'|'mfa'|'forbidden';snapshot?:PlatformSnapshot;}
-export const PLATFORM_COMMANDS=['treasury_initialize','treasury_add','admin_transfer','external_credit','client_status','client_kyc','client_update','account_status','request_reject','request_process','operation_reverse','operation_suspend','notice_add','client_invite'] as const;
+export interface PlatformSnapshot {cards:CardRecord[];credit_decisions:CreditDecision[];notification_policies:NotificationPolicy[];deliveries:DeliveryStatus[];documents:{id:string;file_name:string}[];role:'owner'|'operator'|'auditor';staff_identifier:string;treasury_identifier:string|null;initialized:boolean;treasury:{currency:string;balance_minor:string}[];clients:PlatformClient[];accounts:PlatformAccount[];requests:(PortalRequest&{client_name:string;identifier:string;user_id:string})[];operations:PlatformOperation[];notices:RequestNotice[];audit:{id:string;admin_subject:string;action:string;entity_id:string;reason:string;created_at:string}[];}
+export interface PlatformPage {state:'ready'|'disabled'|'unavailable'|'mfa'|'forbidden';snapshot?:PlatformSnapshot;delivery?:{email_configured:boolean;email_enabled:boolean;documents_ready:boolean};}
+export const PLATFORM_COMMANDS=['treasury_initialize','treasury_add','admin_transfer','external_credit','client_status','client_kyc','client_update','account_status','request_reject','request_process','operation_reverse','operation_suspend','notice_add','client_invite','card_create','card_status','credit_decide','notification_policy'] as const;
 export type PlatformCommand=typeof PLATFORM_COMMANDS[number];
 export function validatePlatformCommand(form:FormData):{command:PlatformCommand;requestId:string;data:Record<string,string>}|null{
  const command=String(form.get('command')||'') as PlatformCommand,requestId=String(form.get('request_id')||'');if(!PLATFORM_COMMANDS.includes(command)||!UUID.test(requestId))return null;
@@ -29,6 +30,10 @@ export function validatePlatformCommand(form:FormData):{command:PlatformCommand;
  case 'request_process':case 'request_reject':if(!id()||!text('response',3,4000))return null;break;
  case 'operation_reverse':case 'operation_suspend':if(!id())return null;break;
  case 'notice_add':if(!id()||!choice('kind',['information','instruction','fee'])||!text('title',3,150)||!text('body',3,2000))return null;if(data.kind==='fee'){if(!money()||!choice('currency',PLATFORM_CURRENCIES))return null;}else{data.amount_minor='';data.currency='';}break;
+ case 'card_create':if(!id('user_id')||!text('issuer',2,100)||/[0-9][0-9 -]{10,}[0-9]/.test(data.issuer)||!choice('mode',['internal_record','existing_reference'])||!text('last4',4,4)||!/^\d{4}$/.test(data.last4)||!text('expiry_month',2,2)||!/^(0[1-9]|1[0-2])$/.test(data.expiry_month)||!text('expiry_year',4,4)||!/^20[0-9]{2}$/.test(data.expiry_year)||!choice('currency',PLATFORM_CURRENCIES))return null;break;
+ case 'card_status':if(!id()||!choice('status',['recorded','suspended','archived']))return null;break;
+ case 'credit_decide':if(!id()||!choice('decision',['approved','rejected'])||!text('response',3,4000))return null;if(data.decision==='approved'){if(!money())return null;data.approved_minor=data.amount_minor;delete data.amount_minor;}else data.approved_minor='';break;
+ case 'notification_policy':if(!choice('event',NOTIFICATION_EVENTS.map(e=>e[0])))return null;data.in_app=form.get('in_app')==='on'?'true':'false';data.email=form.get('email')==='on'?'true':'false';break;
  case 'client_invite':if(!text('email',3,254)||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)||!text('name',2,150)||!choice('country',COUNTRIES.map(c=>c.value)))return null;data.email=data.email.toLowerCase();break;
  }
  return {command,requestId,data};
