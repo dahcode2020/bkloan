@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useActionState, useEffect, useState } from 'react';
 import { registerClient, requestClientRecovery, signInClient, updateClientPassword, type ClientActionState } from '@/lib/client/actions';
 import TurnstileField from './TurnstileField';
+import PasswordField from './PasswordField';
 
 type Mode = 'login' | 'signup' | 'recovery' | 'password';
 export default function ClientAuthForm({ configured, signupEnabled, captchaSiteKey = '', initialMode = 'login' }: { configured: boolean; signupEnabled: boolean; captchaSiteKey?: string; initialMode?: Mode }) {
@@ -23,7 +24,6 @@ function AuthFields({ mode, configured, captchaSiteKey }: { mode: Mode; configur
   const [state, submit, pending] = useActionState<ClientActionState, FormData>(action, {});
   const [token, setToken] = useState('');
   const [captchaRevision, setCaptchaRevision] = useState(0);
-  const [showPassword, setShowPassword] = useState(false);
   const needsCaptcha = configured && !!captchaSiteKey && mode !== 'password';
   useEffect(() => { if (state.error || state.success) { setToken(''); setCaptchaRevision(value => value + 1); } }, [state]);
   const input = 'portal-input';
@@ -32,8 +32,8 @@ function AuthFields({ mode, configured, captchaSiteKey }: { mode: Mode; configur
       <legend className="sr-only">{mode === 'signup' ? 'Créer un compte client' : mode === 'recovery' ? 'Récupération du compte client' : mode === 'password' ? 'Nouveau mot de passe client' : 'Connexion client'}</legend>
       {mode === 'signup' && <><label className="block text-xs font-medium">Nom / raison sociale<input name="full_name" required minLength={2} maxLength={150} autoComplete="name" className={input}/></label><label className="block text-xs font-medium">Pays du format d’identifiant interne<select name="country" defaultValue="FR" className={input}>{COUNTRIES.map(c=><option key={c.value} value={c.value}>{c.label}</option>)}</select></label><p className="text-[10px] text-[#8A8D94]">Référence au format IBAN volontairement non routable, aucun compte bancaire ouvert. Les opérations restent bloquées avant activation par un responsable.</p></>}
       {mode !== 'password' && <label className="block text-xs font-medium">Adresse email<input name="email" type="email" autoComplete="username" required maxLength={254} className={input} placeholder="vous@exemple.fr" /></label>}
-      {mode !== 'recovery' && <><label className="block text-xs font-medium">{mode === 'password' ? 'Nouveau mot de passe' : 'Mot de passe'}<input name="password" type={showPassword ? 'text' : 'password'} autoComplete={mode === 'signup' || mode === 'password' ? 'new-password' : 'current-password'} required minLength={mode === 'login' ? undefined : 12} maxLength={mode === 'login' ? 1024 : 128} className={input} /></label><button type="button" aria-pressed={showPassword} onClick={() => setShowPassword(value => !value)} className="min-h-8 text-[11px] underline underline-offset-4">{showPassword ? 'Masquer' : 'Afficher'} le mot de passe</button></>}
-      {(mode === 'signup' || mode === 'password') && <><label className="block text-xs font-medium">Confirmer le mot de passe<input name="confirmation" type="password" autoComplete="new-password" required minLength={12} maxLength={128} className={input} /></label><p className="text-[11px] text-[#767980]">12 à 128 caractères. Utilisez un mot de passe unique.</p></>}
+      {mode !== 'recovery' && <PasswordField label={mode === 'password' ? 'Nouveau mot de passe' : 'Mot de passe'} name="password" autoComplete={mode === 'signup' || mode === 'password' ? 'new-password' : 'current-password'} required minLength={mode === 'login' ? undefined : 12} maxLength={mode === 'login' ? 1024 : 128} className={input}/> }
+      {(mode === 'signup' || mode === 'password') && <><PasswordField label="Confirmer le mot de passe" name="confirmation" autoComplete="new-password" required minLength={12} maxLength={128} className={input}/><p className="text-[11px] text-[#767980]">12 à 128 caractères. Utilisez un mot de passe unique.</p></>}
       {mode === 'signup' && <label className="flex items-start gap-2 text-[11px] leading-relaxed"><input name="acknowledgement" type="checkbox" required className="mt-1 accent-[#FD640F]" /><span>Je comprends qu’il s’agit d’un compte d’accès, sans ouverture de compte bancaire ni transactions activées. J’ai consulté les <Link href="/mentions-legales#donnees-personnelles" target="_blank" rel="noopener noreferrer" className="underline">informations de confidentialité</Link> et les <Link href="/conditions-utilisation" target="_blank" rel="noopener noreferrer" className="underline">conditions d’utilisation</Link>, actuellement en cours de validation.</span></label>}
       <input type="hidden" name="captchaToken" value={token} />
       {needsCaptcha && <TurnstileField key={captchaRevision} siteKey={captchaSiteKey} action={mode === 'signup' ? 'client_signup' : mode === 'recovery' ? 'client_recovery' : 'client_login'} onToken={setToken} />}

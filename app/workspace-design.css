@@ -315,3 +315,13 @@
 :is(.hf-workspace,.hf-auth,.portal-auth) button:disabled:hover,
 .hf-workspace.cp-app button:disabled,
 .hf-workspace.cp-app button:disabled:hover { background:var(--hf-surface-muted);color:var(--hf-secondary);border:1px solid var(--hf-muted-border);opacity:1;box-shadow:none;filter:none;cursor:not-allowed; }
+
+/* Inline password visibility: explicit button, no accidental form submission. */
+:is(.hf-auth,.portal-auth) .hf-password-field>label { display:block;font-size:12px;font-weight:500; }
+:is(.hf-auth,.portal-auth) .hf-password-control { position:relative;margin-top:8px; }
+:is(.hf-auth,.portal-auth) .hf-password-control>input { display:block;width:100%;margin-top:0;padding-right:58px; }
+:is(.hf-auth,.portal-auth) .hf-password-control>.hf-password-toggle { position:absolute;right:5px;top:50%;transform:translateY(-50%);display:grid;place-items:center;min-width:40px;width:40px;min-height:40px;height:40px;padding:0;border:1px solid transparent;border-radius:9px;color:var(--hf-secondary);background:transparent; }
+:is(.hf-auth,.portal-auth) .hf-password-control>.hf-password-toggle:hover:not(:disabled) { background:var(--hf-surface-muted);color:var(--hf-ink); }
+:is(.hf-auth,.portal-auth) .hf-password-control>.hf-password-toggle[aria-pressed=true] { background:var(--hf-surface-muted);color:var(--hf-brand-ink); }
+:is(.hf-auth,.portal-auth) .hf-password-control>.hf-password-toggle:focus-visible { outline:2px solid var(--hf-brand-ink);outline-offset:1px; }
+:is(.hf-auth,.portal-auth) .hf-password-control>.hf-password-toggle:disabled { background:transparent;border-color:transparent; }
