@@ -19,8 +19,8 @@
 .wt-dialog h2 { font-size:24px; font-weight:600; }.wt-dialog h3 { font-weight:600; font-size:16px; margin-bottom:12px; }
 .wt-dialog small,.wt-withdrawal small { font-size:11px; color:#737c89; }.wt-stack { display:grid; gap:22px; margin-top:18px; min-width:0; }
 .wt-progress-title { margin-bottom:12px; }.wt-progress-title strong { font-size:28px; }.wt-progress-title span { font-size:12px; color:#737c89; }
-.wt-progress { height:14px; border-radius:20px; overflow:hidden; background:#eceef2; }.wt-progress>span { display:block; height:100%; border-radius:inherit; background:linear-gradient(110deg,#fd640f,#e9934d); transition:width .7s ease; position:relative; overflow:hidden; }
-.wt-progress>span::after { content:''; position:absolute; inset:0; background:linear-gradient(110deg,transparent,#ffffff55,transparent); animation:wt-shine 2.8s linear infinite; }
+.wt-progress { height:14px; border-radius:20px; overflow:hidden; background:#eceef2; }.wt-progress>span { display:block; height:100%; border-radius:inherit; background:linear-gradient(110deg,#fd640f,#e9934d); transition:width 1.2s ease-out; position:relative; overflow:hidden; }
+.wt-progress>span::after { content:''; position:absolute; inset:0; background:linear-gradient(110deg,transparent,#ffffff55,transparent); animation:wt-shine 1.2s ease-out; }
 @keyframes wt-shine { from{opacity:.15} 50%{opacity:.7} to{opacity:.15} }
 .wt-motif,.wt-message p { white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; line-height:1.7; }
 .wt-red-notice { border:1px solid #fecaca; border-left:4px solid #b91c1c; background:#fff1f2; color:#991b1b; border-radius:10px; padding:16px; margin-top:12px; white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; }.wt-red-notice small { color:#991b1b; }

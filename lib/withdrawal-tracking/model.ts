@@ -1,5 +1,8 @@
 export interface TrackingStep{percent:number;label:string;reason:string;notice:string;}
 export interface TrackingSummary{request_id:string;percent:number;current_step:number;steps:TrackingStep[];completed_at:string|null;started_at:string|null;request_status:string;payment_recorded:boolean;payment_reversed:boolean;payment_recorded_at:string|null;}
+// Client projection deliberately excludes the plan, ordinal and future thresholds.
+export type ClientTrackingSummary=Omit<TrackingSummary,'steps'|'current_step'>&{reason:string;notice:string};
+export interface ClientTrackingDetail extends ClientTrackingSummary{messages:TrackingMessage[];code:TrackingCode|null;private_code?:string;}
 export interface TrackingCode{id:string;channel:'platform'|'email';delivery_status:string;expires_at:string;attempts:number;used:boolean;}
 export interface TrackingMessage{id:string;author_kind:'client'|'admin'|'system';body:string;created_at:string;}
 export interface TrackingDetail extends TrackingSummary{messages:TrackingMessage[];code:TrackingCode|null;private_code?:string;}

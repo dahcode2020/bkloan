@@ -14,8 +14,8 @@ export async function downloadStatementPdf(items:PortalTransaction[],accounts:Po
  const fonts=await loadPdfFonts();
  const doc=new jsPDF({compress:true});doc.addFileToVFS('NotoSans-Regular.ttf',fonts.regular);doc.addFont('NotoSans-Regular.ttf','NotoSans','normal');doc.addFileToVFS('NotoSans-Bold.ttf',fonts.bold);doc.addFont('NotoSans-Bold.ttf','NotoSans','bold');doc.setFont('NotoSans','normal');doc.setProperties({title:receipt?'Reçu de mouvement interne':'Relevé de gestion interne',creator:BRAND.name});doc.setFontSize(21);doc.text(BRAND.name,14,20);doc.setFontSize(10);doc.text(BRAND.descriptor,14,28);
  doc.setFontSize(14);doc.text(receipt?'Reçu de mouvement interne':'Relevé de gestion interne',14,42);
- doc.setFontSize(9);const lines=doc.splitTextToSize(`${demo?'DEMONSTRATION - DONNEES FICTIVES. ':''}${name}. ${period}. Edition du ${new Date().toISOString().slice(0,10)}. Ce document n’est pas un relevé bancaire ni une preuve de paiement externe.`,180);doc.text(lines,14,51);
+ doc.setFontSize(9);const lines=doc.splitTextToSize(`${demo?'DEMONSTRATION - DONNEES DE DEMONSTRATION. ':''}${name}. ${period}. Edition du ${new Date().toISOString().slice(0,10)}. Ce document n’est pas un relevé bancaire ni une preuve de paiement externe.`,180);doc.text(lines,14,51);
  autoTable(doc,{startY:55+lines.length*4,head:[headers],body:statementRows(items,accounts).map(row=>row.map(cell=>cell.replace(/[\u202f\u00a0]/g,' '))),styles:{font:'NotoSans',fontSize:7},headStyles:{fillColor:[30,32,38]},margin:{top:20,bottom:30},rowPageBreak:'avoid'});
- addBrandPdfFooters(doc,demo?'DÉMONSTRATION FICTIVE · Pas une preuve de paiement':'Registre interne · Pas un relevé bancaire ni une preuve de paiement');
+ addBrandPdfFooters(doc,demo?'DÉMONSTRATION · Pas une preuve de paiement':'Registre interne · Pas un relevé bancaire ni une preuve de paiement');
  doc.save(`helvetiaflow-${demo?'demo-':''}${receipt?'recu-interne':'releve-interne'}.pdf`);
 }

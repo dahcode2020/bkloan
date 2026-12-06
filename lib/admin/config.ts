@@ -10,7 +10,7 @@ export const ADMIN_CONFIG = {
     { slug: '', label: 'Vue d’ensemble', icon: 'overview', description: 'Registre privé du groupe, soldes internes et validations.' },
     { slug: 'demandes', label: 'Demandes', icon: 'requests', description: 'Toutes les demandes clients et dépôts soumis à décision.' },
     { slug: 'clients', label: 'Clients', icon: 'clients', description: 'Personnes et entreprises du groupe privé.' },
-    { slug: 'comptes', label: 'Comptes internes', icon: 'accounts', description: 'Références personnelles fictives non routables, poches par devise.' },
+    { slug: 'comptes', label: 'Comptes internes', icon: 'accounts', description: 'Références personnelles internes non routables, poches par devise.' },
     { slug: 'transactions', label: 'Opérations', icon: 'transactions', description: 'Écritures internes et références justificatives.' },
     { slug: 'validations', label: 'Validations', icon: 'requests', description: 'Dépôts en attente de traitement dans le registre intégré.' },
     { slug: 'depots', label: 'Entrées et sorties', icon: 'transactions', description: 'Consignation de flux réalisés hors plateforme, sans exécution bancaire.' },

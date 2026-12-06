@@ -16,7 +16,7 @@ export default function PortalAuthPanel({ settings, notice }: { settings: Portal
     {!configured && <p role="status" className="mb-5 rounded-lg border border-orange-100 bg-orange-50 p-3 text-xs leading-relaxed text-[#924A16]">{access === 'client' ? 'Connexion client à activer : le service d’identité n’est pas encore raccordé.' : 'Administration verrouillée : le service d’identité et les comptes autorisés ne sont pas encore configurés.'}</p>}
     <div key={access} className="portal-auth-view">{access === 'client' ? <ClientAuthForm configured={settings.clientConfigured} signupEnabled={settings.signupEnabled} captchaSiteKey={settings.captchaSiteKey} /> : <AdminAuthForm configured={settings.adminConfigured} mode="login" />}</div>
     {access === 'client' && <Link href="/espace-client/demo" className="mt-5 block rounded-lg border border-black/10 p-3 text-center text-xs underline underline-offset-4">Explorer la démonstration de l’espace client ↗</Link>}
-    {access === 'admin' && <Link href="/demo-admin" className="mt-5 block rounded-lg border border-black/10 p-3 text-center text-xs underline underline-offset-4">Voir la démonstration avec les accès fictifs ↗</Link>}
+    {access === 'admin' && <Link href="/demo-admin" className="mt-5 block rounded-lg border border-black/10 p-3 text-center text-xs underline underline-offset-4">Voir la démonstration avec les accès internes ↗</Link>}
     <p className="mt-5 border-t border-black/5 pt-4 text-[10px] leading-relaxed text-[#8A8D94]">Le choix d’un espace n’accorde aucun droit administrateur. Ne communiquez jamais vos codes de sécurité bancaires.</p>
   </section>;
 }
