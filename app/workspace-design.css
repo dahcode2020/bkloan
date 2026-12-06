@@ -219,8 +219,6 @@
 .hf-auth-description { font-size:13px;line-height:1.8;color:var(--hf-secondary);margin:14px 0 26px; }
 .hf-auth-privacy { font-size:10px;line-height:1.8;color:var(--hf-secondary);border-top:1px solid var(--hf-line);padding-top:20px;margin-top:26px; }.hf-auth-back { display:block;font-size:11px;color:var(--hf-secondary);margin-top:20px;text-decoration:underline;text-underline-offset:4px; }
 .hf-login-footer { text-align:center;font-size:10px;line-height:1.8;color:var(--hf-secondary); }
-.hf-workspace .cp-card-placeholder { background:var(--hf-surface-muted);color:var(--hf-ink);box-shadow:none;border:1px solid var(--hf-muted-border); }
-.hf-workspace .cp-card-placeholder :is(small,span+span) { color:var(--hf-ink); }
 @media(max-width:1023px){.hf-login-page .hf-login-grid { gap:24px;grid-template-columns:minmax(0,1fr) minmax(320px,1fr); }.hf-login-page .hf-login-welcome { padding:28px; }.hf-login-page .portal-intro { padding:24px; }.hf-staff-login .hf-staff-login-grid { gap:24px; }.hf-staff-login .hf-staff-welcome { padding:28px; }}
 @media(max-width:759px){.hf-login-page { padding:12px; }.hf-login-page .hf-login-grid { grid-template-columns:minmax(0,1fr);padding-top:24px; }.hf-login-page .portal-intro { padding:20px;border-radius:24px; }.hf-login-page .hf-login-welcome { padding:25px; }.hf-login-page .hf-login-welcome h1 { font-size:45px; }.hf-login-page .portal-auth { padding:24px; }.hf-staff-login { padding:20px; }.hf-staff-login .hf-staff-login-grid { display:flex;flex-direction:column;margin-top:30px; }.hf-staff-login .hf-staff-auth-card { width:100%;padding:28px;order:-1; }.hf-staff-login .hf-staff-welcome { width:100%; }.hf-staff-login .hf-login-illustration { min-height:140px; }.hf-login-header>a:first-child { font-size:25px; }}
 @media(prefers-contrast:more){.hf-workspace .hf-subtle,.hf-workspace .hf-insights small,.hf-login-footer,.hf-auth-description { color:#444; }.hf-workspace .hf-search-results { border-color:#555; }}
@@ -281,3 +279,39 @@
 .hf-login-page .hf-login-welcome .portal-line-mask { color:var(--hf-ink); }
 .hf-workspace .hf-info-note { background:#fff;border-color:var(--hf-line);color:var(--hf-secondary); }
 .hf-workspace .hf-treasury-card>p:last-child { color:var(--hf-brand-ink); }
+
+/* Card reference: a solid graphite object, not a payment instrument or dark UI mode.
+   No gradients, provider logos, chip, NFC claim, full PAN, PIN or CVV. */
+.hf-workspace .hf-card-record { width:100%;max-width:440px;margin:0 auto 22px; }
+.hf-workspace .hf-reference-card { position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:22px;min-height:258px;padding:25px 27px;border-radius:24px;background:#1b1a1b;color:#fff;border:1px solid #343434;box-shadow:0 16px 28px #1b1a1b18; }
+.hf-workspace .hf-reference-card::before { content:'';position:absolute;z-index:-1;width:240px;height:240px;right:-125px;top:30px;border:1px solid #ffffff26;border-radius:50%;box-shadow:0 0 0 24px #ffffff05,0 0 0 48px #ffffff05;pointer-events:none; }
+.hf-workspace .hf-reference-card::after { content:'';position:absolute;z-index:-1;left:0;top:0;bottom:0;width:5px;background:var(--hf-brand);pointer-events:none; }
+.hf-workspace .hf-reference-card-top { display:flex;justify-content:space-between;align-items:flex-start;gap:16px; }
+.hf-workspace .hf-card-wordmark { display:block;font-size:21px;font-weight:600;letter-spacing:-1px;line-height:1.2;color:#fff; }
+.hf-workspace .hf-card-wordmark>span { color:var(--hf-brand); }
+.hf-workspace .hf-reference-card small { display:block;font-size:8px;letter-spacing:.12em;color:#bdbdc2;font-weight:500;line-height:1.6; }
+.hf-workspace .hf-reference-card-top small { margin-top:5px; }
+.hf-workspace .hf-card-currency { background:var(--hf-brand);color:var(--hf-ink);border-radius:9px;padding:7px 10px;font-size:10px;font-weight:600;flex-shrink:0; }
+.hf-workspace .hf-card-issuer { min-width:0; }
+.hf-workspace .hf-card-issuer strong { display:block;color:#ececef;font-weight:500;font-size:12px;line-height:1.6;overflow-wrap:anywhere;max-width:330px;margin-top:3px; }
+.hf-workspace .hf-card-number { font-size:25px;line-height:1.2;letter-spacing:.11em;font-weight:500;font-variant-numeric:tabular-nums;color:#fff; }
+.hf-workspace .hf-card-number>span[aria-hidden] { color:#bdbdc2;letter-spacing:.19em; }
+.hf-workspace .hf-reference-card-bottom { display:flex;align-items:flex-end;gap:18px;margin-top:auto; }
+.hf-workspace .hf-reference-card-bottom>div:first-child { flex:1;min-width:0; }
+.hf-workspace .hf-reference-card-bottom span { display:block;font-size:12px;font-weight:500;line-height:1.7;overflow-wrap:anywhere;color:#fff; }
+.hf-workspace .hf-reference-card-bottom>div:nth-child(2) { flex-shrink:0; }
+.hf-workspace .hf-reference-card-bottom>svg { color:var(--hf-brand);flex-shrink:0;margin-bottom:3px; }
+.hf-workspace .hf-card-record-caption { display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:16px;line-height:1.6; }
+.hf-workspace .hf-card-record-type { font-size:8px;letter-spacing:.06em;color:var(--hf-secondary); }
+.hf-workspace .hf-card-record-status { display:flex;align-items:center;gap:7px;font-size:10px;color:var(--hf-ink); }
+.hf-workspace .hf-card-record-status i { width:6px;height:6px;border-radius:50%;background:var(--hf-brand); }
+.hf-workspace .hf-card-record-status.is-archived i { background:var(--hf-secondary); }
+@media(max-width:600px){.hf-workspace .hf-reference-card { padding:23px 21px;border-radius:20px;min-height:244px;gap:20px; }.hf-workspace .hf-card-wordmark { font-size:20px; }.hf-workspace .hf-card-number { font-size:23px; }.hf-workspace .hf-reference-card-bottom { gap:12px; }.hf-workspace .hf-reference-card-bottom>svg { display:none; }}
+/* Never fade a whole disabled form: orange composited with white looked peach.
+   Native disabled behavior remains intact; a neutral, opaque treatment signals it. */
+:is(.hf-workspace,.hf-auth,.portal-auth) form fieldset:disabled { opacity:1; }
+:is(.hf-workspace,.hf-auth,.portal-auth) form :is(input,select,textarea):disabled { background-color:var(--hf-surface-muted);color:var(--hf-secondary);border-color:var(--hf-muted-border);cursor:not-allowed; }
+:is(.hf-workspace,.hf-auth,.portal-auth) button:disabled,
+:is(.hf-workspace,.hf-auth,.portal-auth) button:disabled:hover,
+.hf-workspace.cp-app button:disabled,
+.hf-workspace.cp-app button:disabled:hover { background:var(--hf-surface-muted);color:var(--hf-secondary);border:1px solid var(--hf-muted-border);opacity:1;box-shadow:none;filter:none;cursor:not-allowed; }

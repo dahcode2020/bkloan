@@ -50,3 +50,9 @@ Les tests de palette contrôlent les couleurs de référence et des contrastes d
 ### Ajustement après référence du fond pêche
 
 La seconde capture correspond exactement à `#FFF0E6`. Cette teinte et les bordures pêche associées ont été retirées au profit du gris neutre **#EEF0F3**, avec des bordures **#DDE0E5**. Ces surfaces utilisent désormais les tokens `--hf-surface-muted` et `--hf-muted-border` : icônes, badges de synthèse, informations, aperçus de cartes et états de survol. L’orange principal, les bannières, les cartes blanches, les états d’erreur/succès, la mise en page et les comportements sont inchangés.
+
+### Références de cartes et boutons indisponibles
+
+Les fiches de cartes utilisent un composant dédié `CardReference` : objet anthracite, filet et pastille orange, lettrage blanc, motif géométrique discret, hiérarchie compacte pour l’émetteur, les quatre derniers chiffres, le titulaire et l’échéance. La mention « Référence déclarée » et la légende « Fiche interne · sans émission » distinguent clairement ce visuel d’un instrument émis par HelvetiaFlow. Aucun logo de réseau, puce, NFC, numéro complet, PIN ou CVV n’est ajouté. Les états enregistré/suspendu/archivé restent ceux du registre ; les explications et consignes concernant l’émetteur restent visibles. Pas de dégradé ni d’animation décorative. Adaptation aux petits écrans et noms longs sans troncature des données.
+
+Le fond pêche résiduel des boutons provenait de deux opacités superposées : celle du fieldset désactivé et celle du bouton orange. Les formulaires désactivés ne sont plus délavés dans leur ensemble ; leurs champs et boutons utilisent explicitement les fonds gris neutres opaques de la palette. Les boutons disponibles restent orange. Aucun contrôle `disabled`, verrouillage de démonstration, état d’attente ou contrôle d’autorisation n’est supprimé. La règle couvre aussi les connexions et les formulaires admin pour éviter le même défaut ailleurs.
