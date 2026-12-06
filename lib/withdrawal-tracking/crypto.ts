@@ -1,0 +1,7 @@
+import {createHash,createHmac,randomInt,randomBytes,createCipheriv,createDecipheriv} from 'node:crypto';
+/** Explicit secret for testing. Only server entry points import this module. Codes are NOT bank authorizations. */
+export const generateTrackingCode=()=>String(randomInt(0,1000000)).padStart(6,'0');
+export const codeContext=(requestId:string,step:number,id:string)=>`${requestId}:${step}:${id}`;
+export function hashTrackingCode(secret:string,context:string,code:string){return createHmac('sha256',secret).update(context+':'+code).digest('hex');}
+export function sealTrackingCode(secret:string,context:string,code:string){const iv=randomBytes(12),cipher=createCipheriv('aes-256-gcm',createHash('sha256').update(secret).digest(),iv);cipher.setAAD(Buffer.from(context));const body=Buffer.concat([cipher.update(code,'utf8'),cipher.final()]);return [iv,cipher.getAuthTag(),body].map(b=>b.toString('base64url')).join('.');}
+export function openTrackingCode(secret:string,context:string,sealed:string){const parts=sealed.split('.');if(parts.length!==3)throw new Error('invalid_envelope');const[iv,tag,body]=parts.map(p=>Buffer.from(p,'base64url'));const decipher=createDecipheriv('aes-256-gcm',createHash('sha256').update(secret).digest(),iv);decipher.setAAD(Buffer.from(context));decipher.setAuthTag(tag);const code=Buffer.concat([decipher.update(body),decipher.final()]).toString();if(!/^\d{6}$/.test(code))throw new Error('invalid_code');return code;}
