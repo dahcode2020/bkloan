@@ -37,12 +37,16 @@ L’orange de la capture a été échantillonné : **#FD640F** (fond **#F5F6FA**
 | Orange principal, actions et sélection de navigation | `#FD640F` |
 | Survol des actions | `#E95700` |
 | Éclaircissement des bannières | `#FF853F` |
-| Fond orange très pâle des icônes et informations | `#FFF0E6` |
-| Bordures orange et deuxième série des graphiques | `#FFD6BF` |
+| Fond neutre des icônes et informations | `#EEF0F3` |
+| Bordures secondaires et deuxième série des graphiques | `#DDE0E5` |
 | Orange foncé pour petits textes et focus accessibles | `#A33A00` |
 | Texte principal / secondaire | `#1B1A1B` / `#65656B` |
 | Fond / surfaces / bordures neutres | `#F5F6FA` / blanc / `#E7E7EB` |
 
-Les bannières reprennent l’orange plutôt que des mélanges beige/brun. Leurs CTA secondaires sont blancs pour rester distincts. Les boutons principaux de formulaires utilisent le même orange que « Nouveau virement », avec texte anthracite (pas blanc). Les icônes décoratives ne mêlent plus vert, brun et gris bleuté. Rouge et vert restent réservés aux erreurs, avertissements sensibles et états de succès existants ; aucun statut n’a changé de sens. Mise en page et comportements inchangés.
+Les bannières reprennent l’orange plutôt que des mélanges beige/brun. Leurs CTA secondaires sont blancs pour rester distincts. Les boutons principaux de formulaires utilisent le même orange que « Nouveau virement », avec texte anthracite (pas blanc). Les icônes décoratives utilisent un fond gris neutre avec un accent orange foncé lisible. Rouge et vert restent réservés aux erreurs, avertissements sensibles et états de succès existants ; aucun statut n’a changé de sens. Mise en page et comportements inchangés.
 
 Les tests de palette contrôlent les couleurs de référence et des contrastes de texte d’au moins 4,5:1 sur les combinaisons utilisées.
+
+### Ajustement après référence du fond pêche
+
+La seconde capture correspond exactement à `#FFF0E6`. Cette teinte et les bordures pêche associées ont été retirées au profit du gris neutre **#EEF0F3**, avec des bordures **#DDE0E5**. Ces surfaces utilisent désormais les tokens `--hf-surface-muted` et `--hf-muted-border` : icônes, badges de synthèse, informations, aperçus de cartes et états de survol. L’orange principal, les bannières, les cartes blanches, les états d’erreur/succès, la mise en page et les comportements sont inchangés.

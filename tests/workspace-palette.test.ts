@@ -11,8 +11,8 @@ test('palette : orange exact de la référence, canvas et encre communs aux espa
  assert.match(css,/--cp-orange:var\(--hf-brand\)/);
 });
 test('palette : contraste AA pour textes et focus de la famille orange',()=>{
- for(const background of ['--hf-brand','--hf-brand-hover','--hf-brand-light','--hf-brand-soft'])assert.ok(contrast(token('--hf-ink'),token(background))>=4.5,background);
- for(const background of ['#ffffff',token('--hf-brand-soft'),token('--hf-canvas')])assert.ok(contrast(token('--hf-brand-ink'),background)>=4.5);
+ for(const background of ['--hf-brand','--hf-brand-hover','--hf-brand-light','--hf-surface-muted'])assert.ok(contrast(token('--hf-ink'),token(background))>=4.5,background);
+ for(const background of ['#ffffff',token('--hf-surface-muted'),token('--hf-canvas')])assert.ok(contrast(token('--hf-brand-ink'),background)>=4.5);
  assert.ok(contrast(token('--hf-secondary'),'#ffffff')>=4.5);
  assert.match(css,/outline:3px solid var\(--hf-brand-ink\)/);
  assert.match(css,/\.hf-login-page \.hf-login-welcome \.portal-line-mask \{ color:var\(--hf-ink\)/);
@@ -23,4 +23,12 @@ test('palette : boutons principaux explicites, CTA de bannière secondaire et al
  for(const file of ['components/platform-admin/PlatformForm.tsx','components/group-finance/GroupForm.tsx','components/admin/AdminAuthForm.tsx','components/admin/AdminMfa.tsx'])assert.ok(readFileSync(file,'utf8').includes('hf-primary-action'));
  assert.doesNotMatch(css,/\.(?:bg-red-50|bg-green-50|wt-red-notice)\s*\{/);
  assert.match(readFileSync('app/espace-client/client-workspace.css','utf8'),/\.wt-red-notice \{ border:1px solid #fecaca/);
+});
+
+test('palette : les surfaces pêche sont remplacées par un gris neutre sans changer l’orange',()=>{
+ assert.equal(token('--hf-surface-muted'),'#eef0f3');
+ assert.equal(token('--hf-muted-border'),'#dde0e5');
+ assert.doesNotMatch(css,/#fff0e6|#ffd6bf|--hf-brand-soft|--hf-brand-border/i);
+ for(const selector of ['.hf-auth-icon','.cp-demo-banner','.hf-ring-center','.hf-contact-row>span'])assert.ok(css.includes(selector));
+ assert.match(css,/\.bg-orange-50 \{ background-color:var\(--hf-surface-muted\)/);
 });
