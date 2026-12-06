@@ -1,4 +1,5 @@
 'use client';
+import WorkspaceSearch from '@/components/workspace/WorkspaceSearch';
 import WorkspaceMain from '@/components/workspace/WorkspaceMain';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -31,8 +32,8 @@ export default function AdminShell({ email, children }: { email: string; childre
     </aside>
     <div className="min-w-0 flex-1 lg:ml-[260px]">
       <header className="hf-toolbar flex flex-wrap items-center justify-between gap-3 border-b border-black/5 bg-white px-5 py-4 sm:px-9">
-        <div className="flex items-center gap-2 text-xs text-[#6C717D]"><span className="h-2 w-2 rounded-full bg-[#23865C]" />Session administrateur vérifiée</div>
-        <div className="flex min-w-0 flex-wrap items-center gap-4"><span className="max-w-[220px] truncate text-xs text-[#6C717D]">{email}</span><form action={signOutAdmin}><button type="submit" className="rounded-lg border border-black/10 px-3 py-2 text-xs font-medium hover:bg-black/5">Se déconnecter</button></form></div>
+        <WorkspaceSearch items={ADMIN_CONFIG.navigation.map(item=>({label:item.label,href:`/admin${item.slug?`/${item.slug}`:''}${workspace&&/^[0-9a-f-]{36}$/i.test(workspace)?`?workspace=${encodeURIComponent(workspace)}`:''}`}))}/>
+        <div className="flex min-w-0 flex-wrap items-center gap-4"><span className="max-w-[220px] truncate text-xs text-[#6C717D]">Session vérifiée · {email}</span><form action={signOutAdmin}><button type="submit" className="rounded-lg border border-black/10 px-3 py-2 text-xs font-medium hover:bg-black/5">Se déconnecter</button></form></div>
       </header>
       <WorkspaceMain routeKey={pathname} id="admin-content" className="mx-auto max-w-[1560px] px-5 py-8 sm:px-9 sm:py-10">{children}</WorkspaceMain>
       <footer className="px-5 pb-7 text-[11px] text-[#777C87] sm:px-9">Registre privé · Aucun service bancaire externe activé · Formulaires publics non collectés</footer>

@@ -23,21 +23,21 @@ const CELLS = [
 ] as const;
 
 export default function PortalLanding({ settings, notice }: { settings: PortalAuthSettings; notice?: 'invalid' | 'updated' }) {
-  return <main className="portal-page bg-[#E8E9ED] p-2 text-[#1B1A1B]">
+  return <main className="portal-page hf-login-page bg-[#E8E9ED] p-2 text-[#1B1A1B]">
     <section className="portal-intro relative overflow-hidden rounded-[18px] bg-[#FEFFFE] px-5 pb-8 pt-5 sm:px-9 lg:px-12 lg:pb-12">
       <header className="portal-header-enter flex flex-wrap items-center justify-between gap-5 border-b border-black/10 pb-5">
         <Link href="/" aria-label={`${BRAND.name} — Accueil`} className="text-[27px] sm:text-[30px]"><BrandWordmark /></Link>
         <nav aria-label="Navigation espace client" className="flex flex-wrap items-center gap-5 text-xs"><Link href="/#a-propos" className="hidden text-[#73767E] hover:text-black sm:inline">Notre approche</Link><a href="#plateforme" className="text-[#73767E] hover:text-black">La plateforme</a><a href="#connexion" className="flex items-center gap-2 rounded-full border border-black/15 px-4 py-2.5 font-medium hover:border-[#FD640F]">Se connecter <Arrow /></a></nav>
       </header>
-      <div className="grid items-start gap-10 pb-4 pt-10 sm:pt-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 xl:gap-20">
-        <div className="lg:sticky lg:top-8">
-          <p className="portal-label mb-6">(01) — Finance. Europe. Connexion.</p>
-          <MaskedHeading lines={['Vos projets.', 'Votre espace.', 'Un lien direct.']} className="text-[clamp(48px,5.5vw,88px)]" />
+      <div className="hf-login-grid grid items-start gap-10 pb-4 pt-10 sm:pt-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 xl:gap-20">
+        <div className="hf-login-welcome lg:sticky lg:top-8">
+          <p className="portal-label mb-6">VOTRE ESPACE FINANCIER, SIMPLEMENT.</p>
+          <MaskedHeading lines={['Une vue claire.', 'Un lien direct.', 'Vos projets.']} className="text-[clamp(48px,5.5vw,88px)]" />
           <p className="portal-copy-enter mb-7 mt-7 max-w-[510px] text-[17px] leading-relaxed text-[#6E7179] sm:text-[19px]">Un point d’entrée pour les clients et les équipes {BRAND.name}. Retrouvez votre accès et découvrez les solutions de financement de vos projets européens.</p>
           <BracketButton href="#plateforme">Découvrir la plateforme</BracketButton>
           <VerticalReveal className="relative mt-9 h-[220px] overflow-hidden rounded-[14px] bg-[#E5E5EC] sm:h-[260px] xl:h-[285px]" delay={0.15}>
             <Image src="/media/financing-workspace.jpg" alt="Illustration générée : réunion de travail autour d’un dossier de financement." fill priority sizes="(min-width:1024px) 50vw, 100vw" unoptimized className="object-cover object-[50%_38%]" />
-            <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider">Vos idées, au cœur de l’échange.</span>
+            <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider">Vos idées, au cœur de l’échange.</span>
           </VerticalReveal>
           <p className="mt-3 text-[10px] leading-relaxed text-[#92959B]">Illustrations générées. Aucun compte bancaire ni service de transaction n’est ouvert par cette page.</p>
         </div>
@@ -95,7 +95,7 @@ function PlatformCard({ cell, index, progress, pinned, enabled }: { cell: Portal
       <motion.div className="absolute -inset-y-8 inset-x-0" style={scrollLinked ? { y: photoY } : undefined}>
         <Image src={cell.src} alt={cell.alt} fill sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" unoptimized style={{ objectPosition: cell.position }} className="object-cover" />
       </motion.div>
-      <span className="portal-photo-caption absolute bottom-3 left-3 right-3 w-fit rounded-full bg-white/90 px-3 py-1.5 font-mono text-[9px] uppercase tracking-wider">{cell.caption}</span>
+      <span className="portal-photo-caption absolute bottom-3 left-3 right-3 w-fit rounded-full bg-white px-3 py-1.5 font-mono text-[9px] uppercase tracking-wider">{cell.caption}</span>
     </div> : <Link href={cell.href} className="portal-service group relative flex h-full flex-col rounded-[14px] bg-[#F2F4F8]">
       <div className="portal-card-top flex items-start justify-between"><span className="portal-service-icon flex items-center justify-center rounded-[10px] bg-white"><ServiceIcon name={cell.icon} /></span><span className="font-mono text-[11px] text-black/35">{String(index + 1).padStart(2, '0')}</span></div>
       <div className="portal-card-copy"><h3 className="portal-card-title font-medium"><span className="portal-roll-window"><span className="portal-roll block">{cell.name}</span><span aria-hidden="true" className="portal-roll block">{cell.name}</span></span></h3><p>{cell.text}</p></div>

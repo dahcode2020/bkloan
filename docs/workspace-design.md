@@ -1,22 +1,29 @@
-# Espaces client et admin — finition apple-design
+# Espaces HelvetiaFlow — tableau de bord SaaS
 
-Skill demandé installé dans le projet via `npx skills add emilkowalski/skills --skill apple-design --yes`. Source et révision sont dans `skills-lock.json`. Les deux copies installées et le lien local Claude sont conservés ; aucune installation globale ni clé n’est nécessaire.
+## Direction retenue
 
-## Applications concrètes
+Connexion, espace client et administration utilisent la palette de la page principale : orange **#FD640F**, encre **#1B1A1B**, blanc et gris clair **#F5F6FA**. Le brief éducatif est interprété uniquement pour sa composition : aucun cours, mentor ou violet ne remplace les fonctions financières.
 
-- Typographie système à tailles hiérarchisées, interlettrage resserré uniquement pour les titres, montants à chiffres tabulaires et textes secondaires plus lisibles.
-- Palette HelvetiaFlow préservée : orange légèrement assombri pour les petits libellés blancs (contraste supérieur à 4,5:1), cartes de solde anthracite et surfaces claires.
-- Navigation client claire et navigation admin structurelle plus dense ; barres d’outils translucides uniquement lorsqu’elles restent au-dessus d’un contenu qui défile. Pas de verre empilé ni de décor animé permanent.
-- Contrôles tactiles confortables, feedback immédiat `:active`, focus clavier visible, lien d’évitement côté client et tableaux défilants accessibles au clavier.
-- Entrées de contenu verticales de 6 px au ressort sans rebond. Nettoyage lors de la navigation, aucune temporisation de saisie, aucun verrouillage des actions ; le HTML serveur reste visible sans JavaScript. Les styles de transformation sont retirés une fois au repos pour éviter les calques composites permanents et les conflits avec les fenêtres natives.
-- Préférences indépendantes : réduction des mouvements (y compris changement en cours de session), réduction de transparence et contraste renforcé. Les menus natifs et boîtes de dialogue gardent leur comportement clavier.
+- Inter déjà hébergé dans le projet ; pas de chargement de police distant.
+- Navigation blanche, surfaces opaques, cartes de 20–24 px, ombres discrètes ; aucun verre ni mode sombre. Dégradés réservés aux bannières d’accueil.
+- Orange associé à du texte encre ; orange assombri pour les petits textes sur fond clair et les indications de focus.
+- Bannières financières, soldes séparés par devise, graphiques et rail de synthèse sur grand écran ; disposition empilée et navigation repliable sur mobile.
+- Synthèse basée uniquement sur les demandes et événements chargés. Un registre vide produit zéro, jamais des valeurs d’objectif inventées. Le pourcentage représente uniquement les demandes au statut « completed », pas une progression bancaire ou un score d’identité.
+- Recherche **locale des rubriques uniquement** : accents ignorés, sélection par flèches/Entrée ou clic, fermeture par Échap/perte de focus. Aucune donnée financière recherchée, requête distante ni conservation de saisie.
+- Icônes Lucide ; composants Button/Card locaux selon la composition shadcn/ui (Radix Slot, class-variance-authority, clsx/tailwind-merge).
 
-## Périmètre
+## Accessibilité et périmètre
 
-`app/workspace-design.css` est chargé globalement mais limité par `.hf-workspace`, `.hf-auth` et `.portal-auth`. Les classes s’appliquent aux vrais espaces et aux démonstrations en lecture seule. `WorkspaceMain` est uniquement une présentation de `<main>` : aucune modification de l’authentification, des autorisations, de la conservation des données, du registre, des retraits, des codes ou des RPC. Aucune migration ni configuration supplémentaire.
+`app/workspace-design.css` est chargé globalement mais limité aux classes des espaces privés, de leurs démonstrations et de la page portail. La page principale et le formulaire public ne sont pas modifiés.
 
-Pas de balayage ou de geste caché ajouté aux opérations financières : les actions sensibles restent des boutons explicites et accessibles. Pas d’images, de dépendance supplémentaire d’animation ou de police distante ; Framer Motion était déjà présent.
+Focus clavier, liens d’évitement, tableaux accessibles, graphiques avec détail textuel, dialogues natifs et préférences de mouvement/contraste sont conservés. `WorkspaceMain` utilise une entrée verticale de 6 px sans rebond et retire les styles de transformation une fois au repos. Pas de calques de flou/composition permanents.
+
+Aucune modification des actions serveur, autorisations, RPC, migrations, codes de retrait, activation, KYC, documents ou règles comptables. Les soldes restent des écritures internes, jamais une preuve de fonds bancaires. L’absence de configuration conserve les formulaires verrouillés ; les démonstrations restent en lecture seule. Aucun nouveau service ni variable d’environnement requis.
+
+Le skill apple-design précédemment demandé reste installé dans le dépôt ; sa recommandation de chrome translucide est volontairement remplacée par la consigne plus récente de surfaces opaques.
 
 ## Vérification
 
-`npm run typecheck`, `npm test`, `npm run build`. Recette navigateur client/admin sur desktop et mobile, navigation, formulaires, démonstrations sans écritures, contrôle des préférences d’accessibilité, puis régression des parcours photo/KYC et retraits dans l’environnement isolé à Auth/Resend simulés. Aucun test local ne vaut déploiement ni validation des prestataires réels.
+`npm run typecheck`, `npm test`, `npm run build`. Tests unitaires des synthèses, bornes mensuelles UTC, classes UI et garde-fous visuels. Recette navigateur desktop/mobile : connexion, sélection client/admin, inscription verrouillée, recherche clavier et clic, navigation des démonstrations, tableaux, préférences d’accessibilité et dialogue de suivi. Régression photo/KYC/retraits dans l’environnement isolé aux prestataires simulés.
+
+Les vérifications locales ne valent ni déploiement, ni migration distante, ni validation des prestataires réels.
