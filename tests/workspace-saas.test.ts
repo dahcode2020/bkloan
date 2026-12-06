@@ -18,7 +18,7 @@ test('composition UI : classes fusionnées et variantes locales surchargeables',
 test('charte SaaS : Inter local, chrome opaque et navigation blanche',()=>{
  const css=readFileSync('app/workspace-design.css','utf8');
  assert.match(css,/--hf-font:Inter/);assert.doesNotMatch(css,/backdrop-filter:blur/);
- assert.match(css,/\.hf-workspace \.hf-sidebar \{ color:#1b1a1b/);
+ assert.match(css,/\.hf-workspace \.hf-sidebar \{ color:var\(--hf-ink\)/);
  assert.match(css,/\.hf-workspace \.hf-progress-ring>svg/);
  assert.match(css,/\.portal-page\.hf-login-page/);
  const admin=readFileSync('components/platform-admin/PlatformAdminWorkspace.tsx','utf8');

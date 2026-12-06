@@ -27,3 +27,22 @@ Le skill apple-design précédemment demandé reste installé dans le dépôt ; 
 `npm run typecheck`, `npm test`, `npm run build`. Tests unitaires des synthèses, bornes mensuelles UTC, classes UI et garde-fous visuels. Recette navigateur desktop/mobile : connexion, sélection client/admin, inscription verrouillée, recherche clavier et clic, navigation des démonstrations, tableaux, préférences d’accessibilité et dialogue de suivi. Régression photo/KYC/retraits dans l’environnement isolé aux prestataires simulés.
 
 Les vérifications locales ne valent ni déploiement, ni migration distante, ni validation des prestataires réels.
+
+## Harmonisation de la palette — référence du bouton fournie
+
+L’orange de la capture a été échantillonné : **#FD640F** (fond **#F5F6FA**, texte **#1B1A1B**). Les couleurs décoratives sont désormais centralisées dans des variables communes aux connexions et aux espaces client/admin :
+
+| Rôle | Couleur |
+| --- | --- |
+| Orange principal, actions et sélection de navigation | `#FD640F` |
+| Survol des actions | `#E95700` |
+| Éclaircissement des bannières | `#FF853F` |
+| Fond orange très pâle des icônes et informations | `#FFF0E6` |
+| Bordures orange et deuxième série des graphiques | `#FFD6BF` |
+| Orange foncé pour petits textes et focus accessibles | `#A33A00` |
+| Texte principal / secondaire | `#1B1A1B` / `#65656B` |
+| Fond / surfaces / bordures neutres | `#F5F6FA` / blanc / `#E7E7EB` |
+
+Les bannières reprennent l’orange plutôt que des mélanges beige/brun. Leurs CTA secondaires sont blancs pour rester distincts. Les boutons principaux de formulaires utilisent le même orange que « Nouveau virement », avec texte anthracite (pas blanc). Les icônes décoratives ne mêlent plus vert, brun et gris bleuté. Rouge et vert restent réservés aux erreurs, avertissements sensibles et états de succès existants ; aucun statut n’a changé de sens. Mise en page et comportements inchangés.
+
+Les tests de palette contrôlent les couleurs de référence et des contrastes de texte d’au moins 4,5:1 sur les combinaisons utilisées.

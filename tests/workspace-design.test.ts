@@ -9,7 +9,7 @@ test('apple-design installé et styles limités aux espaces privés et à leur c
  const css=readFileSync('app/workspace-design.css','utf8');assert.doesNotMatch(css,/:root\s*\{|^body\s*\{/m);
  for(const signal of ['prefers-reduced-motion','prefers-reduced-transparency','prefers-contrast'])assert.ok(css.includes(signal));
  assert.match(css,/focus-visible/);assert.match(css,/min-height:46px/);assert.match(css,/font-variant-numeric:tabular-nums/);
- assert.match(css,/--cp-orange:#c94b0a/);assert.match(css,/\.hf-workspace/);
+ assert.match(css,/--cp-orange:var\(--hf-brand\)/);assert.match(css,/\.hf-workspace/);
 });
 test('mouvement vertical sans masquer le contenu serveur ni bloquer les actions',()=>{
  const main=readFileSync('components/workspace/WorkspaceMain.tsx','utf8');assert.match(main,/bounce:0/);assert.match(main,/y:\[6,0\]/);assert.match(main,/animation.stop\(\)/);assert.match(main,/preference.addEventListener/);
