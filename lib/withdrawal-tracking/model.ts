@@ -3,7 +3,7 @@ export interface TrackingSummary{request_id:string;percent:number;current_step:n
 // Client projection deliberately excludes the plan, ordinal and future thresholds.
 export type ClientTrackingSummary=Omit<TrackingSummary,'steps'|'current_step'>&{reason:string;notice:string};
 export interface ClientTrackingDetail extends ClientTrackingSummary{messages:TrackingMessage[];code:TrackingCode|null;private_code?:string;}
-export interface TrackingCode{id:string;channel:'platform'|'email';delivery_status:string;expires_at:string;attempts:number;used:boolean;}
+export interface TrackingCode{id:string;channel:'platform'|'email';delivery_status:string;expires_at:string|null;attempts:number;used:boolean;}
 export interface TrackingMessage{id:string;author_kind:'client'|'admin'|'system';body:string;created_at:string;}
 export interface TrackingDetail extends TrackingSummary{messages:TrackingMessage[];code:TrackingCode|null;private_code?:string;}
 export function parseTrackingSteps(value:unknown):TrackingStep[]|null{
