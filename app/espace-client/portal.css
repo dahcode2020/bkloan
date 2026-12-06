@@ -125,3 +125,31 @@
   .portal-page *, .portal-page *::before, .portal-page *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
   .portal-page .portal-service, .portal-page .portal-bracket, .portal-page .portal-roll, .portal-page .portal-service-icon, .portal-page .portal-button-roll, .portal-page .portal-button-arrow svg, .portal-page .portal-photo-caption { transform: none !important; }
 }
+
+/* All eight tiles are visual: full-bleed images with opaque readable captions.
+   Short screens stay in flow; tall desktops retain the vertical pinned reveal. */
+.portal-page.hf-login-page .portal-service-illustrated { padding:14px;overflow:hidden;min-height:380px;gap:18px; }
+.portal-page.hf-login-page .portal-service-illustrated::before { display:none; }
+.portal-page.hf-login-page .portal-service-image { z-index:0; }
+.portal-page.hf-login-page .portal-service-illustrated .portal-card-top { position:relative;z-index:1; }
+.portal-page.hf-login-page .portal-service-illustrated .portal-service-icon { background:#fff;color:var(--hf-brand-ink);border:1px solid var(--hf-line);width:34px;height:34px; }
+.portal-page.hf-login-page .portal-card-index { background:#fff;color:var(--hf-secondary);padding:6px 9px;border-radius:9px;font-size:9px; }
+.portal-page.hf-login-page .portal-service-info { position:relative;z-index:1;margin-top:auto;padding:14px;background:#fff;border:1px solid var(--hf-line);border-radius:12px; }
+.portal-page.hf-login-page .portal-service-info .portal-card-copy { margin:0;padding:0; }
+.portal-page.hf-login-page .portal-service-info .portal-card-title { color:var(--hf-ink);font-size:22px;line-height:30px; }
+.portal-page.hf-login-page .portal-service-info .portal-card-copy>p { color:var(--hf-secondary);font-size:12px;line-height:1.5;margin:6px 0 10px; }
+.portal-page.hf-login-page .portal-service-info .portal-card-detail { border-color:var(--hf-line);color:var(--hf-ink);font-size:9px;padding-top:9px; }
+.portal-page.hf-login-page .portal-service-info .portal-card-detail>span:last-child { color:var(--hf-secondary); }
+.portal-page.hf-login-page .portal-service-illustrated .portal-corner { z-index:2;top:14px;right:14px; }
+.portal-page.hf-login-page .portal-service-illustrated:is(:hover,:focus-visible) .portal-card-index { opacity:0; }
+.portal-page.hf-login-page .portal-photo { min-height:380px; }
+.portal-page.hf-login-page .portal-platform[data-pinned=true] .portal-service-illustrated,
+.portal-page.hf-login-page .portal-platform[data-pinned=true] .portal-photo { min-height:0; }
+@media(min-width:1024px){
+ .portal-page.hf-login-page .portal-service-illustrated { min-height:420px; }
+ .portal-page.hf-login-page .portal-photo { min-height:420px; }
+}
+@media(max-width:399px){
+ .portal-page.hf-login-page .portal-service-illustrated { padding:11px;min-height:390px; }
+ .portal-page.hf-login-page .portal-service-info { padding:12px; }
+}

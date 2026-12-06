@@ -12,14 +12,14 @@ import PortalAuthPanel, { type PortalAuthSettings } from './PortalAuthPanel';
 // Adapted from the supplied Aerine section: 8-cell grid, staggered vertical card
 // rise, rolling labels and corner brackets. No horizontal sweep or wheel hijack.
 const CELLS = [
-  { kind: 'service', name: 'Votre compte', text: 'Un compte d’accès personnel, distinct des accès administrateurs.', tag: 'Identité', detail: 'Email confirmé', href: '#connexion', icon: 'user' },
+  { kind: 'service', name: 'Votre compte', text: 'Un compte d’accès personnel, distinct des accès administrateurs.', tag: 'Identité', detail: 'Email confirmé', href: '#connexion', icon: 'user', src: '/media/portal-account.webp', position: '50% 35%' },
   { kind: 'photo', src: '/media/portal-europe.jpg', alt: 'Illustration générée : un bureau contemporain ouvert sur une ville européenne au bord du Rhin.', caption: 'Une perspective européenne', position: '50% 45%' },
-  { kind: 'service', name: 'Financement', text: 'Préparez votre projet et simulez vos mensualités avant toute démarche.', tag: 'Prêt direct', detail: 'Estimation indicative', href: '/#simulateur', icon: 'chart' },
-  { kind: 'service', name: 'Investissement', text: 'Découvrez notre approche du capital et les risques à examiner.', tag: 'Développement', detail: 'Sans rendement garanti', href: '/#solutions', icon: 'globe' },
-  { kind: 'service', name: 'Crédit-bail', text: 'Explorez le financement de vos équipements professionnels.', tag: 'Équipements', detail: 'Selon éligibilité', href: '/#credit-bail', icon: 'building' },
-  { kind: 'service', name: 'Vos documents', text: 'Préparez et téléchargez votre demande en PDF dans votre navigateur.', tag: 'Documents', detail: 'Aucune archive serveur', href: '/demande', icon: 'document' },
+  { kind: 'service', name: 'Financement', text: 'Préparez votre projet et simulez vos mensualités avant toute démarche.', tag: 'Prêt direct', detail: 'Estimation indicative', href: '/#simulateur', icon: 'chart', src: '/media/portal-funding.webp', position: '50% 35%' },
+  { kind: 'service', name: 'Investissement', text: 'Découvrez notre approche du capital et les risques à examiner.', tag: 'Développement', detail: 'Sans rendement garanti', href: '/#solutions', icon: 'globe', src: '/media/portal-investment.webp', position: '50% 35%' },
+  { kind: 'service', name: 'Crédit-bail', text: 'Explorez le financement de vos équipements professionnels.', tag: 'Équipements', detail: 'Selon éligibilité', href: '/#credit-bail', icon: 'building', src: '/media/portal-leasing.webp', position: '50% 35%' },
+  { kind: 'service', name: 'Vos documents', text: 'Préparez et téléchargez votre demande en PDF dans votre navigateur.', tag: 'Documents', detail: 'Aucune archive serveur', href: '/demande', icon: 'document', src: '/media/portal-documents.webp', position: '50% 35%' },
   { kind: 'photo', src: '/media/portal-finance.jpg', alt: 'Illustration générée : un entrepreneur et une conseillère examinent des documents financiers dans un bureau européen.', caption: 'Le projet avant les chiffres', position: '50% 35%' },
-  { kind: 'service', name: 'Administration', text: 'Un espace séparé pour les comptes expressément autorisés.', tag: 'Équipe', detail: 'Accès restreint', href: '#connexion', icon: 'lock' },
+  { kind: 'service', name: 'Administration', text: 'Un espace séparé pour les comptes expressément autorisés.', tag: 'Équipe', detail: 'Accès restreint', href: '#connexion', icon: 'lock', src: '/media/portal-administration.webp', position: '50% 35%' },
 ] as const;
 
 export default function PortalLanding({ settings, notice }: { settings: PortalAuthSettings; notice?: 'invalid' | 'updated' }) {
@@ -96,10 +96,11 @@ function PlatformCard({ cell, index, progress, pinned, enabled }: { cell: Portal
         <Image src={cell.src} alt={cell.alt} fill sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" unoptimized style={{ objectPosition: cell.position }} className="object-cover" />
       </motion.div>
       <span className="portal-photo-caption absolute bottom-3 left-3 right-3 w-fit rounded-full bg-white px-3 py-1.5 font-mono text-[9px] uppercase tracking-wider">{cell.caption}</span>
-    </div> : <Link href={cell.href} className="portal-service group relative flex h-full flex-col rounded-[14px] bg-[#F2F4F8]">
-      <div className="portal-card-top flex items-start justify-between"><span className="portal-service-icon flex items-center justify-center rounded-[10px] bg-white"><ServiceIcon name={cell.icon} /></span><span className="font-mono text-[11px] text-black/35">{String(index + 1).padStart(2, '0')}</span></div>
-      <div className="portal-card-copy"><h3 className="portal-card-title font-medium"><span className="portal-roll-window"><span className="portal-roll block">{cell.name}</span><span aria-hidden="true" className="portal-roll block">{cell.name}</span></span></h3><p>{cell.text}</p></div>
-      <div className="portal-card-detail"><span className="font-medium">{cell.tag}</span><span className="text-black/45">{cell.detail}</span></div>
+    </div> : <Link href={cell.href} className="portal-service portal-service-illustrated group relative flex h-full flex-col rounded-[14px] bg-[#F2F4F8]">
+      <Image src={cell.src} alt="" aria-hidden="true" fill sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw" unoptimized style={{objectPosition:cell.position}} className="portal-service-image object-cover"/>
+      <div className="portal-card-top flex items-start justify-between"><span className="portal-service-icon flex items-center justify-center rounded-[10px] bg-white"><ServiceIcon name={cell.icon} /></span><span className="portal-card-index font-mono text-[11px] text-black/35">{String(index + 1).padStart(2, '0')}</span></div>
+      <div className="portal-service-info"><div className="portal-card-copy"><h3 className="portal-card-title font-medium"><span className="portal-roll-window"><span className="portal-roll block">{cell.name}</span><span aria-hidden="true" className="portal-roll block">{cell.name}</span></span></h3><p>{cell.text}</p></div>
+      <div className="portal-card-detail"><span className="font-medium">{cell.tag}</span><span className="text-black/45">{cell.detail}</span></div></div>
       <span className="portal-corner absolute right-4 top-5 flex h-7 w-7 items-center justify-center rounded-full bg-[#FD640F] opacity-0"><Arrow /></span>
       {['tl','tr','bl','br'].map(corner => <span key={corner} aria-hidden="true" className={`portal-card-bracket portal-bracket-${corner}`} />)}
     </Link>}

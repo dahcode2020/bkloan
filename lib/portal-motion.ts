@@ -13,6 +13,7 @@ export function portalCardRange(index: number): [number, number] {
   return [start, start + 0.28];
 }
 
-// Includes ordinary laptops (1366×768, 1280×720) and short desktop windows.
-export const PORTAL_PIN_QUERY = '(min-width: 1024px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)';
+// Full-bleed images plus readable captions need enough room for two rows.
+// Short windows keep vertical in-flow reveals instead of clipping the pictures/copy.
+export const PORTAL_PIN_QUERY = '(min-width: 1024px) and (min-height: 900px) and (prefers-reduced-motion: no-preference)';
 export const PORTAL_MOTION_QUERY = '(prefers-reduced-motion: no-preference)';

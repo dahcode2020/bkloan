@@ -25,7 +25,7 @@ test('progression bornée, décalages ordonnés et fenêtres courantes prises en
   for (let i = 1; i < 8; i++) assert.ok(portalCardRange(i)[0] > portalCardRange(i - 1)[0]);
   assert.deepEqual(portalCardRange(99), portalCardRange(7));
   assert.match(PORTAL_PIN_QUERY, /min-width: 1024px/);
-  assert.match(PORTAL_PIN_QUERY, /min-height: 600px/);
+  assert.match(PORTAL_PIN_QUERY, /min-height: 900px/);
   assert.match(PORTAL_PIN_QUERY, /prefers-reduced-motion: no-preference/);
 });
 

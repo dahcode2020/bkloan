@@ -62,3 +62,9 @@ Le fond pêche résiduel des boutons provenait de deux opacités superposées : 
 Le composant partagé `PasswordField` remplace le lien souligné par un bouton œil dans le champ, avec cible de 40 px, focus visible, libellé « Afficher/Masquer le mot de passe », `aria-pressed`, `aria-controls` et label associé par identifiant unique. Le bouton est de type `button` : il ne soumet pas le formulaire. Chaque champ, y compris la confirmation, conserve son propre état et son autocomplete initial. Client, admin et réinitialisation utilisent la même présentation ; les fieldsets désactivés le restent. Aucune journalisation, conservation ou transmission supplémentaire du mot de passe.
 
 Pour le renouvellement des références internes, voir [la migration 010](random-internal-references.md).
+
+### Grille de plateforme entièrement illustrée
+
+Chacune des huit cases a désormais une image de fond pleine taille (`fill` / `object-cover`). Les deux photographies existantes restent en place. Six nouveaux visuels générés illustrent l’accès personnel, le financement de projets, l’investissement, les équipements en crédit-bail, les documents et l’administration. Fichiers WebP locaux, environ 510 Ko pour les six réunis, sans téléchargement vers un service tiers au chargement de la page. Les images des liens sont décoratives (`alt` vide), le thème étant déjà porté par le titre ; la mention de génération reste visible sous la grille.
+
+Les liens, titres, descriptions et restrictions ne changent pas. Les légendes sont dans des panneaux blancs opaques pour rester lisibles indépendamment de la photographie ; aucun verre ni voile pêche au survol. Les animations restent verticales. L’épinglage des deux rangées est réservé aux écrans d’au moins 900 px de haut : sur les fenêtres courtes et sur mobile, les cases restent dans le flux pour ne couper ni images ni descriptions. Mode sans JavaScript et réduction des mouvements conservés.
