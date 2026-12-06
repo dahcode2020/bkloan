@@ -1,4 +1,5 @@
 'use client';
+import WorkspaceMain from '@/components/workspace/WorkspaceMain';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useState, type CSSProperties, type ReactNode } from 'react';
@@ -10,9 +11,9 @@ export default function AdminShell({ email, children }: { email: string; childre
   const pathname = usePathname();
   const workspace = useSearchParams().get('workspace');
   const [menuOpen, setMenuOpen] = useState(false);
-  return <div className="admin-theme min-h-screen bg-[#F5F6F8] font-inter text-[#202329] lg:flex" style={{ '--admin-accent': ADMIN_CONFIG.accent } as CSSProperties}>
+  return <div className="admin-theme hf-workspace min-h-screen bg-[#F5F6F8] font-inter text-[#202329] lg:flex" style={{ '--admin-accent': ADMIN_CONFIG.accent } as CSSProperties}>
     <a href="#admin-content" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-white focus:p-4">Aller au contenu</a>
-    <aside className="border-b border-white/10 bg-[#181A20] text-white lg:fixed lg:inset-y-0 lg:left-0 lg:w-[260px] lg:overflow-y-auto">
+    <aside className="hf-sidebar border-b border-white/10 bg-[#181A20] text-white lg:fixed lg:inset-y-0 lg:left-0 lg:w-[260px] lg:overflow-y-auto">
       <div className="flex items-center justify-between gap-3 px-6 py-6 lg:px-7 lg:py-9">
         <Link href="/admin" className="text-2xl font-semibold tracking-[-0.06em] focus-visible:outline-white">{ADMIN_CONFIG.productName}<span className="mt-2 block text-[10px] font-medium uppercase tracking-[0.2em] text-white/45">{ADMIN_CONFIG.label}</span></Link>
         <button type="button" aria-expanded={menuOpen} aria-controls="admin-navigation" onClick={() => setMenuOpen(value => !value)} className="rounded-lg border border-white/25 px-3 py-2 text-sm lg:hidden">{menuOpen ? 'Fermer' : 'Menu'}</button>
@@ -29,11 +30,11 @@ export default function AdminShell({ email, children }: { email: string; childre
       </nav>
     </aside>
     <div className="min-w-0 flex-1 lg:ml-[260px]">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-black/5 bg-white px-5 py-4 sm:px-9">
+      <header className="hf-toolbar flex flex-wrap items-center justify-between gap-3 border-b border-black/5 bg-white px-5 py-4 sm:px-9">
         <div className="flex items-center gap-2 text-xs text-[#6C717D]"><span className="h-2 w-2 rounded-full bg-[#23865C]" />Session administrateur vérifiée</div>
         <div className="flex min-w-0 flex-wrap items-center gap-4"><span className="max-w-[220px] truncate text-xs text-[#6C717D]">{email}</span><form action={signOutAdmin}><button type="submit" className="rounded-lg border border-black/10 px-3 py-2 text-xs font-medium hover:bg-black/5">Se déconnecter</button></form></div>
       </header>
-      <main id="admin-content" className="mx-auto max-w-[1560px] px-5 py-8 sm:px-9 sm:py-10">{children}</main>
+      <WorkspaceMain routeKey={pathname} id="admin-content" className="mx-auto max-w-[1560px] px-5 py-8 sm:px-9 sm:py-10">{children}</WorkspaceMain>
       <footer className="px-5 pb-7 text-[11px] text-[#777C87] sm:px-9">Registre privé · Aucun service bancaire externe activé · Formulaires publics non collectés</footer>
     </div>
   </div>;

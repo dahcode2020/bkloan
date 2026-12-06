@@ -1,6 +1,7 @@
 import { BRAND } from '@/lib/brand';
 import type { Metadata } from 'next';
 import './globals.css';
+import './workspace-design.css';
 export const metadata: Metadata = {
   title: `${BRAND.name} — Prêt, investissement et crédit-bail`,
   description: 'Prêt direct, investissement et crédit-bail : des solutions pour vos projets en France, en Europe et sur les marchés éligibles.',

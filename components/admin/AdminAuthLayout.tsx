@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { ADMIN_CONFIG } from '@/lib/admin/config';
 
 export default function AdminAuthLayout({ title, description, children, configured }: { title: string; description: string; children: ReactNode; configured: boolean }) {
-  return <main className="min-h-screen bg-[#F5F6F8] px-5 py-10 font-inter text-[#202329] sm:py-16">
+  return <main className="hf-auth min-h-screen bg-[#F5F6F8] px-5 py-10 font-inter text-[#202329] sm:py-16">
     <div className="mx-auto max-w-[440px]">
       <Link href="/" className="mb-10 block text-center text-3xl font-semibold tracking-[-0.06em]">{ADMIN_CONFIG.productName}<span className="mt-2 block text-[10px] font-medium uppercase tracking-[0.22em] text-[#8B909A]">Administration privée</span></Link>
       <section className="rounded-3xl border border-black/5 bg-white p-6 shadow-sm sm:p-9">
