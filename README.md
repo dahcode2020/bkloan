@@ -1,8 +1,19 @@
-> **Version courante : v9.** Le code exige les migrations CLIENT 002 → 009 en maintenance coordonnée ; voir [le suivi administratif des retraits](docs/withdrawal-tracking.md). Les étapes historiques ci-dessous ne remplacent pas cette exigence.
+> **Version courante : v9.** Le code exige les migrations CLIENT 002 → 010 en maintenance coordonnée ; voir [le suivi administratif des retraits](docs/withdrawal-tracking.md). Les étapes historiques ci-dessous ne remplacent pas cette exigence.
 
 # HelvetiaFlow / bkloan
 
 Site de financement en français : prêt direct, investissement, crédit-bail et simulateur de prêt avec export PDF local.
+
+## Base de données Bolt — installation neuve
+
+Le kit est préparé pour **Bolt Database**, sous réserve de compatibilité SQL/Auth/MFA et de deux projets d’identité ADMIN/CLIENT distincts. Il ne crée aucune base distante automatiquement.
+
+```sh
+npm run db:prepare:bolt
+npm run db:check-config
+```
+
+La première commande génère les installateurs SQL transactionnels et leur manifeste dans `.cache/bolt-database/`. La seconde vérifie uniquement la configuration de l’environnement courant, sans réseau ni affichage de secrets, et échoue si elle est incomplète. **Lire [la procédure Bolt Database](docs/bolt-database.md) avant exécution distante** : compatibilité, migrations 001 / 002–010, permissions, Auth, propriétaire, variables serveur et recette.
 
 ## Aperçu dans Bolt / StackBlitz
 

@@ -1,27 +1,28 @@
 # Project memory
 
-## Product intent & audience
+## Product
 
-- Next.js project named **Capitala** — includes a homepage and a **loan simulator (simulateur de prêt)**; financial services positioning.
-- User initially focused on preview visibility (early-stage workflow); app now compiles cleanly and is functional.
+- HelvetiaFlow / Filiale Financière Helvetia, French financing site and private client/admin management portal.
+- Next.js, React, TypeScript, Node 22; Webpack dev/build, `npm run dev:bolt` for preview.
+- Public `/demande` and PDF exports stay browser-local, without silent data collection or database submission.
+- Preserve the current light visual design and existing business rules.
 
-## Brand personality & voice
+## Database setup
 
-- User communicates in French; respond in French by default.
+- Selected target: new Bolt Database installation. Remote provisioning has NOT been performed by the local installation kit.
+- Start with `docs/bolt-database.md` and `npm run db:prepare:bolt`.
+- Canonical ADMIN migration: `supabase/migrations/202611300001_group_finance.sql`.
+- Canonical CLIENT migrations: `supabase/client-migrations/` 002 through 010. Runtime RPC version remains 9.
+- The code requires distinct ADMIN and CLIENT identity projects, compatible PostgreSQL/RPC and Auth/PKCE/invitation/TOTP APIs. Confirm actual Bolt capabilities before execution; a SQL database alone is insufficient.
+- Generated SQL, verification files and SHA-256 manifest: `.cache/bolt-database/` (ignored, regenerated from canonical sources).
+- Fresh install only, atomic transaction per target, refuses replay/existing application schemas. No fake Auth objects, demo users, opening funds, public storage or automatic financial activation.
+- First owner requires an explicitly verified ADMIN UUID in CLIENT staff, via the private provisioning procedure. Never grant privileges from client metadata or an email-only match.
+- `.env.example` lists variables. `npm run db:check-config` checks syntax/opt-ins offline, without logging values; success does not verify remote access.
+- Keep elevated keys server-only and outside Git/chat/browser bundles. Confirm secrets reach the Next.js runtime, not only Bolt Edge Functions.
+- KYC/email/scanner/avatars and public registration remain separate explicit opt-ins. New clients remain pending, with four zero-balance wallets, until manual review.
 
-## Visual design & UX direction
+## Validation
 
-- Multi-section homepage with an interactive loan simulator as a key feature (implies forms/inputs and results display).
-- No styling approach or design system confirmed yet.
-
-## Decisions, constraints & rationale
-
-- Framework: Next.js.
-- No `.bolt/prompt` file present; no explicit global instructions to follow.
-- Bolt preview renders live in the right panel with auto-reload; known workaround paths: forced reload (Ctrl/Cmd+Shift+R), open in new tab, mobile chat preview card.
-
-## Open questions & assumptions
-
-- Full feature scope, target audience, and business model unknown beyond the loan simulator.
-- Styling approach unconfirmed (Tailwind, CSS Modules, etc.).
-- TypeScript vs JavaScript not yet confirmed — default assumption may be TypeScript per Next.js conventions.
+- `npm run typecheck`, `npm test`, `npm run build`.
+- Database kit tests use embedded PostgreSQL and a simulated Auth contract, not a real Bolt deployment.
+- No deployment, database application, external payment or bank holdings verification should be inferred from a successful local test.
