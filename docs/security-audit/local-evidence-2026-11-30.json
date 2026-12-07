@@ -1,0 +1,144 @@
+{
+  "scope": {
+    "baseCommit": "20f3132dfc968d5ae10e216896555dd835cab0a6",
+    "runtime": "v22.22.3",
+    "remoteTests": false
+  },
+  "headers": [
+    {
+      "path": "/",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "s-maxage=31536000",
+        "content-security-policy": null,
+        "x-frame-options": null,
+        "x-content-type-options": null,
+        "referrer-policy": null,
+        "permissions-policy": null,
+        "strict-transport-security": null,
+        "x-powered-by": "Next.js",
+        "location": null
+      }
+    },
+    {
+      "path": "/demande",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "s-maxage=31536000",
+        "content-security-policy": null,
+        "x-frame-options": null,
+        "x-content-type-options": null,
+        "referrer-policy": null,
+        "permissions-policy": null,
+        "strict-transport-security": null,
+        "x-powered-by": "Next.js",
+        "location": null
+      }
+    },
+    {
+      "path": "/mentions-legales",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "s-maxage=31536000",
+        "content-security-policy": null,
+        "x-frame-options": null,
+        "x-content-type-options": null,
+        "referrer-policy": null,
+        "permissions-policy": null,
+        "strict-transport-security": null,
+        "x-powered-by": "Next.js",
+        "location": null
+      }
+    },
+    {
+      "path": "/espace-client",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store, max-age=0",
+        "content-security-policy": "frame-ancestors 'self' https://arena.ai https://*.arena.ai; form-action 'self'; base-uri 'self'; object-src 'none'",
+        "x-frame-options": null,
+        "x-content-type-options": null,
+        "referrer-policy": "no-referrer",
+        "permissions-policy": null,
+        "strict-transport-security": null,
+        "x-powered-by": "Next.js",
+        "location": null
+      }
+    },
+    {
+      "path": "/admin/connexion",
+      "status": 200,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store, max-age=0",
+        "content-security-policy": "frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'",
+        "x-frame-options": "DENY",
+        "x-content-type-options": null,
+        "referrer-policy": "no-referrer",
+        "permissions-policy": null,
+        "strict-transport-security": null,
+        "x-powered-by": "Next.js",
+        "location": null
+      }
+    },
+    {
+      "path": "/espace-client/compte",
+      "status": 307,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "private, no-store, max-age=0",
+        "content-security-policy": "frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'",
+        "x-frame-options": "DENY",
+        "x-content-type-options": null,
+        "referrer-policy": "no-referrer",
+        "permissions-policy": null,
+        "strict-transport-security": null,
+        "x-powered-by": "Next.js",
+        "location": "/espace-client#connexion"
+      }
+    },
+    {
+      "path": "/api/notifications/dispatch",
+      "status": 401,
+      "headers": {
+        "content-type": "application/json",
+        "cache-control": "no-store",
+        "content-security-policy": null,
+        "x-frame-options": null,
+        "x-content-type-options": null,
+        "referrer-policy": "no-referrer",
+        "permissions-policy": null,
+        "strict-transport-security": null,
+        "x-powered-by": null,
+        "location": null
+      }
+    }
+  ],
+  "probes": {
+    "adminPassword": {
+      "calls": {
+        "identity": 1,
+        "assurance": 0,
+        "updatePassword": 1,
+        "signOut": 1
+      },
+      "redirect": "/admin/connexion?password=updated",
+      "interpretation": "Mocked provider only: no application AAL check before updateUser; no claim about hosted provider enforcement."
+    },
+    "pdfFilter": {
+      "encodedNames": null,
+      "literalNames": "Ce PDF contient des fonctions actives ou des éléments intégrés non autorisés.",
+      "interpretation": "Validation only; file never uploaded, opened, executed or emailed. External scanner not tested."
+    }
+  },
+  "secretPatternReview": {
+    "trackedFilesOnly": true,
+    "valuesRedacted": true,
+    "matches": [],
+    "notes": "Heuristic, not full historical or deployed-secret scan. Empty patterns do not prove no secrets."
+  }
+}
