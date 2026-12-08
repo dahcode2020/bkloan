@@ -86,11 +86,11 @@ export function calculateLoan(input: LoanInput): LoanSimulation {
     lastPaymentCents: rows[rows.length - 1].paymentCents, rows,
   };
 }
-export function formatMoney(cents: number, currency: Currency): string {
-  return new Intl.NumberFormat('fr-FR', { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100);
+export function formatMoney(cents: number, currency: Currency, locale = 'fr-FR'): string {
+  return new Intl.NumberFormat(locale, { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100);
 }
-export function formatRate(percent: number): string {
-  return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(percent) + ' %';
+export function formatRate(percent: number, locale = 'fr-FR'): string {
+  return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(percent) + ' %';
 }
 export function validateIdentity(fullName: string, email: string): { fullName?: string; email?: string } {
   const errors: { fullName?: string; email?: string } = {};

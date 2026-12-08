@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup } from './helpers/render';
 import test from 'node:test';
 import LegalDocument from '../components/LegalDocument';
 import { LEGAL_DRAFT_NOTICE, LEGAL_NOTICES, TERMS_OF_USE } from '../lib/legal';

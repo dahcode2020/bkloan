@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {createElement} from 'react';import {renderToStaticMarkup} from 'react-dom/server';import {readFileSync} from 'node:fs';
+import test from 'node:test';import assert from 'node:assert/strict';import {createElement} from 'react';import {renderToStaticMarkup} from './helpers/render';import {readFileSync} from 'node:fs';
 import PasswordField from '@/components/portal/PasswordField';
 test('champ mot de passe : masqué par défaut, bouton natif non submit et association accessible',()=>{
  const html=renderToStaticMarkup(createElement(PasswordField,{label:'Mot de passe',name:'password',required:true,autoComplete:'current-password',maxLength:1024}));

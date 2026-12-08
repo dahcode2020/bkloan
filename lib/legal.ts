@@ -40,6 +40,7 @@ export const LEGAL_NOTICES: LegalDocument = {
       'Les champs bancaires et le numéro de sécurité sociale sont facultatifs au stade de préparation. Ne renseignez ces données sensibles que si leur nécessité vous a été expliquée ; ne communiquez aucun mot de passe, code de sécurité bancaire ou code d’authentification.',
     ] },
     { id: 'cookies', title: '5. Cookies, traceurs et ressources externes', paragraphs: [
+      'Le cookie hf_locale mémorise uniquement la langue choisie pendant un an. Il ne contient aucune donnée de formulaire ni d’identité et ne sert pas au suivi publicitaire.',
       'Les formulaires ne mettent pas en place de cookie de sauvegarde de leurs valeurs. Les mécanismes de l’hébergeur et les ressources externes doivent toutefois être audités séparément ; l’absence de tout cookie ou traceur sur l’ensemble du parcours n’est pas garantie par cette mention.',
       'À compléter : liste des cookies et traceurs effectivement utilisés, leurs finalités, leurs durées et les moyens de choix ou de retrait, avec un mécanisme de consentement lorsque la réglementation l’exige. Aucun outil non nécessaire soumis au consentement ne doit être activé avant ce consentement lorsque celui-ci est requis.',
     ] },

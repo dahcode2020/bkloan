@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createElement} from 'react';
-import {renderToStaticMarkup} from 'react-dom/server';
+import {renderToStaticMarkup} from './helpers/render';
 import {readFileSync} from 'node:fs';
 import CardReference from '@/components/client-portal/CardReference';
 import type {CardRecord} from '@/lib/communications/model';

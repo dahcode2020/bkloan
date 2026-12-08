@@ -1,3 +1,4 @@
+import { translator, INTL_LOCALES, type Locale } from './i18n/core';
 import { calculateLoan, formatMoney, formatRate, type Currency, type LoanSimulation } from './loan';
 
 export const EXPERTISES = ['Prêt', 'Investissement', 'Crédit-bail'] as const;
@@ -77,12 +78,13 @@ export function validateApplication(values: ApplicationValues, certified: boolea
   if (!certified) errors.certified = 'Veuillez accepter la déclaration avant de continuer.';
   return errors;
 }
-export function creditRows(simulation: LoanSimulation): [string, string][] {
-  const money = (cents: number) => formatMoney(cents, simulation.currency);
-  return [
+export function creditRows(simulation: LoanSimulation, locale: Locale = 'fr'): [string, string][] {
+  const tr = translator(locale);
+  const money = (cents: number) => formatMoney(cents, simulation.currency, INTL_LOCALES[locale]);
+  const rows: [string, string][] = [
     ['Montant', money(simulation.amountCents)], ['Devise', simulation.currency],
     ['Durée de remboursement (hors grâce)', `${simulation.repaymentMonths} mois`],
-    ['Taux nominal annuel', formatRate(simulation.annualRatePercent)],
+    ['Taux nominal annuel', formatRate(simulation.annualRatePercent, INTL_LOCALES[locale])],
     ['Période de grâce sans paiement ni intérêts', `${simulation.graceMonths} mois`],
     ['Mensualités dégressives', `De ${money(simulation.firstPaymentCents)} à ${money(simulation.lastPaymentCents)}`],
     ['Première mensualité', `Mois ${simulation.graceMonths + 1}`],
@@ -90,15 +92,18 @@ export function creditRows(simulation: LoanSimulation): [string, string][] {
     ['Nombre de mensualités payantes', String(simulation.repaymentMonths)],
     ['Durée totale, grâce comprise', `${simulation.totalMonths} mois`],
   ];
+  return rows.map(([label, value]) => [tr(label), tr(value)]);
 }
 export const CREDIT_NOTICE = 'Estimation indicative à capital constant, hors frais, assurance et garanties. Le taux n’est pas un TAEG. Le barème s’applique dans la devise choisie, sans conversion. Aucun accord de financement. Pour l’investissement et le crédit-bail, ces chiffres sont une illustration de prêt, pas des conditions d’investissement ni des loyers contractuels.';
-export function applicationSections(values: ApplicationValues): ApplicationSection[] {
+export function applicationSections(values: ApplicationValues, locale: Locale = 'fr'): ApplicationSection[] {
+  const tr = translator(locale);
   const simulation = calculateLoan({ amount: Number(values.amount), repaymentMonths: Number(values.repaymentMonths), currency: values.currency as Currency });
-  const groups = APPLICATION_GROUPS.map(group => ({ title: group.title, rows: group.fields.map(field => {
-    let value = values[field.key]?.trim() || 'Non renseigné / sans objet';
-    if (field.type === 'date' && values[field.key]) value = value.split('-').reverse().join('/');
-    if (field.type === 'number' && values[field.key]) value = formatMoney(Math.round(Number(value) * 100), simulation.currency);
-    return [field.label, value] as [string, string];
+  const groups = APPLICATION_GROUPS.map(group => ({ title: tr(group.title), rows: group.fields.map(field => {
+    let value = values[field.key]?.trim() || tr('Non renseigné / sans objet');
+    if (field.options) value = tr(value);
+    if (field.type === 'date' && values[field.key]) value = new Date(value + 'T12:00:00Z').toLocaleDateString(INTL_LOCALES[locale], { timeZone: 'UTC' });
+    if (field.type === 'number' && values[field.key]) value = formatMoney(Math.round(Number(value) * 100), simulation.currency, INTL_LOCALES[locale]);
+    return [tr(field.label), value] as [string, string];
   }) }));
-  return [{ title: 'Objet de la demande', rows: [['Expertise', values.expertise]] }, ...groups.slice(0, 2), { title: 'Informations sur le crédit — estimation', rows: creditRows(simulation) }, ...groups.slice(2)];
+  return [{ title: tr('Objet de la demande'), rows: [[tr('Expertise'), tr(values.expertise)]] }, ...groups.slice(0, 2), { title: tr('Informations sur le crédit — estimation'), rows: creditRows(simulation, locale) }, ...groups.slice(2)];
 }

@@ -33,3 +33,21 @@ body { margin: 0; }
   .legal-page article section { padding: 4mm 0; border-radius: 0; }
   .legal-page article p { font-size: 10pt; orphans: 3; widows: 3; }
 }
+
+/* Compact, opaque language control shared by the public site and private portal. */
+.hf-language{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;color:inherit;font-family:Inter,sans-serif;font-size:12px;line-height:1.4;vertical-align:middle}
+.hf-language select{min-height:40px;max-width:100%;border:1px solid currentColor;border-radius:10px;padding:7px 22px 7px 9px;background:transparent;color:inherit;cursor:pointer;font:inherit}
+.hf-language option{color:#1b1a1b;background:#fff}
+.hf-language select:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.hf-language [role=alert]{max-width:220px;font-size:11px}
+/* Translated copy can be longer, especially German; wrap naturally rather than clipping. */
+.hf-workspace .cp-content{grid-template-columns:minmax(0,1fr)}
+.hf-workspace .cp-page-title{flex-wrap:wrap;min-width:0}
+.hf-workspace .cp-page-title>div{min-width:0;flex:1 1 200px}
+.hf-workspace :is(.cp-panel h2,.cp-form h3,.cp-form label,.cp-sidebar nav>a){overflow-wrap:anywhere}
+.hf-staff-login .hf-login-header{flex-wrap:wrap}
+.hf-workspace .cp-filters>label{min-width:0}
+@media(max-width:360px){.hf-workspace .cp-filters{grid-template-columns:minmax(0,1fr)}}
+.legal-page :is(h1,h2,p,a){overflow-wrap:anywhere;hyphens:auto}
+.hf-workspace .cp-quick-actions>a{min-width:0;overflow-wrap:anywhere}
+@media(max-width:679px){.hf-workspace .cp-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}

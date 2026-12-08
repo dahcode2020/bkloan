@@ -26,10 +26,10 @@ export function parseMinor(value: string): string | null {
   const minor = BigInt(whole) * BigInt(100) + BigInt(fraction.padEnd(2, '0'));
   return minor > BigInt(0) && minor <= BigInt(1_000_000_000_000) ? minor.toString() : null;
 }
-export function formatMinor(value: string, currency: string): string {
+export function formatMinor(value: string, currency: string, locale = 'fr-FR'): string {
   if (!/^-?\d+$/.test(value)) return '—';
   const amount = BigInt(value); const absolute = amount < BigInt(0) ? -amount : amount;
-  return `${amount < BigInt(0) ? '−' : ''}${new Intl.NumberFormat('fr-FR').format(absolute / BigInt(100))},${String(absolute % BigInt(100)).padStart(2, '0')} ${currency}`;
+  return `${amount < BigInt(0) ? '−' : ''}${new Intl.NumberFormat(locale).format(absolute / BigInt(100))}${new Intl.NumberFormat(locale).formatToParts(1.1).find(part => part.type === 'decimal')?.value || ','}${String(absolute % BigInt(100)).padStart(2, '0')} ${currency}`;
 }
 export function canOperate(role?: GroupRole) { return role === 'owner' || role === 'operator'; }
 export function canReview(role?: GroupRole) { return role === 'owner' || role === 'reviewer'; }

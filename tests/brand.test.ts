@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
+import { renderToStaticMarkup } from './helpers/render';
 import type { jsPDF } from 'jspdf';
 import test from 'node:test';
 import { BRAND, BRAND_COPYRIGHT_LINE, BRAND_PHONE_LINE } from '../lib/brand';

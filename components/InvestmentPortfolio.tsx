@@ -1,4 +1,5 @@
 'use client';
+import { useI18n } from '@/components/i18n/LanguageProvider';
 import React from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
@@ -26,8 +27,9 @@ const cardsData: CardData[] = [
   { id: 20, title: "CRÉDIT-BAIL — OUTILS DE PRODUCTION", image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=800&q=80', layoutType: 4 },
 ];
 export function InvestmentPortfolio() {
+ const { t: tr, locale } = useI18n();
   const subheadingText = 'Prêt direct, investissement et crédit-bail : des pistes pour financer vos projets personnels ou professionnels. Les exemples ci-dessous sont indicatifs, sans promesse de financement. Disponibilité selon votre profil, le pays et le cadre réglementaire applicable.';
-  const words = subheadingText.split(' ');
+  const words = tr(subheadingText).split(' ');
   const headingLines = [{ lineId: 1, hasIndent: true, words: [
     { text: 'PRÊT', color: 'text-white' }, { text: 'ET INVESTISSEMENT', color: 'text-white' },
     { text: 'POUR', color: 'text-white/50' }, { text: 'VOS PROJETS,', color: 'text-white' },
@@ -36,20 +38,21 @@ export function InvestmentPortfolio() {
     { text: 'ET', color: 'text-white' }, { text: 'DÉVELOPPER', color: 'text-white/50' },
     { text: 'VOTRE ACTIVITÉ.', color: 'text-white' },
   ] }];
+  const localisedHeading = locale === 'fr' ? headingLines : [{ lineId: 1, hasIndent: true, words: tr('PRÊT ET INVESTISSEMENT POUR VOS PROJETS, PUIS LE CRÉDIT-BAIL POUR ÉQUIPER ET DÉVELOPPER VOTRE ACTIVITÉ.').split(' ').map(text => ({ text, color: 'text-white' })) }];
   return <section id="solutions" className="w-full bg-[#1B1A1B]">
     <div className="relative w-full bg-[#1B1A1B] text-white pt-[80px] pb-[64px] px-4 md:px-6 lg:px-8 xl:px-[48px] 2xl:px-[64px] overflow-hidden">
       <div className="w-full flex flex-col lg:flex-row justify-between items-start gap-8 lg:gap-12">
-        <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.2 }} transition={{ duration: 0.6, ease: 'easeOut' }} className="flex-shrink-0 pt-1"><h2 className="font-sans font-medium text-[18px] sm:text-[20px] md:text-[22px] leading-normal tracking-[-0.66px] uppercase text-white">NOS SOLUTIONS</h2></motion.div>
+        <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.2 }} transition={{ duration: 0.6, ease: 'easeOut' }} className="flex-shrink-0 pt-1"><h2 className="font-sans font-medium text-[18px] sm:text-[20px] md:text-[22px] leading-normal tracking-[-0.66px] uppercase text-white">{tr("NOS SOLUTIONS")}</h2></motion.div>
         <div className="flex flex-col items-start lg:items-end w-full lg:w-[850px] max-w-[850px] flex-shrink-0 gap-[48px]">
           <div className="flex flex-col items-start lg:items-start w-full gap-[24px]">
             <motion.div initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.2 }} variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.04, delayChildren: 0.1 } } }} className="w-full font-['Bebas_Neue'] font-normal text-[36px] sm:text-[46px] md:text-[56px] leading-[42px] sm:leading-[50px] md:leading-[60px] tracking-[-1.12px] uppercase text-left">
-              {headingLines.map(line => <div key={line.lineId} className="flex flex-wrap items-center">{line.hasIndent && <span className="inline-block w-[50px] sm:w-[80px] md:w-[110px] h-[1px] shrink-0" aria-hidden="true" />}{line.words.map((item, wIdx) => <motion.span key={wIdx} variants={{ hidden: { opacity: 0, y: 18 }, visible: { opacity: 1, y: 0 } }} transition={{ duration: 0.35, ease: 'easeOut' }} className={`inline-block mr-[0.25em] ${item.color}`}>{item.text}</motion.span>)}</div>)}
+              {localisedHeading.map(line => <div key={line.lineId} className="flex flex-wrap items-center">{line.hasIndent && <span className="inline-block w-[50px] sm:w-[80px] md:w-[110px] h-[1px] shrink-0" aria-hidden="true" />}{line.words.map((item, wIdx) => <motion.span key={wIdx} variants={{ hidden: { opacity: 0, y: 18 }, visible: { opacity: 1, y: 0 } }} transition={{ duration: 0.35, ease: 'easeOut' }} className={`inline-block mr-[0.25em] ${item.color}`}>{item.text}</motion.span>)}</div>)}
             </motion.div>
             <div className="w-full lg:w-[476px] max-w-[476px] self-start"><motion.p initial="hidden" whileInView="visible" viewport={{ once: false, amount: 0.2 }} variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.015, delayChildren: 0.3 } } }} className="font-sans font-normal text-[18px] sm:text-[20px] md:text-[22px] leading-[140%] text-white/70 flex flex-wrap">{words.map((word, idx) => <span key={idx} className="overflow-hidden inline-block mr-[0.28em] py-[1px]"><motion.span variants={{ hidden: { y: '100%', opacity: 0 }, visible: { y: '0%', opacity: 1 } }} transition={{ duration: 0.5, ease: [0.215, 0.61, 0.355, 1] }} className="inline-block">{word}</motion.span></span>)}</motion.p></div>
           </div>
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.2 }} transition={{ duration: 0.6, delay: 0.5 }} className="self-end">
             <a href="#processus" className="inline-flex items-center gap-[12px] group text-white font-sans font-medium text-[18px] sm:text-[20px] md:text-[22px] leading-normal tracking-[-0.66px] uppercase underline decoration-1 underline-offset-4 hover:text-[#FC640F] transition-colors duration-300">
-              <span className="relative overflow-hidden inline-block h-[1.25em] leading-[1.25em]"><span className="flex flex-col transition-transform duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1/2"><span className="block whitespace-nowrap h-[1.25em] leading-[1.25em]">ÉTUDIER MON PROJET</span><span className="block whitespace-nowrap h-[1.25em] leading-[1.25em]">ÉTUDIER MON PROJET</span></span></span>
+              <span className="relative overflow-hidden inline-block h-[1.25em] leading-[1.25em]"><span className="flex flex-col transition-transform duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1/2"><span className="block whitespace-nowrap h-[1.25em] leading-[1.25em]">{tr("ÉTUDIER MON PROJET")}</span><span className="block whitespace-nowrap h-[1.25em] leading-[1.25em]">{tr("ÉTUDIER MON PROJET")}</span></span></span>
               <div className="w-[24px] h-[24px] flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:-translate-y-1"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FC640F" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="4" y1="12" x2="20" y2="12" /><polyline points="13 5 20 12 13 19" /></svg></div>
             </a>
           </motion.div>
@@ -62,9 +65,9 @@ export function InvestmentPortfolio() {
         transition={{ duration: 0.65, delay: index % 3 * 0.06, ease: [0.16, 1, 0.3, 1] }}
         className="flex min-w-0 flex-col items-start gap-4">
         <div className={`relative w-full rounded-[16px] overflow-hidden bg-white/5 ${card.layoutType === 2 ? 'aspect-[4/3]' : card.layoutType === 3 ? 'aspect-[16/9]' : 'aspect-[16/10]'}`}>
-          <Image src={card.image} alt={card.title} fill sizes="(min-width:1280px) 33vw, (min-width:640px) 50vw, 100vw" className="object-cover transition-transform duration-500 motion-safe:hover:scale-105 motion-reduce:transition-none" referrerPolicy="no-referrer" unoptimized />
+          <Image src={card.image} alt={tr(card.title)} fill sizes="(min-width:1280px) 33vw, (min-width:640px) 50vw, 100vw" className="object-cover transition-transform duration-500 motion-safe:hover:scale-105 motion-reduce:transition-none" referrerPolicy="no-referrer" unoptimized />
         </div>
-        <h3 className="font-['Bebas_Neue'] font-normal text-[20px] sm:text-[22px] leading-normal uppercase text-white tracking-wide">{card.title}</h3>
+        <h3 className="font-['Bebas_Neue'] font-normal text-[20px] sm:text-[22px] leading-normal uppercase text-white tracking-wide">{tr(card.title)}</h3>
       </motion.article>)}
     </div>
   </section>;

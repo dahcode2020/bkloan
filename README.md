@@ -2,7 +2,7 @@
 
 # HelvetiaFlow / bkloan
 
-Site de financement en français : prêt direct, investissement, crédit-bail et simulateur de prêt avec export PDF local.
+Site de financement en français, anglais, allemand et espagnol : prêt direct, investissement, crédit-bail et simulateur de prêt avec export PDF local. Voir [le périmètre multilingue et sa recette](docs/internationalisation.md).
 
 ## Base de données Bolt — installation neuve
 

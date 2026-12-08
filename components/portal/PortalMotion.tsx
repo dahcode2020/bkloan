@@ -1,4 +1,5 @@
 'use client';
+import { useI18n } from '@/components/i18n/LanguageProvider';
 import { useEffect, useRef, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
 import { motion, useInView, useMotionValue } from 'framer-motion';
 import { portalScrollProgress, PORTAL_MOTION_QUERY } from '@/lib/portal-motion';
@@ -49,6 +50,7 @@ export function useVerticalProgress(ref: RefObject<HTMLElement | null>, enabled:
 }
 
 export function VerticalReveal({ children, className, delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {
+
   const ref = useRef<HTMLDivElement>(null);
   const enabled = usePortalMedia(PORTAL_MOTION_QUERY);
   const visible = useInView(ref, { once: true, margin: '0px 0px -30px 0px' });
@@ -61,7 +63,8 @@ export function VerticalReveal({ children, className, delay = 0 }: { children: R
 }
 
 export function MaskedHeading({ lines, className = '' }: { lines: string[]; className?: string }) {
+ const { t: tr } = useI18n();
   return <h1 className={`portal-heading portal-masked-heading ${className}`}>
-    {lines.map((line, index) => <span key={line} className="portal-line-mask"><span className="portal-line-enter" style={{ animationDelay: `${100 + index * 130}ms` }}>{line}</span></span>)}
+    {lines.map((line, index) => <span key={line} className="portal-line-mask"><span className="portal-line-enter" style={{ animationDelay: `${100 + index * 130}ms` }}>{tr(line)}</span></span>)}
   </h1>;
 }

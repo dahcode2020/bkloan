@@ -5,7 +5,7 @@ import { isConfirmedClient, validClientCredentials } from '../lib/client/securit
 
 test('le bouton À propos ouvre toujours le portail', () => {
   const about = readFileSync('components/AboutUs.tsx', 'utf8');
-  assert.match(about, /<Link href="\/espace-client" aria-label="Espace client"/);
+  assert.match(about, /<Link href="\/espace-client" aria-label=\{tr\("Espace client"\)\}/);
   assert.match(about, /ESPACE CLIENT/);
 });
 

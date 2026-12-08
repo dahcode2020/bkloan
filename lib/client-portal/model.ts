@@ -10,7 +10,7 @@ export interface PortalAccount { id:string; number:string; label:string; currenc
 export interface PortalTransaction { operation_id?:string; id:string; account_id:string; kind:string; amount_minor:string; reference:string; created_at:string; }
 export interface PortalRequest { id:string; kind:string; account_id:string|null; amount_minor:string|null; currency:string|null; status:string; data:Record<string,string>; created_at:string; }
 export interface PortalBeneficiary { id:string; name:string; number:string; }
-export interface PortalNotice { id:string; title:string; body:string; read:boolean; created_at:string; }
+export interface PortalNotice { event?:string; id:string; title:string; body:string; read:boolean; created_at:string; }
 export interface PortalMessage { id:string; request_id:string; body:string; created_at:string; }
 export interface PortalSnapshot {withdrawal_tracking?:import('@/lib/withdrawal-tracking/model').ClientTrackingSummary[];photo_version?:string|null;kyc_cases?:import('@/lib/client-verification/model').KycCase[]; cards?:import('@/lib/communications/model').CardRecord[];credit_decisions?:import('@/lib/communications/model').CreditDecision[];documents?:import('@/lib/communications/model').ClientDocument[];profile:PortalProfile; accounts:PortalAccount[]; transactions:PortalTransaction[]; requests:PortalRequest[]; beneficiaries:PortalBeneficiary[]; notifications:PortalNotice[]; messages:PortalMessage[];notices?:import('@/lib/platform-admin/model').RequestNotice[]; }
 export interface PortalData {trackingReady?:boolean; state:'ready'|'disabled'|'unavailable'|'unlinked'|'mfa'; snapshot?:PortalSnapshot;verification?:{kyc_ready:boolean;photo_ready:boolean};documentUploadReady?:boolean; }

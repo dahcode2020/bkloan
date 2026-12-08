@@ -36,7 +36,7 @@ test('la navigation boucle dans les deux sens et le défilement reste lent', () 
 
 test('le carrousel prévoit clavier, tactile, pause et réduction des mouvements', () => {
   const hero = readFileSync('components/FinancingHero.tsx', 'utf8');
-  for (const expected of [/useLoanReducedMotion/, /useLoanClientReady/, /visibilitychange/, /autoRunning/, /window\.clearTimeout/, /Mettre le carrousel en pause/, /onError=/, /Visuels générés/, /onPointerUp/, /ArrowRight/, /aria-roledescription="carrousel"/, /aria-current=/, /motion-reduce:transition-none/]) assert.match(hero, expected);
+  for (const expected of [/useLoanReducedMotion/, /useLoanClientReady/, /visibilitychange/, /autoRunning/, /window\.clearTimeout/, /Mettre le carrousel en pause/, /onError=/, /Visuels générés/, /onPointerUp/, /ArrowRight/, /aria-roledescription=\{tr\("carrousel"\)\}/, /aria-current=/, /motion-reduce:transition-none/]) assert.match(hero, expected);
   assert.match(hero, /!paused && !reducedMotion/);
   assert.match(hero, /!hovered && !focused/);
 });
