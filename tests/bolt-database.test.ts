@@ -13,12 +13,12 @@ create function auth.uid() returns uuid language sql stable as $$select nullif(c
 create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;
 `;
 
-test('kit Bolt : sources canoniques, ordre 001 / 002–011 et transaction unique', () => {
+test('kit Bolt : sources canoniques, ordre 001 / 002–010 et transaction unique', () => {
   assert.equal(migrationPlan('admin').length, 1);
   const plan = migrationPlan('client');
-  assert.equal(plan.length, 10);
+  assert.equal(plan.length, 9);
   assert.match(plan[0].name, /^202611300002_/);
-  assert.match(plan.at(-1)!.name, /^202611300011_/);
+  assert.match(plan.at(-1)!.name, /^202611300010_/);
   for (const migration of plan) assert.match(migration.sha256, /^[a-f0-9]{64}$/);
   for (const target of ['admin', 'client']) {
     const sql = installationSql(target);
@@ -29,7 +29,7 @@ test('kit Bolt : sources canoniques, ordre 001 / 002–011 et transaction unique
     assert.match(sql, /bolt_fresh_install_only/);
   }
   assert.throws(() => installationSql('unknown'));
-  assert.match(readFileSync('.env.example', 'utf8'), /011/);
+  assert.match(readFileSync('.env.example', 'utf8'), /010/);
 });
 
 for (const target of ['admin', 'client']) {
@@ -41,17 +41,13 @@ for (const target of ['admin', 'client']) {
       await db.exec(verificationSql(target));
       const schema = target === 'admin' ? 'group_private' : 'client_private';
       const applied = await db.query<{ n: number }>(`select count(*)::int n from ${schema}.installation_migrations`);
-      assert.equal(applied.rows[0].n, target === 'admin' ? 1 : 10);
+      assert.equal(applied.rows[0].n, target === 'admin' ? 1 : 9);
       assert.equal((await db.query('select * from auth.users')).rows.length, 0);
       if (target === 'client') {
         for (const table of ['profiles', 'accounts', 'staff', 'operations', 'ledger_entries']) {
           assert.equal((await db.query(`select * from client_private.${table}`)).rows.length, 0);
         }
         assert.equal((await db.query<{ initialized: boolean }>('select initialized from client_private.finance_settings')).rows[0].initialized, false);
-        const definition = (await db.query<{ body: string }>("select pg_get_functiondef('public.client_kyc_prepare(uuid,jsonb)'::regprocedure) body")).rows[0].body;
-        assert.match(definition, /proof_of_address/);
-        assert.match(definition, /partnership_agreement/);
-        assert.doesNotMatch(definition, /'acceptance'|'partner_contract'/);
         // Auth is simulated only for this test, never created by the installer.
         const subject = 'b0000000-0000-4000-8000-000000000001';
         await db.query("insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values($1,'bolt-test@example.test',now(),'{\"full_name\":\"Client recette\",\"country\":\"FR\",\"role\":\"owner\",\"status\":\"active\",\"kyc\":\"verified\"}')", [subject]);

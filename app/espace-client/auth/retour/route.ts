@@ -3,9 +3,7 @@ import { createClientAuthClient } from '@/lib/client/auth';
 import { getClientAuthConfig } from '@/lib/client/auth-config';
 import { isConfirmedClient } from '@/lib/client/security';
 export async function GET(request: NextRequest) {
-  const config = getClientAuthConfig();
-  if (!config) return new NextResponse('Service indisponible', { status: 503, headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
-  const client = await createClientAuthClient();
+  const config = getClientAuthConfig(); const client = await createClientAuthClient();
   const code = request.nextUrl.searchParams.get('code');
   const invitation=request.nextUrl.searchParams.get('type')==='invite';
   const tokenHash=request.nextUrl.searchParams.get('token_hash');
@@ -21,5 +19,5 @@ export async function GET(request: NextRequest) {
     } catch { /* Never echo codes or provider errors. */ }
   }
   const target = !accepted ? '/espace-client?confirmation=invalid#connexion' : (invitation || request.nextUrl.searchParams.get('flow') === 'recovery') ? '/espace-client/reinitialisation' : '/espace-client/compte';
-  return NextResponse.redirect(new URL(target, config.siteUrl), { headers: { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' } });
+  return NextResponse.redirect(new URL(target, config?.siteUrl || request.nextUrl.origin), { headers: { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' } });
 }

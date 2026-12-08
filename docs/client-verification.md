@@ -27,21 +27,15 @@ La route **GET `/espace-client/compte/photo`** vérifie la session et lit unique
 
 La suppression requiert AAL2 et supprime la photo courante même si l’ajout a été désactivé ; elle invalide les préparations en cours pour éviter une réapparition par une écriture tardive. Les copies de sauvegarde suivent leur propre politique de conservation. Aucune comparaison faciale, biométrie ou preuve d’identité n’est effectuée.
 
-## Mise à jour des pièces KYC — migration 011
-
-Après les migrations CLIENT 002 à 010, appliquer `202611300011_kyc_document_types.sql` avec sauvegarde, recette et déploiement coordonné. Les nouvelles soumissions exigent les identifiants `identity`, `proof_of_address` et `partnership_agreement` ; avant migration, elles sont refusées. Une ancienne version de l’application ne pourra pas créer de nouveau dossier après migration. Les contrôles de taille, MFA, statut, idempotence et quota restent inchangés.
-
-Les dossiers existants ne sont ni modifiés ni requalifiés : `acceptance` reste une ancienne lettre d’acceptation et `partner_contract` un ancien contrat de prêt partenaire. Les décisions antérieures restent inchangées et doivent être évaluées selon la politique KYC de l’exploitant. Les anciens dossiers en attente restent consultables avec leurs libellés d’origine. Une ancienne transmission en cours, échouée ou incertaine ne peut plus être relancée depuis le nouveau formulaire avec des pièces différentes : contrôler le statut auprès de l’équipe et du prestataire avant toute intervention et avant de créer un nouveau dossier. Ne pas contourner le suivi d’idempotence ni dupliquer un envoi incertain.
-
 ## Dossier de vérification dans Sécurité
 
 Le client doit fournir **trois fichiers distincts**, obligatoires :
 
 1. **Pièce d’identité** ; pour plusieurs faces/pages, un seul PDF.
-2. **Justificatif de domicile**.
-3. **Contrat de partenariat** existant.
+2. **Lettre d’acceptation de crédit** existante.
+3. **Contrat de prêt d’une structure partenaire** existant.
 
-Ces pièces sont celles demandées pour ce processus interne ; leur nécessité et la légitimité du partenaire doivent être établies par l’exploitant. Elles ne constituent pas une norme universelle KYC. Si elles ne s’appliquent pas au client, il doit contacter l’équipe avant transmission ; ne pas fabriquer, acheter ou faire payer une pièce dans le but de débloquer des fonds. Aucune génération automatique de ces documents ni offre contractuelle n’est fournie.
+Ces deux dernières pièces sont celles demandées pour ce processus interne ; leur nécessité et la légitimité du partenaire doivent être établies par l’exploitant. Elles ne constituent pas une norme universelle KYC. Si elles ne s’appliquent pas au client, il doit contacter l’équipe avant transmission ; ne pas fabriquer, acheter ou faire payer une pièce dans le but de débloquer des fonds. Aucune génération automatique de ces documents ni offre contractuelle n’est fournie.
 
 Formats PDF/PNG/JPEG, noms et signatures contrôlés, PDF actifs refusés, empreintes SHA-256 différentes ; **3 Mio maximum pour les trois pièces réunies**. Le client confirme explicitement la transmission scanner → Resend → boîte privée. Aucun fichier KYC n’est écrit sur disque, PostgreSQL ou Storage. Le serveur garde temporairement les octets en mémoire et exige pour chaque fichier un verdict du scanner `clean:true` avec exactement la bonne empreinte, avant de demander **un email contenant les trois pièces jointes** à l’adresse fixe configurée. L’utilisateur ne choisit jamais le destinataire. Pas d’email si un contrôle échoue.
 

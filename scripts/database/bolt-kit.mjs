@@ -82,9 +82,6 @@ begin
  end loop;
  ${target === 'client' ? `if to_regclass('client_private.reference_registry') is null or to_regclass('client_private.reference_rotations') is null then
   raise exception 'bolt_migration_010_missing';end if;
- if position('proof_of_address' in pg_get_functiondef('public.client_kyc_prepare(uuid,jsonb)'::regprocedure))=0
-    or position('partnership_agreement' in pg_get_functiondef('public.client_kyc_prepare(uuid,jsonb)'::regprocedure))=0 then
-  raise exception 'bolt_migration_011_missing';end if;
  if (public.client_portal_capabilities()->>'schema_version')::integer is distinct from 9 then raise exception 'bolt_schema_version_mismatch';end if;
  if has_function_privilege('anon','public.client_portal_snapshot()','EXECUTE')
     or has_function_privilege('authenticated','public.client_admin_snapshot(uuid)','EXECUTE')

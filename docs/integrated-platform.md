@@ -1,8 +1,8 @@
-> **Version courante : v9.** Le code exige les migrations CLIENT 002 → 011 en maintenance coordonnée ; voir [le suivi administratif des retraits](withdrawal-tracking.md). Les étapes historiques ci-dessous ne remplacent pas cette exigence.
+> **Version courante : v9.** Le code exige les migrations CLIENT 002 → 010 en maintenance coordonnée ; voir [le suivi administratif des retraits](withdrawal-tracking.md). Les étapes historiques ci-dessous ne remplacent pas cette exigence.
 
 # Registre intégré admin / clients — version 9
 
-Installation Bolt Database neuve : voir [le kit transactionnel et ses prérequis](bolt-database.md). Les migrations 010 (références) et 011 (pièces KYC) ne changent pas la version RPC 9.
+Installation Bolt Database neuve : voir [le kit transactionnel et ses prérequis](bolt-database.md). La migration 010 renouvelle les références sans changer la version RPC 9.
 
 Ce document **remplace les règles métier de la première projection client (002)**. Il ne remplace pas les procédures de configuration Auth de `admin-module.md` et `client-portal.md`.
 

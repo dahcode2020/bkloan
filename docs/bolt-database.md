@@ -15,7 +15,7 @@ Si Bolt ne donne pas accès à ces fonctions, aux migrations nécessaires ou à 
 | Cible | Rôle | Installation |
 | --- | --- | --- |
 | ADMIN | Authentification administrateur privée ; registre de groupe optionnel | Migration 001 |
-| CLIENT | Authentification client ; comptes, registre interne, documents, KYC, suivi, rôles du pont | Migrations 002 → 011 |
+| CLIENT | Authentification client ; comptes, registre interne, documents, KYC, suivi, rôles du pont | Migrations 002 → 010 |
 
 Ces cibles doivent être **deux projets d’identité distincts**, pas seulement deux noms de schéma dans une même base. Le code refuse une URL Auth identique pour les deux espaces. Si le projet Bolt principal utilise une base CLIENT, la seconde identité ADMIN doit être fournie par un autre projet compatible, si Bolt permet cette connexion depuis le serveur Next.js. Cette possibilité reste à confirmer dans le compte Bolt concerné.
 
@@ -47,7 +47,7 @@ Chaque installateur :
 - refuse la présence d’un schéma applicatif ou de fonctions applicatives existantes ;
 - prend un verrou transactionnel et applique toutes les migrations de la cible **dans une seule transaction** ;
 - enregistre les empreintes dans une table privée `installation_migrations` ;
-- vérifie RLS, absence de droits directs des rôles publics sur les tables privées, version client 9 et présence des migrations 010 et 011 ;
+- vérifie RLS, absence de droits directs des rôles publics sur les tables privées, version client 9 et présence de la migration 010 ;
 - ne crée aucun utilisateur, rôle propriétaire applicatif, crédit, solde initial, paiement, bucket public ni service Auth factice.
 
 Le refus de rejeu est volontaire : ce kit n’est **pas** un outil de mise à niveau d’une base existante.
@@ -75,7 +75,7 @@ Le refus de rejeu est volontaire : ce kit n’est **pas** un outil de mise à ni
    Valider les liens email depuis le même navigateur, notamment PKCE et les invitations.
 4. Relever **en privé** l’UUID confirmé de l’identité ADMIN. Sur CLIENT, utiliser le modèle `supabase/platform-staff.example.sql` avec cet UUID vérifié pour le premier `owner`. Ne pas utiliser un UUID client ni faire confiance à une métadonnée `role`. Ne jamais commiter le modèle rempli.
 5. Pour le registre de groupe optionnel, suivre `supabase/bootstrap.example.sql` sur ADMIN avec deux identités confirmées distinctes. Ce modèle ne doit pas être exécuté sans ces identités. Il ne finance aucun compte.
-6. **Ne pas exécuter** `supabase/client-bootstrap.example.sql` : ce modèle historique ne concerne que la migration 002 isolée. Avec 003 → 011, les profils et quatre poches sont provisionnés par trigger, restent `pending`/KYC `pending` et à zéro. L’activation reste une décision manuelle.
+6. **Ne pas exécuter** `supabase/client-bootstrap.example.sql` : ce modèle historique ne concerne que la migration 002 isolée. Avec 003 → 010, les profils et quatre poches sont provisionnés par trigger, restent `pending`/KYC `pending` et à zéro. L’activation reste une décision manuelle.
 
 ## 5. Variables serveur Next.js
 
@@ -110,17 +110,13 @@ node --env-file=.env.local scripts/database/check-config.mjs
 
 Le code de sortie est 1 tant qu’un prérequis est manquant. Un résultat favorable signifie **syntaxe et opt-ins cohérents**, pas clés authentifiées, droits distants validés ou base accessible. Relancer le serveur Next.js après configuration.
 
-## Mise à jour d’une base déjà installée
-
-Ce kit reste réservé à une installation neuve. Si les migrations 002–010 ont déjà été appliquées, ne pas relancer `client-install.sql` : sauvegarder, coordonner une maintenance, puis appliquer uniquement `supabase/client-migrations/202611300011_kyc_document_types.sql` avec l’outil de migration autorisé. Vérifier les empreintes et l’historique de migrations réels avant exécution. Les nouveaux dossiers exigent identité, justificatif de domicile et contrat de partenariat ; les anciens dossiers gardent leurs types et décisions historiques. Voir [la procédure KYC](client-verification.md#mise-à-jour-des-pièces-kyc--migration-011). Aucun SQL n’a été appliqué à distance dans cette intégration.
-
 ## 6. Recette obligatoire avant ouverture
 
 - Aucun accès anonyme aux RPC privés ou aux tables ; compte client A incapable de consulter/modifier B.
 - Première inscription : email confirmé, consultation seulement, KYC pending, quatre poches à zéro, aucun rôle staff attribué par les métadonnées.
 - Administrateur non autorisé refusé ; propriétaire reconnu ; session sans MFA refusée par le pont ; rôles opérateur/auditeur respectés.
 - Parcours connexion, TOTP, invitation, récupération et déconnexion fonctionnels sur les vraies API. Contrôler aussi les quotas, les alertes et les paramètres de session.
-- Version RPC `schema_version = 9`, migrations 010 et 011 enregistrées. Références internes aléatoires à clé volontairement invalide `00`, jamais présentées comme comptes bancaires réels.
+- Version RPC `schema_version = 9`, migration 010 enregistrée. Références internes aléatoires à clé volontairement invalide `00`, jamais présentées comme comptes bancaires réels.
 - Dépôt sans crédit avant approbation, blocage des sorties d’un compte bloqué, partie double et idempotence, impossibilité de réécrire l’historique.
 - Aucun crédit initial automatique. Tout montant initial saisi plus tard doit être explicite, interne et audité, jamais déclaré comme avoir bancaire vérifié.
 - `/demande` demeure un formulaire local : pas de table de soumissions, collecte silencieuse, stockage persistant ou envoi automatique.

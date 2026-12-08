@@ -1,6 +1,5 @@
 'use client';
 
-import { multilingualFormLabel as ml } from '@/lib/i18n/form-labels';
 import Link from 'next/link';
 import { BRAND } from '@/lib/brand';
 import { useMemo, useRef, useState, type FormEvent } from 'react';
@@ -103,28 +102,28 @@ export default function LoanSimulator() {
             <fieldset disabled={!clientReady || exporting} className="min-w-0 grid grid-cols-1 sm:grid-cols-2 gap-5">
               <legend className="sr-only">Informations pour personnaliser le PDF et paramètres du prêt</legend>
               <div className="sm:col-span-2">
-                <label htmlFor="loan-name" className={labelClass}>{ml('Nom et prénoms')} <span className="font-normal text-[#1B1A1B]/60">· requis pour le PDF</span></label>
+                <label htmlFor="loan-name" className={labelClass}>Nom et prénoms <span className="font-normal text-[#1B1A1B]/60">· requis pour le PDF</span></label>
                 <input ref={fullNameRef} id="loan-name" name="fullName" type="text" autoComplete="name" maxLength={120} required value={fullName} onChange={event => { setFullName(event.target.value); setIdentityErrors(previous => ({ ...previous, fullName: undefined })); clearExportMessage(); }} placeholder="Vos nom et prénoms" className={inputClass} aria-invalid={!!identityErrors.fullName} aria-describedby={identityErrors.fullName ? 'loan-name-error' : undefined} />
                 <AnimatePresence initial={false}>{identityErrors.fullName && <motion.p key="loan-name-error" id="loan-name-error" role="alert" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={feedbackTransition} className="mt-2 overflow-hidden text-sm text-red-700">{identityErrors.fullName}</motion.p>}</AnimatePresence>
               </div>
               <div className="sm:col-span-2">
-                <label htmlFor="loan-email" className={labelClass}>{ml('Email')} <span className="font-normal text-[#1B1A1B]/60">· requis pour le PDF</span></label>
+                <label htmlFor="loan-email" className={labelClass}>Email <span className="font-normal text-[#1B1A1B]/60">· requis pour le PDF</span></label>
                 <input ref={emailRef} id="loan-email" name="email" type="email" autoComplete="email" maxLength={254} required value={email} onChange={event => { setEmail(event.target.value); setIdentityErrors(previous => ({ ...previous, email: undefined })); clearExportMessage(); }} placeholder="vous@exemple.fr" className={inputClass} aria-invalid={!!identityErrors.email} aria-describedby={`loan-privacy${identityErrors.email ? ' loan-email-error' : ''}`} />
                 <AnimatePresence initial={false}>{identityErrors.email && <motion.p key="loan-email-error" id="loan-email-error" role="alert" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={feedbackTransition} className="mt-2 overflow-hidden text-sm text-red-700">{identityErrors.email}</motion.p>}</AnimatePresence>
               </div>
               <div>
-                <label htmlFor="loan-amount" className={labelClass}>{ml('Montant souhaité')}</label>
+                <label htmlFor="loan-amount" className={labelClass}>Montant souhaité</label>
                 <input ref={amountRef} id="loan-amount" name="amount" type="number" inputMode="numeric" min={MIN_AMOUNT} max={MAX_AMOUNT} step="1" required value={amount} onChange={event => { setAmount(event.target.value); setPage(0); clearExportMessage(); }} className={inputClass} aria-invalid={!!amountError} aria-describedby="loan-amount-help" />
                 <p id="loan-amount-help" className={`mt-2 text-xs leading-relaxed ${amountError ? 'text-red-700' : 'text-[#1B1A1B]/60'}`}>{amountError || 'À partir de 5 000, en unités entières.'}</p>
               </div>
               <div>
-                <label htmlFor="loan-currency" className={labelClass}>{ml('Devise')}</label>
+                <label htmlFor="loan-currency" className={labelClass}>Devise</label>
                 <select id="loan-currency" name="currency" value={currency} onChange={event => { setCurrency(event.target.value as Currency); setPage(0); clearExportMessage(); }} className={inputClass} aria-describedby="loan-currency-help">
                   <option value="EUR">EUR — Euro</option><option value="USD">USD — Dollar américain</option><option value="GBP">GBP — Livre sterling</option><option value="CHF">CHF — Franc suisse</option>
                 </select>
               </div>
               <div className="sm:col-span-2">
-                <label htmlFor="loan-duration" className={labelClass}>{ml('Durée de remboursement')} <span className="font-normal text-[#1B1A1B]/60">· hors période de grâce</span></label>
+                <label htmlFor="loan-duration" className={labelClass}>Durée de remboursement <span className="font-normal text-[#1B1A1B]/60">· hors période de grâce</span></label>
                 <div className="flex items-center gap-4">
                   <input type="range" min="1" max={MAX_REPAYMENT_MONTHS} step="1" value={durationError ? 60 : repaymentMonths} onChange={event => { setRepaymentMonths(event.target.value); setPage(0); clearExportMessage(); }} aria-label="Durée de remboursement hors grâce en mois" className="min-w-0 flex-1 accent-[#FD640F] cursor-pointer transition-shadow duration-200 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FD640F]" />
                   <div className="flex items-center gap-2"><input ref={durationRef} id="loan-duration" name="repaymentMonths" type="number" min="1" max={MAX_REPAYMENT_MONTHS} step="1" required value={repaymentMonths} onChange={event => { setRepaymentMonths(event.target.value); setPage(0); clearExportMessage(); }} className={`${inputClass} max-w-[100px]`} aria-invalid={durationError} aria-describedby="loan-duration-help" /><span className="text-sm">mois</span></div>
@@ -132,11 +131,11 @@ export default function LoanSimulator() {
                 <p id="loan-duration-help" className={`mt-2 text-xs leading-relaxed ${durationError ? 'text-red-700' : 'text-[#1B1A1B]/60'}`}>De 1 à 360 mois hors grâce. Limite de calcul du simulateur, sans garantie de durée accordée.</p>
               </div>
               <div>
-                <label htmlFor="loan-rate" className={labelClass}>{ml('Taux nominal annuel')}</label>
+                <label htmlFor="loan-rate" className={labelClass}>Taux nominal annuel</label>
                 <motion.input key={`rate-${simulation?.annualRatePercent ?? 'invalid'}`} initial={reducedMotion ? false : { backgroundColor: '#fff0e7' }} animate={{ backgroundColor: '#ffffff' }} transition={{ duration: reducedMotion ? 0 : 0.65 }} id="loan-rate" readOnly value={simulation ? formatRate(simulation.annualRatePercent) : '—'} className={`${inputClass} font-semibold`} aria-describedby="loan-method" />
               </div>
               <div>
-                <label htmlFor="loan-grace" className={labelClass}>{ml('Période de grâce automatique')}</label>
+                <label htmlFor="loan-grace" className={labelClass}>Période de grâce automatique</label>
                 <motion.input key={`grace-${simulation?.graceMonths ?? 'invalid'}`} initial={reducedMotion ? false : { backgroundColor: '#fff0e7' }} animate={{ backgroundColor: '#ffffff' }} transition={{ duration: reducedMotion ? 0 : 0.65 }} id="loan-grace" readOnly value={simulation ? `${simulation.graceMonths} mois` : '—'} className={`${inputClass} font-semibold`} aria-describedby="loan-grace-help" />
               </div>
             </fieldset>

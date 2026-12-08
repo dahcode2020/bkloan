@@ -5,7 +5,6 @@ import { isAllowedAdmin } from '@/lib/admin/security';
 
 export async function GET(request: NextRequest) {
   const config = getAdminAuthConfig();
-  if (!config) return new NextResponse('Service indisponible', { status: 503, headers: { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
   const code = request.nextUrl.searchParams.get('code');
   const client = await createAdminAuthClient();
   let accepted = false;
@@ -18,5 +17,5 @@ export async function GET(request: NextRequest) {
   }
   const target = accepted ? '/admin/reinitialisation' : '/admin/connexion?recovery=invalid';
   // No user-controlled next URL / open redirect.
-  return NextResponse.redirect(new URL(target, config.siteUrl), { headers: { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' } });
+  return NextResponse.redirect(new URL(target, config?.siteUrl || request.nextUrl.origin), { headers: { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' } });
 }

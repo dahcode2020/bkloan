@@ -7,8 +7,6 @@ import { portalCardRange, PORTAL_PIN_QUERY, PORTAL_MOTION_QUERY } from '@/lib/po
 import { MaskedHeading, usePortalMedia, useVerticalProgress, VerticalReveal } from './PortalMotion';
 import { BrandWordmark } from '@/components/BrandIdentity';
 import { BRAND } from '@/lib/brand';
-import LanguagePicker, { LanguageNotice } from '@/components/i18n/LanguagePicker';
-import { useLanguage } from '@/components/i18n/LanguageProvider';
 import PortalAuthPanel, { type PortalAuthSettings } from './PortalAuthPanel';
 
 // Adapted from the supplied Aerine section: 8-cell grid, staggered vertical card
@@ -25,14 +23,13 @@ const CELLS = [
 ] as const;
 
 export default function PortalLanding({ settings, notice }: { settings: PortalAuthSettings; notice?: 'invalid' | 'updated' }) {
-  const {t}=useLanguage();
   return <main className="portal-page hf-login-page bg-[#E8E9ED] p-2 text-[#1B1A1B]">
     <section className="portal-intro relative overflow-hidden rounded-[18px] bg-[#FEFFFE] px-5 pb-8 pt-5 sm:px-9 lg:px-12 lg:pb-12">
       <header className="portal-header-enter flex flex-wrap items-center justify-between gap-5 border-b border-black/10 pb-5">
         <Link href="/" aria-label={`${BRAND.name} — Accueil`} className="text-[27px] sm:text-[30px]"><BrandWordmark /></Link>
-        <nav aria-label="Navigation espace client" className="flex flex-wrap items-center gap-5 text-xs"><Link href="/#a-propos" className="hidden text-[#73767E] hover:text-black sm:inline">{t('approach')}</Link><a href="#plateforme" className="text-[#73767E] hover:text-black">{t('platform')}</a><a href="#connexion" className="flex items-center gap-2 rounded-full border border-black/15 px-4 py-2.5 font-medium hover:border-[#FD640F]">{t('signIn')} <Arrow /></a><LanguagePicker /></nav>
+        <nav aria-label="Navigation espace client" className="flex flex-wrap items-center gap-5 text-xs"><Link href="/#a-propos" className="hidden text-[#73767E] hover:text-black sm:inline">Notre approche</Link><a href="#plateforme" className="text-[#73767E] hover:text-black">La plateforme</a><a href="#connexion" className="flex items-center gap-2 rounded-full border border-black/15 px-4 py-2.5 font-medium hover:border-[#FD640F]">Se connecter <Arrow /></a></nav>
       </header>
-      <LanguageNotice /><div className="hf-login-grid grid items-start gap-10 pb-4 pt-10 sm:pt-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 xl:gap-20">
+      <div className="hf-login-grid grid items-start gap-10 pb-4 pt-10 sm:pt-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 xl:gap-20">
         <div className="hf-login-welcome lg:sticky lg:top-8">
           <p className="portal-label mb-6">VOTRE ESPACE FINANCIER, SIMPLEMENT.</p>
           <MaskedHeading lines={['Une vue claire.', 'Un lien direct.', 'Vos projets.']} className="text-[clamp(48px,5.5vw,88px)]" />
