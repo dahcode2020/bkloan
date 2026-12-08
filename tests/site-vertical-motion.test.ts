@@ -35,8 +35,12 @@ test('les expertises mobiles sont dans le flux vertical plutôt que dans deux ba
 
 test('la composition et les préférences de mouvement sont conservées', () => {
   const home = readFileSync('app/page.tsx', 'utf8');
-  assert.match(home, /<VerticalSiteMotion><CapitalaHeader \/><main>/);
-  assert.match(home, /<FAQs \/><\/main><Footer \/><\/VerticalSiteMotion>/);
+  assert.match(home, /<VerticalSiteMotion><HomePage/);
+  assert.match(home, /simulator=\{<LoanSimulator \/>\} faq=\{<FAQs \/>\}/);
+  const redesign = readFileSync('components/home/HomePage.tsx', 'utf8');
+  assert.match(redesign, /<Header \/><main>/);
+  assert.match(redesign, /\{faq\}.*<\/main><Footer \/>/);
+  assert.match(readFileSync('app/home.css', 'utf8'), /prefers-reduced-motion:reduce/);
   assert.match(readFileSync('components/VerticalSiteMotion.tsx', 'utf8'), /reducedMotion="user"/);
   assert.match(readFileSync('components/Investors.tsx', 'utf8'), /prefers-reduced-motion: reduce/);
   // The image carousel is still the requested fade, not a lateral section transition.

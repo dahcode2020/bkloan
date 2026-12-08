@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { BRAND } from '@/lib/brand';
+import { multilingualFormLabel as ml } from '@/lib/i18n/form-labels';
 import { BrandContact, BrandWordmark } from './BrandIdentity';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { APPLICATION_GROUPS, APPLICATION_RECIPIENT, CERTIFICATION, CREDIT_NOTICE, EXPERTISES, applicationSections, creditRows, localDate, validateApplication, type ApplicationValues } from '@/lib/application';
@@ -89,17 +90,17 @@ export default function ApplicationForm() {
           </div>}
           <section className="rounded-2xl bg-white p-6 sm:p-8">
             <h2 className="font-bebas text-3xl mb-4">Votre projet</h2>
-            <label htmlFor="expertise" className="block text-sm mb-2">Expertise souhaitée *</label>
-            <select id="expertise" value={values.expertise} required onChange={event => change('expertise', event.target.value)} className={inputClass}>{EXPERTISES.map(item => <option key={item}>{item}</option>)}</select>
+            <label htmlFor="expertise" className="block text-sm mb-2">{ml('Expertise souhaitée')} *</label>
+            <select id="expertise" value={values.expertise} required onChange={event => change('expertise', event.target.value)} className={inputClass}>{EXPERTISES.map(item => <option key={item} value={item}>{ml(item)}</option>)}</select>
             <p className="text-xs text-black/60 mt-3">* Champs obligatoires. Les champs marqués « facultatif / si applicable » peuvent rester vides, notamment si vous n’exercez pas d’activité professionnelle.</p>
           </section>
           {APPLICATION_GROUPS.map((group, index) => <div key={group.title} className="space-y-7">
             {index === 2 && <section id="credit" tabIndex={-1} className="rounded-2xl bg-[#1B1A1B] p-6 sm:p-8 text-white">
               <h2 className="font-bebas text-3xl mb-5">Informations sur le crédit</h2>
               <div className="grid sm:grid-cols-3 gap-4 text-[#1B1A1B]">
-                <label className="text-sm"><span className="block text-white mb-2">Montant *</span><input aria-describedby="credit-help credit-error" name="amount" required type="number" min={MIN_AMOUNT} max={MAX_AMOUNT} step="1" value={values.amount} onChange={event => change('amount', event.target.value)} className={inputClass} /></label>
-                <label className="text-sm"><span className="block text-white mb-2">Devise *</span><select name="currency" value={values.currency} onChange={event => change('currency', event.target.value)} className={inputClass}>{CURRENCIES.map(currency => <option key={currency}>{currency}</option>)}</select></label>
-                <label className="text-sm"><span className="block text-white mb-2">Remboursement en mois *</span><input aria-describedby="credit-help credit-error" name="repaymentMonths" required type="number" min="1" max={MAX_REPAYMENT_MONTHS} step="1" value={values.repaymentMonths} onChange={event => change('repaymentMonths', event.target.value)} className={inputClass} /></label>
+                <label className="text-sm"><span className="block text-white mb-2">{ml('Montant')} *</span><input aria-describedby="credit-help credit-error" name="amount" required type="number" min={MIN_AMOUNT} max={MAX_AMOUNT} step="1" value={values.amount} onChange={event => change('amount', event.target.value)} className={inputClass} /></label>
+                <label className="text-sm"><span className="block text-white mb-2">{ml('Devise')} *</span><select name="currency" value={values.currency} onChange={event => change('currency', event.target.value)} className={inputClass}>{CURRENCIES.map(currency => <option key={currency}>{currency}</option>)}</select></label>
+                <label className="text-sm"><span className="block text-white mb-2">{ml('Remboursement en mois')} *</span><input aria-describedby="credit-help credit-error" name="repaymentMonths" required type="number" min="1" max={MAX_REPAYMENT_MONTHS} step="1" value={values.repaymentMonths} onChange={event => change('repaymentMonths', event.target.value)} className={inputClass} /></label>
               </div>
               <p id="credit-help" className="text-xs text-white/70 mt-3">Montant entier à partir de 5 000 ; remboursement de 1 à 360 mois hors grâce. Taux et grâce automatiques, selon le barème du simulateur.</p>
               <p id="credit-error" role="status" className="text-sm mt-3 text-orange-200">{creditError}</p>
@@ -110,9 +111,9 @@ export default function ApplicationForm() {
               <h2 className="font-bebas text-3xl mb-5">{group.title}</h2>
               {index === 2 && <p className="text-sm text-black/60 mb-5">Tous les revenus et charges sont exprimés dans la devise choisie ({values.currency}). IBAN et SWIFT sont facultatifs à ce stade. Le numéro de sécurité sociale est également facultatif : ne le renseignez que si sa nécessité vous a été expliquée.</p>}
               <div className="grid sm:grid-cols-2 gap-5">{group.fields.map(field => <div key={field.key} className="min-w-0">
-                <label htmlFor={field.key} className="block text-sm mb-2">{field.label} {field.optional ? <span className="text-black/50">(facultatif / si applicable)</span> : '*'}</label>
+                <label htmlFor={field.key} className="block text-sm mb-2">{ml(field.label)} {field.optional ? <span className="text-black/50">(facultatif / si applicable)</span> : '*'}</label>
                 {field.options ? <select id={field.key} name={field.key} required={!field.optional} value={values[field.key] || ''} onChange={event => change(field.key, event.target.value)} className={inputClass} aria-invalid={!!errors[field.key]} aria-describedby={errors[field.key] ? `${field.key}-error` : undefined}>
-                  <option value="">Sélectionner</option>{field.options.map(option => <option key={option}>{option}</option>)}
+                  <option value="">{ml('Sélectionner')}</option>{field.options.map(option => <option key={option} value={option}>{ml(option)}</option>)}
                 </select> : <input id={field.key} name={field.key} type={field.type || 'text'} required={!field.optional} maxLength={field.maxLength || 254} min={field.type === 'number' ? 0 : field.type === 'date' ? '1900-01-01' : undefined} max={field.type === 'date' ? today || undefined : field.type === 'number' ? 1e12 : undefined} step={field.type === 'number' ? '0.01' : undefined} value={values[field.key] || ''} onChange={event => change(field.key, event.target.value)} className={inputClass} aria-invalid={!!errors[field.key]} aria-describedby={errors[field.key] ? `${field.key}-error` : undefined} />}
                 {errors[field.key] && <p id={`${field.key}-error`} className="mt-2 text-sm text-red-700">{errors[field.key]}</p>}
               </div>)}</div>
