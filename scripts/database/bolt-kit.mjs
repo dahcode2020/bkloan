@@ -80,6 +80,20 @@ begin
    end if;
   end loop;
  end loop;
+ for item in select p.oid,p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+             where n.nspname='${config.schema}' loop
+  foreach principal in array array['anon','authenticated'] loop
+   if has_function_privilege(principal,item.oid,'EXECUTE') then
+    raise exception 'bolt_private_function_privilege: %.%',principal,item.proname;
+   end if;
+  end loop;
+ end loop;
+ for item in select p.oid,p.proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+             where n.nspname='public' and starts_with(p.proname,'${target === 'client' ? 'client_' : 'group_'}') loop
+  if has_function_privilege('anon',item.oid,'EXECUTE') then
+   raise exception 'bolt_anonymous_rpc_privilege: %',item.proname;
+  end if;
+ end loop;
  ${target === 'client' ? `if to_regclass('client_private.reference_registry') is null or to_regclass('client_private.reference_rotations') is null then
   raise exception 'bolt_migration_010_missing';end if;
  if (public.client_portal_capabilities()->>'schema_version')::integer is distinct from 9 then raise exception 'bolt_schema_version_mismatch';end if;
@@ -125,11 +139,32 @@ export function prepareKit() {
   mkdirSync(out, { recursive: true });
   const manifest = { format: 1, freshInstallOnly: true, remoteApplied: false, identityProjectsMustDiffer: true, targets: {} };
   for (const target of Object.keys(targets)) {
+    writeFileSync(resolve(out, `${target}-preflight.sql`), preflightSql(target));
     writeFileSync(resolve(out, `${target}-install.sql`), installationSql(target));
     writeFileSync(resolve(out, `${target}-verify.sql`), verificationSql(target));
     manifest.targets[target] = migrationPlan(target).map(({ name, path, sha256 }) => ({ name, path, sha256 }));
   }
   writeFileSync(resolve(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+  writeFileSync(resolve(out, 'LIRE-AVANT-INSTALLATION.md'), `# Installation neuve Bolt Database
+
+Ce dossier est généré localement. Aucune base distante n'a été créée ou modifiée.
+Lire docs/bolt-database.md dans le dépôt avant toute exécution.
+
+1. Confirmer deux projets d'identité distincts ADMIN et CLIENT, compatibles PostgreSQL/RPC/Auth/PKCE/TOTP.
+2. Utiliser l'outil SQL autorisé de Bolt avec un rôle propriétaire, sur les bonnes cibles.
+3. Vérifier admin-preflight.sql sur ADMIN et client-preflight.sql sur CLIENT (aucune écriture).
+4. Si les vérifications passent, exécuter admin-install.sql sur ADMIN puis client-install.sql sur CLIENT.
+   Chaque fichier complet doit être exécuté dans sa transaction unique ; annuler et arrêter à la première erreur.
+5. Exécuter admin-verify.sql et client-verify.sql sur leurs cibles respectives.
+6. Configurer Auth, le premier propriétaire et les variables du serveur Next.js selon le guide.
+7. Recetter les sessions, le MFA, les rôles et les accès croisés avant ouverture.
+
+Le manifeste contient les SHA-256 des migrations sources. Ne pas éditer le SQL généré.
+Ne pas utiliser ces installateurs pour mettre à niveau une base existante.
+Ne pas fabriquer les objets Auth ou désactiver RLS/MFA si Bolt ne satisfait pas les prérequis.
+Aucun utilisateur, fonds initial, paiement, scanner ou service email n'est provisionné.
+Ne pas communiquer les clés privées dans le chat ou les enregistrer dans Git.
+`);
   return out;
 }
 

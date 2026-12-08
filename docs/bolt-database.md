@@ -33,11 +33,14 @@ npm run db:prepare:bolt
 Fichiers générés localement, exclus de Git :
 
 ```text
+.cache/bolt-database/admin-preflight.sql
 .cache/bolt-database/admin-install.sql
 .cache/bolt-database/admin-verify.sql
+.cache/bolt-database/client-preflight.sql
 .cache/bolt-database/client-install.sql
 .cache/bolt-database/client-verify.sql
 .cache/bolt-database/manifest.json
+.cache/bolt-database/LIRE-AVANT-INSTALLATION.md
 ```
 
 Le manifeste contient les noms et SHA-256 des migrations canoniques. Ne pas modifier les SQL générés : corriger les sources puis régénérer. Aucune connexion distante n’est effectuée par cette commande.
@@ -47,7 +50,7 @@ Chaque installateur :
 - refuse la présence d’un schéma applicatif ou de fonctions applicatives existantes ;
 - prend un verrou transactionnel et applique toutes les migrations de la cible **dans une seule transaction** ;
 - enregistre les empreintes dans une table privée `installation_migrations` ;
-- vérifie RLS, absence de droits directs des rôles publics sur les tables privées, version client 9 et présence de la migration 010 ;
+- vérifie RLS, absence de droits directs des rôles publics sur les tables privées, absence d’EXECUTE public sur les fonctions privées et RPC applicatives anonymes, version client 9 et présence de la migration 010 ;
 - ne crée aucun utilisateur, rôle propriétaire applicatif, crédit, solde initial, paiement, bucket public ni service Auth factice.
 
 Le refus de rejeu est volontaire : ce kit n’est **pas** un outil de mise à niveau d’une base existante.
@@ -56,7 +59,7 @@ Le refus de rejeu est volontaire : ce kit n’est **pas** un outil de mise à ni
 
 1. Vérifier dans Bolt que les deux cibles existent, sont distinctes et ne contiennent aucune installation métier à conserver.
 2. Faire identifier par l’agent Bolt les API et mécanismes Auth/MFA disponibles, les droits de migration et l’environnement serveur Next.js. Ne pas supposer qu’un accès SQL ou une clé élevée est disponible parce que le panneau de base existe.
-3. Faire exécuter `admin-install.sql` sur **ADMIN seulement**, puis `client-install.sql` sur **CLIENT seulement**, avec l’outil de migration autorisé par Bolt et des droits de propriétaire. Utiliser les fichiers complets, pas des fragments ni une exécution instruction par instruction avec validation automatique.
+3. Faire exécuter les fichiers `admin-preflight.sql` / `client-preflight.sql` sur leurs cibles respectives pour vérifier sans écriture les prérequis. Si les prérequis passent, faire exécuter `admin-install.sql` sur **ADMIN seulement**, puis `client-install.sql` sur **CLIENT seulement**, avec l’outil de migration autorisé par Bolt et des droits de propriétaire. Utiliser les fichiers complets, pas des fragments ni une exécution instruction par instruction avec validation automatique.
 4. En cas d’erreur : arrêter. La transaction doit être annulée ; si la même session SQL reste ouverte, faire `ROLLBACK`. Ne pas continuer avec des migrations partiellement appliquées ni supprimer les contrôles.
 5. Exécuter les fichiers `*-verify.sql` sur leur cible. Ils n’altèrent pas les données et ne révèlent ni clients ni secrets. Attendre `database_catalog_checks_passed` pour chaque cible. Cette vérification n’est pas une recette Auth/API.
 
@@ -122,7 +125,7 @@ Le code de sortie est 1 tant qu’un prérequis est manquant. Un résultat favor
 - `/demande` demeure un formulaire local : pas de table de soumissions, collecte silencieuse, stockage persistant ou envoi automatique.
 - Définir sauvegarde, conservation et restauration selon les fonctions réellement disponibles dans Bolt ; ne pas supposer qu’une restauration du code restaure les données.
 
-Tests locaux du kit : `npx tsx --test tests/bolt-database.test.ts`. Les tests PostgreSQL embarqués simulent le contrat Auth exclusivement dans la recette, jamais dans les SQL d’installation. Ils couvrent installation complète des deux cibles, permissions, absence de fonds/utilisateurs automatiques, profil pending, refus de rejeu, incompatibilité, rollback complet et diagnostic expurgé.
+Tests locaux du kit : `npm run db:test:bolt` (8 tests). Les tests PostgreSQL embarqués simulent le contrat Auth exclusivement dans la recette, jamais dans les SQL d’installation. Ils couvrent installation complète des deux cibles, permissions, absence de fonds/utilisateurs automatiques, profil pending, refus de rejeu, incompatibilité, rollback complet et diagnostic expurgé. Deux tests supplémentaires vérifient le rejet des dérives RLS et des droits EXECUTE accidentels, sur ADMIN comme sur CLIENT.
 
 ## 7. Message à donner à l’agent du projet Bolt
 
@@ -147,3 +150,10 @@ Documentation fournisseur à consulter pour les capacités actuelles :
 - [Secrets Bolt](https://support.bolt.new/bolt-cloud/database/secrets) : portée des secrets des fonctions serveur.
 
 Ces pages ne garantissent pas la compatibilité de toutes les API de cette application ni la disponibilité de deux projets d’identité connectables dans le compte utilisé. L’installation distante reste à effectuer et à vérifier dans Bolt.
+
+
+## État de la vérification sur la branche restaurée
+
+Voir [l’audit actualisé](audit-site-current.md). Le kit a été généré et exécuté sur PostgreSQL embarqué avec Auth simulé uniquement pour les tests. Le diagnostic de l’environnement de cette session reste bloqué : les URL, clés et opt-ins nécessaires à une connexion distante ne sont pas configurés. Aucun accès au compte Bolt ni installation distante n’a été effectué. L’absence de configuration ici ne prouve pas l’absence d’une base dans le compte Bolt.
+
+Le retour au contenu `eb9f963` est conservé pour l’application : **migrations CLIENT 002 → 010**, sans migration 011, langues additionnelles ni changement de marque réintroduits. Le durcissement de cette livraison concerne seulement les outils de vérification de la base et la documentation.

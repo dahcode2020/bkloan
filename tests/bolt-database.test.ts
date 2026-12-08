@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
-import { installationSql, migrationPlan, preflightSql, verificationSql } from '../scripts/database/bolt-kit.mjs';
+import { installationSql, migrationPlan, preflightSql, verificationSql, prepareKit } from '../scripts/database/bolt-kit.mjs';
 
 const providerContract = `
 create role anon;create role authenticated;create role service_role;
@@ -30,6 +30,16 @@ test('kit Bolt : sources canoniques, ordre 001 / 002–010 et transaction unique
   }
   assert.throws(() => installationSql('unknown'));
   assert.match(readFileSync('.env.example', 'utf8'), /010/);
+  const out = prepareKit();
+  for (const target of ['admin', 'client']) {
+    assert.equal(readFileSync(`${out}/${target}-preflight.sql`, 'utf8'), preflightSql(target));
+    assert.equal(readFileSync(`${out}/${target}-install.sql`, 'utf8'), installationSql(target));
+    assert.equal(readFileSync(`${out}/${target}-verify.sql`, 'utf8'), verificationSql(target));
+  }
+  const manifest = JSON.parse(readFileSync(`${out}/manifest.json`, 'utf8'));
+  assert.equal(manifest.remoteApplied, false);
+  assert.equal(manifest.targets.client.length, 9);
+  assert.match(readFileSync(`${out}/LIRE-AVANT-INSTALLATION.md`, 'utf8'), /Aucune base distante/);
 });
 
 for (const target of ['admin', 'client']) {
@@ -112,3 +122,26 @@ test('diagnostic configuration Bolt : hors ligne, isolation et absence de fuite 
   const report = JSON.stringify(result);
   for (const value of Object.values(env).filter(value => value.includes('placeholder') || value.includes('example.test'))) assert.ok(!report.includes(value));
 });
+
+for (const target of ['admin', 'client']) {
+  test(`contrôle Bolt ${target} : détecter les dérives RLS et les droits EXECUTE accidentels`, async () => {
+    const db = new PGlite();
+    try {
+      await db.exec(providerContract);
+      await db.exec(installationSql(target));
+      const schema = target === 'client' ? 'client_private' : 'group_private';
+      const signature = (await db.query<{ signature: string }>(`select p.oid::regprocedure::text signature from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname=$1 order by p.oid limit 1`, [schema])).rows[0].signature;
+      await db.exec(`grant execute on function ${signature} to authenticated`);
+      await assert.rejects(db.exec(verificationSql(target)), /bolt_private_function_privilege/);
+      await db.exec(`revoke execute on function ${signature} from authenticated`);
+      const publicRpc = target === 'client' ? 'public.client_portal_capabilities()' : 'public.group_workspaces()';
+      await db.exec(`grant execute on function ${publicRpc} to public`);
+      await assert.rejects(db.exec(verificationSql(target)), /bolt_anonymous_rpc_privilege/);
+      await db.exec(`revoke execute on function ${publicRpc} from public`);
+      await db.exec(`alter table ${schema}.installation_migrations disable row level security`);
+      await assert.rejects(db.exec(verificationSql(target)), /bolt_rls_missing/);
+      await db.exec(`alter table ${schema}.installation_migrations enable row level security`);
+      await db.exec(verificationSql(target));
+    } finally { await db.close(); }
+  });
+}

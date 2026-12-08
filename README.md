@@ -15,6 +15,8 @@ npm run db:check-config
 
 La première commande génère les installateurs SQL transactionnels et leur manifeste dans `.cache/bolt-database/`. La seconde vérifie uniquement la configuration de l’environnement courant, sans réseau ni affichage de secrets, et échoue si elle est incomplète. **Lire [la procédure Bolt Database](docs/bolt-database.md) avant exécution distante** : compatibilité, migrations 001 / 002–010, permissions, Auth, propriétaire, variables serveur et recette.
 
+Le contrôle local du kit se lance avec `npm run db:test:bolt`. Les fichiers `*-preflight.sql` vérifient les prérequis sans écriture ; les installateurs puis `*-verify.sql` sont à exécuter avec l’outil autorisé de Bolt sur les cibles distinctes. **Aucune base distante n’est créée par ces commandes locales.** Voir aussi [l’audit actualisé et les blocages de mise en service](docs/audit-site-current.md).
+
 ## Aperçu dans Bolt / StackBlitz
 
 1. Importer le dépôt GitHub `dahcode2020/bkloan` et sélectionner la branche **`arena/4e037cef-bkloan`**. Les nouveaux fichiers de configuration doivent être présents dans la version importée.

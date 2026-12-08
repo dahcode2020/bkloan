@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
     "db:prepare:bolt": "node scripts/database/bolt-kit.mjs",
-    "db:check-config": "node scripts/database/check-config.mjs"
+    "db:check-config": "node scripts/database/check-config.mjs",
+    "db:test:bolt": "tsx --test tests/bolt-database.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.2.8",
