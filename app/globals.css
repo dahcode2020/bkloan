@@ -11,6 +11,9 @@
 @tailwind utilities;
 
 body { margin: 0; }
+.hf-language-picker select { background:#fff; color:#242424; border:1px solid #d8d8d8; border-radius:9px; padding:8px 10px; font:500 12px Inter,Arial,sans-serif; max-width:125px; }
+.hf-language-picker select:focus-visible { outline:2px solid #b55331; outline-offset:2px; }
+.hf-language-notice { margin:0; padding:10px 20px; background:#fff7e8; color:#594323; font:500 12px/1.5 Inter,Arial,sans-serif; text-align:center; }
 
 @media print {
   @page { size: A4; margin: 15mm; }

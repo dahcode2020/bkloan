@@ -1,4 +1,4 @@
-> **Version courante : v9.** Le code exige les migrations CLIENT 002 → 009 en maintenance coordonnée ; voir [le suivi administratif des retraits](docs/withdrawal-tracking.md). Les étapes historiques ci-dessous ne remplacent pas cette exigence.
+> **Version courante : v9.** Le code exige les migrations CLIENT 002 → 009 en maintenance coordonnée ; voir [le suivi administratif des retraits](docs/withdrawal-tracking.md). La migration complémentaire 010 renouvelle les références internes ; la migration 011 met à jour les types de documents KYC. Voir [la mise à jour KYC](docs/client-verification.md#mise-à-jour-des-pièces-kyc--migration-011) et voir [ses précautions et instructions](docs/random-internal-references.md). Les étapes historiques ci-dessous ne remplacent pas ces indications.
 
 # HelvetiaFlow / bkloan
 
@@ -6,7 +6,7 @@ Site de financement en français : prêt direct, investissement, crédit-bail et
 
 ## Aperçu dans Bolt / StackBlitz
 
-1. Importer le dépôt GitHub `dahcode2020/bkloan` et sélectionner la branche **`arena/4e037cef-bkloan`**. Les nouveaux fichiers de configuration doivent être présents dans la version importée.
+1. Importer le dépôt GitHub `dahcode2020/bkloan` et sélectionner la branche **`arena/a9ea950a-bkloan`**. Les nouveaux fichiers de configuration doivent être présents dans la version importée.
 2. Utiliser Node.js **22 LTS**, version fixée dans `package.json` et `.nvmrc`.
 3. Si l’installation et le démarrage ne sont pas lancés automatiquement, exécuter dans le terminal :
 
@@ -17,6 +17,18 @@ Site de financement en français : prêt direct, investissement, crédit-bail et
 
 4. Ouvrir l’aperçu du **port 3000**. Le simulateur est accessible avec le bouton « Simuler un prêt » ou à l’ancre `#simulateur`.
 
+### Erreur Bolt : « Turbopack is not supported »
+
+`npx next dev` démarre Turbopack par défaut dans Next.js 16. Dans un WebContainer où seuls les modules SWC WebAssembly sont disponibles, il ne peut pas fonctionner. Arrêter le serveur puis exécuter **à la place** :
+
+```sh
+npm run dev:bolt
+```
+
+Cette commande lance `next dev --webpack --hostname 0.0.0.0 --port 3000`. Ouvrir ensuite le port 3000 dans Bolt. En lancement direct, utiliser `npx next dev --webpack --hostname 0.0.0.0 --port 3000`, et non `npx next dev` seul. Les scripts du projet ne peuvent pas modifier le comportement de `npx next dev` appelé directement.
+
+L’avertissement `EBADENGINE` avec Node 24 est distinct de l’erreur Turbopack : il signale que le projet recommande Node 22, il n’a pas empêché l’installation. Utiliser Node 22 si Bolt permet de choisir sa version ; si `nvm` est déjà disponible, `nvm use 22` permet de l’activer. Puis relancer `npm ci` et `npm run dev:bolt`. Si Bolt impose Node 24, essayer tout de même `npm run dev:bolt` ; le fonctionnement sous Node 24 dans Bolt n’a pas été vérifié ici. Ne pas ajouter de secrets au fichier `.env` pour obtenir l’aperçu public.
+
 ### Facilitateurs d’aperçu
 
 - `.stackblitzrc` fournit la commande de démarrage aux environnements qui prennent en charge cette configuration. Si Bolt ne la lance pas, utiliser les commandes ci-dessus.
@@ -25,7 +37,8 @@ Site de financement en français : prêt direct, investissement, crédit-bail et
 - Le CSS est compilé avec **Tailwind 3 / PostCSS / Autoprefixer en JavaScript**. Les classes et tokens visuels existants sont conservés dans `tailwind.config.ts`. La chaîne Tailwind 4 / Oxide / Lightning CSS nécessitait des addons natifs non disponibles dans les WebContainers ; passer à Webpack seul ne corrigeait pas ce blocage.
 - `next.config.ts` autorise les origines de développement Bolt/StackBlitz et conserve celles de l’aperçu Arena. Aucune désactivation générale des protections d’origine n’est appliquée.
 - Aucun serveur métier, compte tiers, secret ou fichier `.env` n’est nécessaire pour consulter le site et utiliser le simulateur.
-- Les polices d’interface et du PDF sont servies localement. Les images et vidéos existantes restent hébergées sur des domaines externes ; leur disponibilité dépend de l’accès réseau de l’aperçu.
+- Seuls les écrans publics et de démonstration peuvent être intégrés aux aperçus Bolt en développement ; les pages privées restent interdites dans une iframe. Ne pas utiliser de données ou identifiants réels dans un aperçu.
+- Les polices d’interface et du PDF sont servies localement. Les visuels principaux de la page d’accueil sont inclus localement ; certaines autres images et vidéos restent hébergées sur des domaines externes et nécessitent un accès réseau.
 
 La configuration peut être vérifiée localement, mais son fonctionnement dans Bolt doit aussi être confirmé dans l’environnement Bolt utilisé. En cas de blocage, conserver le message exact du terminal (version de Node.js, installation ou compilation) pour diagnostiquer la cause.
 
@@ -34,7 +47,7 @@ La configuration peut être vérifiée localement, mais son fonctionnement dans 
 ### Réglages du projet
 
 - **Dépôt** : `dahcode2020/bkloan`.
-- **Référence Git à déployer** : `arena/4e037cef-bkloan`. Le code du site se trouve sur cette branche ; ne pas déployer `main` par défaut tant que le code n’y a pas été intégré.
+- **Référence Git à déployer** : `arena/a9ea950a-bkloan`. Le code du site se trouve sur cette branche ; ne pas déployer `main` par défaut tant que le code n’y a pas été intégré.
 - **Framework Preset** : Next.js.
 - **Root Directory** : racine du dépôt (`.`), sans sous-dossier.
 - **Node.js** : 22.x (déclaré dans `package.json`).
@@ -47,7 +60,7 @@ La configuration peut être vérifiée localement, mais son fonctionnement dans 
 
 1. Commiter et pousser les fichiers de configuration et le code sur la branche indiquée.
 2. Dans Vercel, importer le dépôt avec **Add New → Project**, puis contrôler les réglages ci-dessus.
-3. Déployer explicitement la branche `arena/4e037cef-bkloan`. Si l’import choisit `main`, sélectionner cette branche comme **Production Branch** dans les réglages Git du projet, ou créer un déploiement depuis cette référence Git. Pour garder `main` comme branche de production, utiliser plutôt un déploiement Preview de la branche de travail.
+3. Déployer explicitement la branche `arena/a9ea950a-bkloan`. Si l’import choisit `main`, sélectionner cette branche comme **Production Branch** dans les réglages Git du projet, ou créer un déploiement depuis cette référence Git. Pour garder `main` comme branche de production, utiliser plutôt un déploiement Preview de la branche de travail.
 4. Ouvrir l’URL fournie par Vercel, puis vérifier le simulateur et le téléchargement PDF. Les futurs pushes sur la branche suivie peuvent déclencher de nouveaux déploiements via l’intégration Git.
 
 `vercel.json` fixe le framework et les commandes. `.vercelignore` exclut les dépendances locales, caches et fichiers d’environnement lors d’un envoi CLI ; les secrets ne doivent jamais être commités. `.gitignore` exclut aussi les métadonnées locales `.vercel/`.
@@ -253,7 +266,7 @@ Une demande réserve le montant sans débiter le solde comptable ni créditer la
 
 **Mon profil** : photo JPEG/PNG ≤2 Mio, réencodée en WebP ≤128 Kio sans EXIF/GPS et conservée uniquement en version privée réduite dans PostgreSQL ; affichage dans le profil/l’entête via une route authentifiée sans cache, ajout/remplacement/suppression, pas de biométrie.
 
-**Sécurité** : trois pièces obligatoires (identité, lettre d’acceptation de crédit, contrat de prêt d’une structure partenaire), PDF/PNG/JPEG et 3 Mio au total. Accessible aux profils pending avec AAL2. Scanner obligatoire, puis un email direct avec les trois pièces vers la boîte privée configurée. Pas de binaire KYC conservé dans la plateforme. Dossier en attente dans **Admin > Clients**, noms seuls des fichiers, décision manuelle du propriétaire auditée ; activation du compte séparée, interdite sans le dernier dossier approuvé correspondant au profil. Aucun contrôle réglementaire certifié, partenaire ou paiement n’est attesté.
+**Sécurité** : après migration CLIENT 011, trois pièces obligatoires (identité, justificatif de domicile, contrat de partenariat), PDF/PNG/JPEG et 3 Mio au total. Accessible aux profils pending avec AAL2. Scanner obligatoire, puis un email direct avec les trois pièces vers la boîte privée configurée. Pas de binaire KYC conservé dans la plateforme. Dossier en attente dans **Admin > Clients**, noms seuls des fichiers, décision manuelle du propriétaire auditée ; activation du compte séparée, interdite sans le dernier dossier approuvé correspondant au profil. Aucun contrôle réglementaire certifié, partenaire ou paiement n’est attesté.
 
 **Migration CLIENT 006 après 002–005 obligatoire**. Flags séparés `CLIENT_AVATAR_UPLOAD_ENABLED` / `CLIENT_KYC_UPLOAD_ENABLED`, désactivés par défaut ; réutilisation Resend/destinataire/scanner serveur existants pour les pièces. Les descriptions historiques d’absence de photo ou de KYC documentaire sont remplacées par ce périmètre. Voir **[activation, limites, confidentialité et recette](docs/client-verification.md)**. Aucun email réel, configuration fournisseur ou déploiement distant n’est impliqué par un push.
 

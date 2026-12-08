@@ -1,27 +1,8 @@
-# Project memory
+# HelvetiaFlow — aperçu Bolt
 
-## Product intent & audience
+Projet Next.js / TypeScript. Communiquer en français. La page d’accueil propose prêt direct, investissement, crédit-bail et simulateur ; l’espace client et l’administration sont séparés.
 
-- Next.js project named **Capitala** — includes a homepage and a **loan simulator (simulateur de prêt)**; financial services positioning.
-- User initially focused on preview visibility (early-stage workflow); app now compiles cleanly and is functional.
-
-## Brand personality & voice
-
-- User communicates in French; respond in French by default.
-
-## Visual design & UX direction
-
-- Multi-section homepage with an interactive loan simulator as a key feature (implies forms/inputs and results display).
-- No styling approach or design system confirmed yet.
-
-## Decisions, constraints & rationale
-
-- Framework: Next.js.
-- No `.bolt/prompt` file present; no explicit global instructions to follow.
-- Bolt preview renders live in the right panel with auto-reload; known workaround paths: forced reload (Ctrl/Cmd+Shift+R), open in new tab, mobile chat preview card.
-
-## Open questions & assumptions
-
-- Full feature scope, target audience, and business model unknown beyond the loan simulator.
-- Styling approach unconfirmed (Tailwind, CSS Modules, etc.).
-- TypeScript vs JavaScript not yet confirmed — default assumption may be TypeScript per Next.js conventions.
+- Importer la branche `arena/a9ea950a-bkloan` et utiliser Node 22 (`.nvmrc`).
+- Lancer `npm ci` puis `npm run dev:bolt`, et ouvrir le port 3000. Ne pas lancer `npx next dev` seul : Next 16 choisirait Turbopack, incompatible avec les bindings WASM des WebContainers. Le serveur écoute sur `0.0.0.0` et utilise Webpack.
+- Le site public et son simulateur ne nécessitent ni `.env` ni compte externe ; les fonctions privées restent désactivées sans configuration serveur. Ne jamais placer de secrets ou de données clients réelles dans l’aperçu.
+- Ne pas assouplir les protections des pages privées pour les intégrer à une iframe. Consulter `README.md` et `docs/security-audit.md` avant tout déploiement.

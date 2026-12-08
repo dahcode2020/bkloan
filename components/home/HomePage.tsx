@@ -3,6 +3,9 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { BRAND } from '@/lib/brand';
+import LanguagePicker, { LanguageNotice } from '@/components/i18n/LanguagePicker';
+import { useLanguage } from '@/components/i18n/LanguageProvider';
+import type { MessageKey } from '@/lib/i18n/messages';
 
 const services = [
   { title: 'Prêt direct', description: 'Un financement à dimensionner selon votre projet, votre situation et votre capacité de remboursement.', tags: ['Projet personnel', 'Développement', 'Trésorerie'], image: '/media/financing-workspace.jpg' },
@@ -15,13 +18,14 @@ const projects = [
   { title: 'Donner de l’élan à une entreprise', type: 'Investissement', image: '/media/financing-investment.jpg', description: 'Une réflexion partagée sur la croissance, la gouvernance et les risques.' },
   { title: 'Équiper son activité', type: 'Crédit-bail', image: '/media/financing-equipment.jpg', description: 'Des équipements professionnels financés selon les modalités du contrat.' },
 ];
-const nav = [ ['Notre approche', '#a-propos'], ['Solutions', '#solutions'], ['Vos projets', '#projets'], ['Questions', '#faq'] ];
+const nav: [MessageKey, string][] = [ ['approach', '#a-propos'], ['solutions', '#solutions'], ['projects', '#projets'], ['questions', '#faq'] ];
 
 function Label({ children }: { children: ReactNode }) { return <p className="home-label"><span />{children}</p>; }
 function Arrow() { return <span aria-hidden="true">↗</span>; }
 function Reveal({ children, className = '' }: { children: ReactNode; className?: string }) { return <div data-home-reveal className={className}>{children}</div>; }
 
 function Header() {
+  const { t } = useLanguage();
   const [menu, setMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -53,9 +57,9 @@ function Header() {
     {intro && <div className="home-loader" aria-hidden="true"><span>HelvetiaFlow</span><small>Financer vos idées. Investir dans demain.</small></div>}
     <header className={`home-nav ${scrolled || menu ? 'is-scrolled' : ''} ${hidden && !menu ? 'is-hidden' : ''}`}>
       <a href="#top" className="home-logo" aria-label="HelvetiaFlow, retour en haut">Helvetia<span>Flow</span><i>.</i></a>
-      <nav className="home-desktop-nav" aria-label="Navigation principale">{nav.map(([label, href]) => <a key={href} href={href}>{label}</a>)}<Link href="/espace-client">Espace client</Link><Link className="home-button home-button-small" href="/demande">Faire une demande <Arrow /></Link></nav>
-      <button type="button" className="home-menu-toggle" aria-expanded={menu} aria-controls="home-mobile-menu" onClick={() => setMenu(!menu)}>{menu ? 'Fermer' : 'Menu'} <span aria-hidden="true">{menu ? '×' : '☰'}</span></button>
-      {menu && <nav id="home-mobile-menu" className="home-mobile-menu" aria-label="Navigation mobile">{nav.map(([label, href]) => <a key={href} href={href} onClick={() => setMenu(false)}>{label}<Arrow /></a>)}<Link href="/espace-client" onClick={() => setMenu(false)}>Espace client <Arrow /></Link><Link href="/demande" onClick={() => setMenu(false)}>Faire une demande <Arrow /></Link></nav>}
+      <nav className="home-desktop-nav" aria-label="Navigation principale">{nav.map(([label, href]) => <a key={href} href={href}>{t(label)}</a>)}<Link href="/espace-client">{t('clientSpace')}</Link><LanguagePicker /><Link className="home-button home-button-small" href="/demande">{t('apply')} <Arrow /></Link></nav>
+      <button type="button" className="home-menu-toggle" aria-expanded={menu} aria-controls="home-mobile-menu" onClick={() => setMenu(!menu)}>{menu ? t('close') : 'Menu'} <span aria-hidden="true">{menu ? '×' : '☰'}</span></button>
+      {menu && <nav id="home-mobile-menu" className="home-mobile-menu" aria-label="Navigation mobile">{nav.map(([label, href]) => <a key={href} href={href} onClick={() => setMenu(false)}>{t(label)}<Arrow /></a>)}<Link href="/espace-client" onClick={() => setMenu(false)}>{t('clientSpace')} <Arrow /></Link><Link href="/demande" onClick={() => setMenu(false)}>{t('apply')} <Arrow /></Link><LanguagePicker /></nav>}
     </header>
     <section id="top" ref={hero} className="home-hero" onPointerMove={event => {
       if (event.pointerType !== 'mouse' || !mark.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -70,10 +74,10 @@ function Header() {
         <text x="500" y="133" textAnchor="middle" textLength="960" lengthAdjust="spacingAndGlyphs" className="home-hero-word-accent" mask={`url(#mask-${id})`}>HELVETIAFLOW</text>
       </svg>
       <div className="home-hero-content">
-        <div className="home-hero-copy"><Label>Prêt · Investissement · Crédit-bail</Label><h1>Financer vos idées.<br /><em>Investir dans demain.</em></h1><p>Des solutions pour vos projets personnels et professionnels, pensées autour de vos besoins et étudiées avec discernement.</p><a className="home-text-link" href="#solutions">Découvrir nos solutions <Arrow /></a></div>
-        <div className="home-hero-card"><img src="/media/financing-investment.jpg" alt="" /><div><span>Votre projet, notre attention</span><p>Une première étape pour donner forme à vos ambitions.</p><Link href="/demande" className="home-button">Faire une demande <Arrow /></Link></div></div>
+        <div className="home-hero-copy"><Label>{t('heroLabel')}</Label><h1>{t('heroTitle')}<br /><em>{t('heroTitle2')}</em></h1><p>{t('heroDescription')}</p><a className="home-text-link" href="#solutions">{t('discoverSolutions')} <Arrow /></a></div>
+        <div className="home-hero-card"><img src="/media/financing-investment.jpg" alt="" /><div><span>{t('heroCardTitle')}</span><p>{t('heroCardText')}</p><Link href="/demande" className="home-button">{t('apply')} <Arrow /></Link></div></div>
       </div>
-      <div className="home-hero-bottom"><span>Prêt direct <i /> Investissement <i /> Crédit-bail</span><span>France · Europe · Marchés éligibles</span></div>
+      <div className="home-hero-bottom"><span>{t('directLoan')} <i /> {t('investment')} <i /> {t('leasing')}</span><span>{t('market')}</span></div>
     </section>
   </>;
 }
@@ -117,5 +121,5 @@ export default function HomePage({ simulator, faq }: { simulator: ReactNode; faq
     elements.forEach(element => { element.classList.add('will-reveal'); observer.observe(element); });
     return () => observer.disconnect();
   }, []);
-  return <div className="home-page"><Header /><main><Audience /><About /><Services /><Projects /><Examples /><Journey /><div className="home-existing">{simulator}</div><Contact /><div className="home-existing">{faq}</div></main><Footer /></div>;
+  return <div className="home-page"><Header /><main><LanguageNotice /><Audience /><About /><Services /><Projects /><Examples /><Journey /><div className="home-existing">{simulator}</div><Contact /><div className="home-existing">{faq}</div></main><Footer /></div>;
 }

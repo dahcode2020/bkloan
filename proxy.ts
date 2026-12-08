@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { adminCookieOptions, adminCookieWriteOptions, getAdminAuthConfig } from '@/lib/admin/auth-config';
+import { frameAncestors } from '@/lib/security/frame-policy';
 import { clientCookieOptions, clientCookieWriteOptions, getClientAuthConfig } from '@/lib/client/auth-config';
 
 /** Refresh only the matching identity tenant’s cookies. Page/data/action guards perform authorization independently. */
@@ -18,7 +19,7 @@ export async function proxy(request: NextRequest) {
   response.headers.set('Referrer-Policy', 'no-referrer');
   const publicLanding = request.nextUrl.pathname === '/espace-client' || demoPortal || clientDemo;
   if (!publicLanding) response.headers.set('X-Frame-Options', 'DENY');
-  response.headers.set('Content-Security-Policy', `${publicLanding ? "frame-ancestors 'self' https://arena.ai https://*.arena.ai" : "frame-ancestors 'none'"}; form-action 'self'; base-uri 'self'; object-src 'none'`);
+  response.headers.set('Content-Security-Policy', `${frameAncestors(publicLanding, process.env.NODE_ENV === 'development')}; form-action 'self'; base-uri 'self'; object-src 'none'`);
   if (!config) return response;
   const client = createServerClient(config.url, config.key, {
     global: { fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }) },

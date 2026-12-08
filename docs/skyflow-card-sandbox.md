@@ -1,0 +1,19 @@
+# Association de carte : préparation Skyflow en mode test
+
+## État actuel
+
+La rubrique Cartes comporte une **maquette locale fictive** : choix entre banques et emblèmes fictifs, création et retrait temporaires d’un exemple, affichage masqué après une minute ou lorsque l’onglet perd le focus. Aucune saisie de numéro réel ni de CVV, aucun stockage et aucun appel Skyflow ne sont implémentés. L’association est désactivée dans les comptes réels. L’exemple est effacé au rechargement : ce n’est ni une carte réelle ni une preuve de possession. Les emblèmes ne sont pas les logos de banques réelles.
+
+Cette maquette permet de valider le parcours sans secrets ou données de carte. Elle **n’est pas** une intégration Skyflow fonctionnelle ; un sandbox Skyflow, son schéma, ses politiques et un contrat d’authentification sont nécessaires avant de construire et tester une véritable intégration.
+
+## Préparation du sandbox
+
+1. Créer un environnement Skyflow sandbox et confirmer auprès de Skyflow que la collecte et l’affichage des cartes bancaires de tiers sont permis pour ce cas d’usage, en France/Suisse et dans les régions nécessaires. Valider prix, résidence des données, conservation, traitement RGPD et restrictions PCI DSS.
+2. Définir un schéma dédié avec un champ de numéro de carte tokenisé et les seules métadonnées nécessaires. **Ne pas collecter ni conserver le CVV ou le code PIN** pour cette fonctionnalité. Utiliser exclusivement des valeurs de test fournies par le prestataire, jamais une carte réelle.
+3. Installer les composants officiels Skyflow Elements de collecte et de révélation après vérification de leur version et documentation courantes. Les données sensibles doivent aller directement entre le navigateur et Skyflow, sans transiter par une action serveur, les journaux, l’état React ou la base de l’application. Ne stocker dans l’application qu’un identifiant opaque et les métadonnées minimales validées.
+4. Créer des politiques distinctes pour collecte et révélation, appliquées par Skyflow **par utilisateur et par enregistrement**. Toute émission de jeton doit vérifier côté serveur l’identité confirmée, l’état du profil, un MFA récent et l’appartenance exacte de la carte ; les utilisateurs et clients de démo ne doivent jamais pouvoir accéder aux cartes réelles. Un token à portée générale ne suffit pas. Prévoir un schéma de données avec isolation RLS et révocation, ainsi qu’une limitation de débit et un journal sans données de carte.
+5. Implémenter l’affichage via le composant sécurisé Skyflow, par défaut masqué, avec masquage à 60 secondes maximum, perte de focus, changement de page, déconnexion et révocation. Le délai côté interface ne garantit pas l’effacement des captures ou données déjà exposées ; étudier aussi la durée et la révocation du jeton côté fournisseur.
+6. Sélectionner manuellement le nom de la banque et son logo depuis un catalogue d’actifs autorisés et hébergés localement, sans téléchargement arbitraire d’URL et sans affirmer une identification vérifiée. Prévoir un logo neutre si aucun logo sous licence n’est disponible. La sélection manuelle ne prouve ni la banque émettrice ni la propriété de la carte.
+7. Adapter CSP et autres contrôles uniquement aux domaines officiels nécessaires, sans autoriser les scripts arbitraires ; faire une revue sécurité indépendante, tester les politiques de détokenisation et les accès croisés, et valider PCI/RGPD avant toute mise en production. Aucune donnée réelle ne doit être saisie dans Bolt ou un sandbox.
+
+Documentation fournisseur : [Skyflow Elements : collecte et révélation](https://docs.skyflow.com/docs/elements/collect-and-reveal-tutorial), [préparation d’une intégration](https://docs.skyflow.com/docs/fundamentals/implement/build). La documentation peut évoluer ; confirmer les capacités et accès avant d’implémenter le SDK.
