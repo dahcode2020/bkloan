@@ -1,4 +1,4 @@
-> **Version courante : v9.** Le code exige les migrations CLIENT 002 → 010 en maintenance coordonnée ; voir [le suivi administratif des retraits](docs/withdrawal-tracking.md). Les capacités optionnelles de cartes exigent les migrations CLIENT **011 puis 012** (ajout de cartes fictives avec popup et aperçu de 60 secondes) ; voir [cartes client/admin](docs/client-cards.md). Les étapes historiques ci-dessous ne remplacent pas ces exigences.
+> **Version courante : v9.** Le code exige les migrations CLIENT 002 → 010 en maintenance coordonnée ; voir [le suivi administratif des retraits](docs/withdrawal-tracking.md). Les capacités optionnelles de cartes exigent les migrations CLIENT **011 puis 012** (ajout de cartes de simulation avec popup et aperçu de 60 secondes) ; voir [cartes client/admin](docs/client-cards.md). Les étapes historiques ci-dessous ne remplacent pas ces exigences.
 
 # HelvetiaFlow / bkloan
 

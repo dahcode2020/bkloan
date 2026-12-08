@@ -20,6 +20,9 @@ const root = process.env.I18N_BASE_URL || 'http://127.0.0.1:3001';
         assert.equal(response.status(), 200, path);
         await page.waitForTimeout(80);
         assert.equal(await page.locator('html').getAttribute('lang'), locale);
+        const copy = await page.evaluate(() => document.body.innerText + ' ' + [...document.querySelectorAll('[title],[aria-label]')].map(element => (element.getAttribute('title') || '') + ' ' + (element.getAttribute('aria-label') || '')).join(' '));
+        assert.doesNotMatch(copy, /\b(?:fictifs?|fictives?|fictional|fiktiv[a-z]*|fictici[oa]s?)\b/iu, locale + path + ': retired copy');
+
         assert.equal(await page.locator('.hf-language').count(), 1, 'one global control');
         assert.equal(await page.locator('.hf-language button').count(), 4);
         assert.equal(await page.locator(`.hf-language button[data-locale=${locale}]`).getAttribute('aria-pressed'), 'true');

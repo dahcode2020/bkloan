@@ -31,7 +31,7 @@ Cette livraison concerne le site public et le parcours client, pas la traduction
 
 ## Vérifications locales du 30 novembre 2026
 
-- `npm test` : **259 tests réussis**, dont 13 tests de localisation.
+- `npm test` : **260 tests réussis**, dont 14 tests de localisation.
 - `npm run typecheck` et `npm run build` : réussis.
 - `npm audit --json` : aucune vulnérabilité signalée.
 - `scripts/i18n/browser-check.cjs` sur le build de production local : **4 langues × 7 pages publiques/d’accès/juridiques**, modes connexion/inscription/récupération/administration, **13 rubriques client**, dialogue de retrait, largeurs **320 / 375 / 1 366 px**. Aucun débordement horizontal ni erreur JavaScript détecté ; aucun texte français connu du catalogue laissé non traduit sur les surfaces contrôlées.
@@ -61,4 +61,4 @@ node scripts/i18n/browser-check.cjs
 
 Les bibliothèques système nécessaires à Chromium doivent être installées sur l’hôte. `I18N_BASE_URL` permet de choisir une autre URL de recette (par défaut `http://127.0.0.1:3001`). Le script utilise uniquement des données synthétiques et conserve son rapport dans `.cache/i18n/browser-evidence.json`, hors Git. Les indicateurs désactivant la sécurité web du navigateur sont explicitement exclus.
 
-La popup d’association de cartes fictives (numéro complet synthétique, CVV fictif, couleur) et l’aperçu temporisé client/admin sont également traduits dans les quatre langues ; voir [cartes personnelles](client-cards.md).
+La popup d’association de cartes de simulation (numéro complet synthétique, CVV de simulation, couleur) et l’aperçu temporisé client/admin sont également traduits dans les quatre langues ; voir [cartes personnelles](client-cards.md).

@@ -38,12 +38,12 @@ export async function associateFictionalCard(_state: CardActionState, form: Form
   await requireClient();
   if (process.env.CLIENT_PORTAL_ENABLED !== 'true') return { error: 'Le portail de gestion n’est pas raccordé.' };
   const input = validateFictionalCard(form);
-  if (!input) return { error: 'Utilisez un numéro fictif de 16 chiffres commençant par 0000, un CVV fictif de trois chiffres et confirmez les données fictives.' };
+  if (!input) return { error: 'Utilisez un numéro de simulation de 16 chiffres commençant par 0000, un CVV de simulation de trois chiffres et confirmez les données de simulation.' };
   try {
     const client = await createClientAuthClient();
     if (!client) return { error: 'Service indisponible.' };
     const capability = await client.rpc('client_portal_capabilities');
-    if (capability.error || capability.data?.schema_version !== 9 || capability.data?.self_fictional_cards !== true) return { error: 'L’ajout de cartes fictives nécessite la migration CLIENT 012. Aucune carte n’a été enregistrée.' };
+    if (capability.error || capability.data?.schema_version !== 9 || capability.data?.self_fictional_cards !== true) return { error: 'L’ajout de cartes de simulation nécessite la migration CLIENT 012. Aucune carte n’a été enregistrée.' };
     const { error } = await client.rpc('client_fictional_card_associate', { p_data: input.data, p_request_id: input.requestId });
     if (error) {
       const errors: Record<string, string> = {
@@ -62,5 +62,5 @@ export async function associateFictionalCard(_state: CardActionState, form: Form
   } catch { return { error: 'Association non confirmée. Vérifiez vos cartes avant de réessayer avec la même référence.' }; }
   revalidatePath('/espace-client/compte', 'layout');
   revalidatePath('/admin', 'layout');
-  return { success: 'Carte fictive ajoutée à votre espace et visible par l’administration. Aucun paiement possible.' };
+  return { success: 'Carte de simulation ajoutée à votre espace et visible par l’administration. Aucun paiement possible.' };
 }

@@ -192,3 +192,15 @@ test('drapeaux : commande globale unique, fichiers locaux et retrait des anciens
   assert.match(css, /\.hf-language-button img\{[^}]*border-radius:50%/);
   assert.match(css, /@media print\{\.hf-language-space\{display:none!important/);
 });
+
+
+test('copie publique : termes retirés absents du catalogue dans les quatre langues', () => {
+  assert.doesNotMatch(JSON.stringify(messages), /\b(?:fictifs?|fictives?|fictional|fiktiv[a-z]*|fictici[oa]s?)\b/iu);
+  for (const locale of LOCALES) {
+    assert.ok(translate(locale, 'CVV de simulation'));
+    assert.ok(translate(locale, 'Numéro de simulation complet'));
+  }
+  const copy = readFileSync('components/client-portal/ClientCardForm.tsx', 'utf8');
+  assert.ok(copy.includes('pattern="0000[0-9]{12}"'));
+  assert.ok(copy.includes('fictional_confirmation'));
+});
