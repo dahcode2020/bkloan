@@ -6943,5 +6943,155 @@
     "Administrative step confirmed. The file moves to the next step.",
     "Verwaltungsschritt bestätigt. Der Vorgang geht zum nächsten Schritt über.",
     "Paso administrativo confirmado. El expediente pasa al siguiente paso."
+  ],
+  "Mes cartes personnelles": [
+    "My personal cards",
+    "Meine persönlichen Karten",
+    "Mis tarjetas personales"
+  ],
+  "Associez une référence masquée de votre propre carte et consultez ses informations pendant 60 secondes. Cette déclaration ne vérifie pas la carte auprès de son émetteur et n’autorise aucun paiement.": [
+    "Link a masked reference to your own card and view its details for 60 seconds. This declaration does not verify the card with its issuer or authorise any payment.",
+    "Verknüpfen Sie eine maskierte Referenz Ihrer eigenen Karte und sehen Sie deren Angaben 60 Sekunden lang ein. Diese Angabe prüft die Karte nicht beim Herausgeber und erlaubt keine Zahlung.",
+    "Asocie una referencia enmascarada de su propia tarjeta y consulte sus datos durante 60 segundos. Esta declaración no verifica la tarjeta con su emisor ni autoriza ningún pago."
+  ],
+  "Associer ma carte personnelle": [
+    "Link my personal card",
+    "Meine persönliche Karte verknüpfen",
+    "Asociar mi tarjeta personal"
+  ],
+  "Seuls les quatre derniers chiffres sont demandés. Ne saisissez jamais le numéro complet, le cryptogramme ou le code PIN. Aucun débit ni paiement n’est possible avec cette fiche.": [
+    "Only the last four digits are required. Never enter the full number, security code or PIN. This record cannot be used for charges or payments.",
+    "Es werden nur die letzten vier Ziffern benötigt. Geben Sie niemals die vollständige Nummer, die Prüfziffer oder die PIN ein. Dieser Eintrag ermöglicht keine Abbuchung oder Zahlung.",
+    "Solo se solicitan los cuatro últimos dígitos. Nunca introduzca el número completo, el código de seguridad ni el PIN. Esta ficha no permite cargos ni pagos."
+  ],
+  "Titulaire issu de votre profil vérifié :": [
+    "Cardholder from your verified profile:",
+    "Karteninhaber aus Ihrem geprüften Profil:",
+    "Titular de su perfil verificado:"
+  ],
+  "Banque ou émetteur de la carte": [
+    "Bank or card issuer",
+    "Bank oder Kartenherausgeber",
+    "Banco o emisor de la tarjeta"
+  ],
+  "Quatre derniers chiffres uniquement": [
+    "Last four digits only",
+    "Nur die letzten vier Ziffern",
+    "Solo los cuatro últimos dígitos"
+  ],
+  "Mois d’expiration": [
+    "Expiry month",
+    "Ablaufmonat",
+    "Mes de caducidad"
+  ],
+  "Année d’expiration": [
+    "Expiry year",
+    "Ablaufjahr",
+    "Año de caducidad"
+  ],
+  "Association en cours…": [
+    "Linking card…",
+    "Karte wird verknüpft…",
+    "Asociando tarjeta…"
+  ],
+  "Associer ma carte": [
+    "Link my card",
+    "Meine Karte verknüpfen",
+    "Asociar mi tarjeta"
+  ],
+  "Association disponible après activation du profil, vérification d’identité, second facteur et raccordement du service.": [
+    "Linking is available after profile activation, identity verification, two-factor authentication and service connection.",
+    "Die Verknüpfung ist nach Profilaktivierung, Identitätsprüfung, Zwei-Faktor-Authentifizierung und Dienstanbindung verfügbar.",
+    "La asociación estará disponible tras la activación del perfil, la verificación de identidad, la autenticación de dos factores y la conexión del servicio."
+  ],
+  "Afficher la carte se terminant par {0} pendant 60 secondes": [
+    "View the card ending in {0} for 60 seconds",
+    "Karte mit Endziffern {0} für 60 Sekunden anzeigen",
+    "Ver la tarjeta terminada en {0} durante 60 segundos"
+  ],
+  "MA CARTE ASSOCIÉE": [
+    "MY LINKED CARD",
+    "MEINE VERKNÜPFTE KARTE",
+    "MI TARJETA ASOCIADA"
+  ],
+  "Voir les informations · 60 s": [
+    "View details · 60 s",
+    "Angaben anzeigen · 60 s",
+    "Ver datos · 60 s"
+  ],
+  "Carte personnelle déclarée par vous.": [
+    "Personal card declared by you.",
+    "Von Ihnen angegebene persönliche Karte.",
+    "Tarjeta personal declarada por usted."
+  ],
+  "Les informations ont été masquées après 60 secondes. Cliquez sur l’aperçu pour les consulter à nouveau.": [
+    "The details were hidden after 60 seconds. Click the preview to view them again.",
+    "Die Angaben wurden nach 60 Sekunden ausgeblendet. Klicken Sie auf die Vorschau, um sie erneut anzuzeigen.",
+    "Los datos se han ocultado tras 60 segundos. Pulse la vista previa para consultarlos de nuevo."
+  ],
+  "Informations de votre carte": [
+    "Your card details",
+    "Angaben zu Ihrer Karte",
+    "Datos de su tarjeta"
+  ],
+  "Masquer maintenant": [
+    "Hide now",
+    "Jetzt ausblenden",
+    "Ocultar ahora"
+  ],
+  "Consultation temporaire de la référence masquée. Aucun numéro complet ni code secret n’est disponible.": [
+    "Temporary view of the masked reference. No full number or secret code is available.",
+    "Vorübergehende Ansicht der maskierten Referenz. Keine vollständige Nummer und kein Geheimcode verfügbar.",
+    "Consulta temporal de la referencia enmascarada. No se muestra ningún número completo ni código secreto."
+  ],
+  "Masquage automatique dans {0} s": [
+    "Automatically hidden in {0} s",
+    "Automatisches Ausblenden in {0} s",
+    "Ocultación automática en {0} s"
+  ],
+  "Temps de consultation restant": [
+    "Viewing time remaining",
+    "Verbleibende Anzeigezeit",
+    "Tiempo de consulta restante"
+  ],
+  "Vérifiez l’émetteur, les quatre derniers chiffres, la date d’expiration et la devise. Ne saisissez aucun numéro complet ni code secret.": [
+    "Check the issuer, last four digits, expiry date and currency. Do not enter a full number or secret code.",
+    "Prüfen Sie Herausgeber, letzte vier Ziffern, Ablaufdatum und Währung. Geben Sie keine vollständige Nummer und keinen Geheimcode ein.",
+    "Compruebe el emisor, los cuatro últimos dígitos, la fecha de caducidad y la moneda. No introduzca ningún número completo ni código secreto."
+  ],
+  "L’association personnelle de cartes nécessite la migration CLIENT 011. Aucune carte n’a été enregistrée.": [
+    "Personal card linking requires CLIENT migration 011. No card was recorded.",
+    "Die persönliche Kartenverknüpfung erfordert CLIENT-Migration 011. Keine Karte wurde erfasst.",
+    "La asociación personal de tarjetas requiere la migración CLIENT 011. No se ha registrado ninguna tarjeta."
+  ],
+  "Votre profil est restreint. Contactez l’assistance avant d’associer une carte.": [
+    "Your profile is restricted. Contact support before linking a card.",
+    "Ihr Profil ist eingeschränkt. Wenden Sie sich vor der Kartenverknüpfung an den Support.",
+    "Su perfil está restringido. Contacte con asistencia antes de asociar una tarjeta."
+  ],
+  "Cette carte est expirée ou sa date d’expiration est invalide.": [
+    "This card has expired or its expiry date is invalid.",
+    "Diese Karte ist abgelaufen oder ihr Ablaufdatum ist ungültig.",
+    "Esta tarjeta ha caducado o su fecha de caducidad no es válida."
+  ],
+  "Cette référence de carte est déjà associée à votre espace.": [
+    "This card reference is already linked to your workspace.",
+    "Diese Kartenreferenz ist bereits mit Ihrem Bereich verknüpft.",
+    "Esta referencia de tarjeta ya está asociada a su espacio."
+  ],
+  "La limite de dix références de carte est atteinte. Contactez l’assistance.": [
+    "The limit of ten card references has been reached. Contact support.",
+    "Das Limit von zehn Kartenreferenzen wurde erreicht. Wenden Sie sich an den Support.",
+    "Se ha alcanzado el límite de diez referencias de tarjeta. Contacte con asistencia."
+  ],
+  "Association non confirmée. Vérifiez vos cartes avant de réessayer avec la même référence.": [
+    "Linking is unconfirmed. Check your cards before trying again with the same reference.",
+    "Verknüpfung nicht bestätigt. Prüfen Sie Ihre Karten, bevor Sie es mit derselben Referenz erneut versuchen.",
+    "Asociación sin confirmar. Compruebe sus tarjetas antes de reintentarlo con la misma referencia."
+  ],
+  "Votre référence de carte est associée. Aucun paiement ni contrôle auprès de l’émetteur n’a été effectué.": [
+    "Your card reference is linked. No payment or check with the issuer has been performed.",
+    "Ihre Kartenreferenz ist verknüpft. Es wurde weder eine Zahlung noch eine Prüfung beim Herausgeber durchgeführt.",
+    "Su referencia de tarjeta está asociada. No se ha realizado ningún pago ni comprobación con el emisor."
   ]
 }

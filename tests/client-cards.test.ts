@@ -1,0 +1,112 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { PGlite } from '@electric-sql/pglite';
+import { installationSql, verificationSql } from '../scripts/database/bolt-kit.mjs';
+import { CARD_REVEAL_MS, cardRevealSeconds, validateClientCard } from '@/lib/client-portal/cards';
+import ClientCardPreview from '@/components/client-portal/ClientCardPreview';
+import { clientDemoSnapshot } from '@/lib/client-portal/demo';
+import { renderToStaticMarkup } from './helpers/render';
+import { LOCALES, translator } from '@/lib/i18n/core';
+const A = 'b0000000-0000-4000-8000-000000000001', B = 'b0000000-0000-4000-8000-000000000002';
+const metadata = { issuer: 'Banque de démonstration', last4: '4242', expiry_month: '12', expiry_year: String(new Date().getUTCFullYear() + 2), currency: 'EUR' };
+function form(extra: Record<string, string> = {}) { const result = new FormData(); for (const [key, value] of Object.entries({ request_id: crypto.randomUUID(), ...metadata, ...extra })) result.set(key, value); return result; }
+
+test('carte personnelle : seuls cinq champs de référence masquée et une clé idempotente sont acceptés', () => {
+  assert.deepEqual(validateClientCard(form())?.data, metadata);
+  const invalid: Record<string, string>[] = [{ last4: '4242424242424242' }, { last4: '123' }, { last4: 'abcd' }, { issuer: 'Banque 4242 4242 4242 4242' }, { issuer: 'Banque\nCVV' }, { expiry_month: '13' }, { expiry_year: '2001' }, { expiry_year: '2099' }, { currency: 'BTC' }, { request_id: 'bad' }, { user_id: B }, { cardholder: 'Autre personne' }, { status: 'active' }, { mode: 'internal_record' }, { pan: '4242424242424242' }, { cvv: '123' }, { pin: '1234' }];
+  for (const extra of invalid) assert.equal(validateClientCard(form(extra)), null, JSON.stringify(Object.keys(extra)));
+  const duplicate = form(); duplicate.append('last4', '1234'); assert.equal(validateClientCard(duplicate), null);
+  const file = form(); file.set('issuer', new Blob(['not a name'])); assert.equal(validateClientCard(file), null);
+  assert.ok(validateClientCard(form({ expiry_year: '2026', expiry_month: '11' }), new Date('2026-11-30T23:59:59Z')));
+  assert.equal(validateClientCard(form({ expiry_year: '2026', expiry_month: '10' }), new Date('2026-11-01T00:00:00Z')), null);
+});
+
+test('aperçu : durée d’une minute entière, masquage par défaut et textes accessibles dans les quatre langues', () => {
+  assert.equal(CARD_REVEAL_MS, 60_000);
+  const start = 10_000, deadline = start + CARD_REVEAL_MS;
+  assert.equal(cardRevealSeconds(deadline, start), 60);
+  assert.equal(cardRevealSeconds(deadline, deadline - 1), 1);
+  assert.equal(cardRevealSeconds(deadline, deadline), 0);
+  assert.equal(cardRevealSeconds(deadline, deadline + 300_000), 0);
+  for (const locale of LOCALES) {
+    const card = { ...clientDemoSnapshot().cards![0], cardholder: 'TITULAIRE_NON_VISIBLE', issuer: 'EMETTEUR_NON_VISIBLE' };
+    const html = renderToStaticMarkup(createElement(ClientCardPreview, { card }), locale);
+    assert.match(html, /aria-haspopup="dialog"/);
+    assert.ok(html.includes(translator(locale)('Voir les informations · 60 s')));
+    assert.ok(html.includes('4242'));
+    assert.doesNotMatch(html, /TITULAIRE_NON_VISIBLE|EMETTEUR_NON_VISIBLE|12\/2029|<dialog/);
+  }
+  const preview = readFileSync('components/client-portal/ClientCardPreview.tsx', 'utf8');
+  assert.match(preview, /visibilitychange/); assert.match(preview, /clearTimeout/); assert.match(preview, /clearInterval/);
+  assert.doesNotMatch(preview, /localStorage|sessionStorage|fetch\(/);
+  const action = readFileSync('lib/client-portal/card-actions.ts', 'utf8');
+  assert.match(action, /await requireClient\(\)/); assert.match(action, /self_card_association !== true/);
+  assert.doesNotMatch(action, /console\.|service_role|createClientService/);
+});
+
+test('association PostgreSQL : propriétaire issu du JWT, MFA/KYC, idempotence et absence de mouvement financier', async t => {
+  const db = new PGlite();
+  try {
+    await db.exec(`create role anon;create role authenticated;create role service_role;create schema auth;
+      create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_user_meta_data jsonb default '{}');
+      create table auth.mfa_factors(id uuid primary key default gen_random_uuid(),user_id uuid,status text);
+      create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+      create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;`);
+    await db.exec(installationSql('client'));
+    await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,'a@example.test',now()),($2,'b@example.test',now())", [A, B]);
+    const as = async (user = A, aal = 'aal2', role = 'authenticated') => { await db.exec('reset role'); await db.query("select set_config('request.jwt.claim.sub',$1,false),set_config('request.jwt.claims',$2,false)", [user, JSON.stringify({ sub: user, aal })]); await db.exec('set role ' + role); };
+    const call = async (data: Record<string, unknown> = metadata, key = crypto.randomUUID()) => (await db.query<{ value: { id: string; status: string } }>('select public.client_card_associate($1::jsonb,$2) value', [JSON.stringify(data), key])).rows[0].value;
+    const snapshot = async () => (await db.query<{ value: { cards: { id: string; cardholder: string; source: string }[] } }>('select public.client_portal_snapshot() value')).rows[0].value;
+    await t.test('capacité additive, anon/service interdits et tables privées inaccessibles', async () => {
+      await as();
+      assert.equal((await db.query<{ v: boolean }>("select (public.client_portal_capabilities()->>'self_card_association')::boolean v")).rows[0].v, true);
+      await assert.rejects(db.query('select * from client_private.card_records'), /permission denied/);
+      await as(A, 'aal2', 'anon'); await assert.rejects(call(), /permission denied/);
+      await as(A, 'aal2', 'service_role'); await assert.rejects(call(), /permission denied/);
+    });
+    await t.test('profil en attente, KYC incomplet, session aal1 et email non confirmé refusés', async () => {
+      await as(); await assert.rejects(call(), /portal_blocked/);
+      await db.exec('reset role'); await db.query("update client_private.profiles set status='active' where user_id=$1", [A]);
+      await as(); await assert.rejects(call(), /portal_kyc_required/);
+      await db.exec('reset role'); await db.query("update client_private.profiles set kyc='verified' where user_id=$1", [A]);
+      await as(A, 'aal1'); await assert.rejects(call(), /portal_mfa_required/);
+      await db.exec('reset role'); await db.query('update auth.users set email_confirmed_at=null where id=$1', [A]);
+      await as(); await assert.rejects(call(), /portal_access_denied/);
+      await db.exec('reset role'); await db.query('update auth.users set email_confirmed_at=now() where id=$1', [A]);
+    });
+    let firstId = '';
+    await t.test('association propre, rejeu identique sans doublon et tentative de changement de données refusée', async () => {
+      await as(); const key = crypto.randomUUID(), first = await call(metadata, key); firstId = first.id;
+      assert.deepEqual(await call(metadata, key), first);
+      await assert.rejects(call({ ...metadata, last4: '1234' }, key), /portal_idempotency_conflict/);
+      const cards = (await snapshot()).cards; assert.equal(cards.length, 1); assert.equal(cards[0].source, 'client');
+      await db.exec('reset role'); const profile = (await db.query<{ name: string }>('select name from client_private.profiles where user_id=$1', [A])).rows[0]; assert.equal(cards[0].cardholder, profile.name);
+      await as(B); assert.deepEqual((await snapshot()).cards, []);
+    });
+    await t.test('RPC directe : champs secrets, usurpation de propriétaire et dates invalides refusés', async () => {
+      await as();
+      for (const extra of [{ user_id: B }, { cardholder: 'Autre' }, { cvv: '123' }, { pan: '4242424242424242' }, { source: 'admin' }, { last4: '4242424242424242' }, { issuer: 'Banque 4242-4242-4242-4242' }, { expiry_month: '00' }, { issuer: null }]) await assert.rejects(call({ ...metadata, ...extra }), /portal_invalid/);
+      await assert.rejects(call({ ...metadata, expiry_year: '2001' }), /portal_card_expiry/);
+      await assert.rejects(call(), /portal_card_duplicate/);
+      await db.exec('reset role'); await db.query("update client_private.profiles set status='blocked' where user_id=$1", [A]);
+      await as(); await assert.rejects(call(), /portal_blocked/);
+      await db.exec('reset role'); await db.query("update client_private.profiles set status='active' where user_id=$1", [A]);
+    });
+    await t.test('limites, isolation des autres clients et registres financiers inchangés', async () => {
+      await as(); for (let index = 1; index < 5; index++) await call({ ...metadata, last4: String(1000 + index) });
+      await assert.rejects(call({ ...metadata, last4: '9999' }), /portal_rate_limit/);
+      await db.exec('reset role');
+      await db.exec("insert into client_private.card_records(user_id,cardholder,issuer,mode,last4,expiry_month,expiry_year,currency) select '" + A + "','Client','Émetteur admin','internal_record',lpad(n::text,4,'0'),'12','2029','EUR' from generate_series(1,5) n");
+      await as(); await assert.rejects(call({ ...metadata, last4: '8888' }), /portal_card_limit/);
+      await db.exec('reset role');
+      assert.equal((await db.query('select * from client_private.ledger_entries')).rows.length, 0);
+      assert.equal((await db.query('select * from client_private.operations')).rows.length, 0);
+      assert.equal((await db.query('select * from client_private.transactions')).rows.length, 0);
+      assert.equal((await db.query('select * from client_private.card_records where user_id=$1', [B])).rows.length, 0);
+      assert.equal((await db.query('select * from client_private.card_records where id=$1', [firstId])).rows.length, 1);
+      await db.exec(verificationSql('client'));
+    });
+  } finally { await db.close(); }
+});

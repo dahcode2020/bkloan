@@ -14,7 +14,7 @@ Cette livraison concerne le site public et le parcours client, pas la traduction
 
 ## Fonctionnement et confidentialité
 
-- `lib/i18n/messages.json` est la **source unique** : clé française puis traductions `[anglais, allemand, espagnol]`. Le catalogue contient 1 389 entrées à la livraison.
+- `lib/i18n/messages.json` est la **source unique** : clé française puis traductions `[anglais, allemand, espagnol]`. Le catalogue contient 1 419 entrées à la livraison.
 - `lib/i18n/core.ts` centralise langues autorisées, traductions et formats `Intl`. Les nouveaux textes interpolés doivent utiliser des paramètres explicites ; le rapprochement des anciens modèles est linéaire, sans regex à retour arrière. Aucune traduction HTML exécutée ni service de traduction externe.
 - `getI18n()` valide la préférence au rendu serveur, y compris pour `html.lang` et les métadonnées des pages concernées.
 - `LanguageProvider` actualise l’interface sans rechargement, puis mémorise le choix par une action serveur. Les formulaires locaux ne sont pas réinitialisés par le changement de langue. Le composant de présentation Sécurité utilise le même contexte ; les contrôles d’identité restent exclusivement côté serveur.
@@ -31,7 +31,7 @@ Cette livraison concerne le site public et le parcours client, pas la traduction
 
 ## Vérifications locales du 30 novembre 2026
 
-- `npm test` : **249 tests réussis**, dont 13 tests de localisation.
+- `npm test` : **257 tests réussis**, dont 13 tests de localisation.
 - `npm run typecheck` et `npm run build` : réussis.
 - `npm audit --json` : aucune vulnérabilité signalée.
 - `scripts/i18n/browser-check.cjs` sur le build de production local : **4 langues × 7 pages publiques/d’accès/juridiques**, modes connexion/inscription/récupération/administration, **13 rubriques client**, dialogue de retrait, largeurs **320 / 375 / 1 366 px**. Aucun débordement horizontal ni erreur JavaScript détecté ; aucun texte français connu du catalogue laissé non traduit sur les surfaces contrôlées.
@@ -60,3 +60,5 @@ node scripts/i18n/browser-check.cjs
 ```
 
 Les bibliothèques système nécessaires à Chromium doivent être installées sur l’hôte. `I18N_BASE_URL` permet de choisir une autre URL de recette (par défaut `http://127.0.0.1:3001`). Le script utilise uniquement des données synthétiques et conserve son rapport dans `.cache/i18n/browser-evidence.json`, hors Git. Les indicateurs désactivant la sécurité web du navigateur sont explicitement exclus.
+
+Les formulaires d’association personnelle de cartes et leur aperçu temporisé sont également traduits dans les quatre langues ; voir [cartes personnelles](client-cards.md).

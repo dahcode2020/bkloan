@@ -32,5 +32,5 @@ test('boutons désactivés : fond neutre opaque y compris sous un fieldset disab
  // Only presentation changed: demo, configuration, and pending still gate submission.
  const form=readFileSync('components/client-portal/PortalForm.tsx','utf8');
  assert.match(form,/fieldset disabled=\{!hydrated\|\|!enabled\|\|demo\|\|pending\}/);
- assert.match(readFileSync('components/client-portal/ClientWorkspace.tsx','utf8'),/<CardReference card=\{c\}\/>/);
+ assert.match(readFileSync('components/client-portal/ClientWorkspace.tsx','utf8'),/<ClientCardPreview key=\{c.id\} card=\{c\}\/>/);
 });

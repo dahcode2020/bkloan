@@ -27,7 +27,7 @@ export const NOTIFICATION_EVENTS=[
 ] as const;
 export type NotificationEvent=typeof NOTIFICATION_EVENTS[number][0];
 export interface NotificationPolicy {event:string;in_app:boolean;email:boolean;}
-export interface CardRecord {id:string;user_id:string;client_name?:string;cardholder:string;issuer:string;mode:'internal_record'|'existing_reference';last4:string;expiry_month:string;expiry_year:string;currency:string;status:'recorded'|'suspended'|'archived';created_at:string;}
+export interface CardRecord {source?:'admin'|'client';id:string;user_id:string;client_name?:string;cardholder:string;issuer:string;mode:'internal_record'|'existing_reference';last4:string;expiry_month:string;expiry_year:string;currency:string;status:'recorded'|'suspended'|'archived';created_at:string;}
 export interface CreditDecision {request_id:string;requested_minor:string;approved_minor:string|null;currency:string;decision:'approved'|'rejected';response:string;created_at:string;}
 export interface DeliveryStatus {id:string;event:string;status:string;attempts:number;created_at:string;}
 export interface ClientDocument {id:string;file_name:string;status:string;created_at:string;}
