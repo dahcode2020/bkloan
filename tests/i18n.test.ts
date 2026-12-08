@@ -80,8 +80,10 @@ test('rendu serveur des sélecteurs, mots de passe et références carte dans qu
   for (const locale of LOCALES) {
     const tr = translator(locale);
     const select = renderToStaticMarkup(createElement(LanguageSwitcher), locale);
-    assert.equal((select.match(/<option/g) || []).length, 4);
-    assert.match(select, new RegExp(`value="${locale}"[^>]*selected`));
+    assert.equal((select.match(/<button/g) || []).length, 4);
+    assert.ok(!select.includes('<select'));
+    assert.equal((select.match(/<img/g) || []).length, 4);
+    assert.match(select, new RegExp(`data-locale="${locale}"[^>]*aria-pressed="true"`));
     const field = renderToStaticMarkup(createElement(PasswordField, { label: 'Mot de passe', name: 'password', disabled: true }), locale);
     assert.ok(field.includes(tr('Mot de passe')));
     assert.ok(field.includes(tr('Afficher le mot de passe')));
@@ -173,4 +175,20 @@ test('textes animés traduits avant leur découpage ; sécurité présentée dan
   const presentation = readFileSync('components/client-portal/ClientSecurityContent.tsx', 'utf8');
   assert.match(presentation, /useI18n\(\)/);
   assert.ok(!presentation.includes('tr(email)'));
+});
+
+test('drapeaux : commande globale unique, fichiers locaux et retrait des anciens emplacements', () => {
+  const layout = readFileSync('app/layout.tsx', 'utf8');
+  assert.equal((layout.match(/<LanguageSwitcher\s*\/>/g) || []).length, 1);
+  const paths = ['CapitalaHeader', 'Footer', 'ApplicationForm', 'LegalDocument', 'portal/PortalLanding', 'admin/AdminAuthLayout', 'client-portal/ClientDemo', 'client-portal/ClientWorkspace'];
+  for (const path of paths) assert.ok(!readFileSync(`components/${path}.tsx`, 'utf8').includes('LanguageSwitcher'), path);
+  for (const locale of LOCALES) {
+    const svg = readFileSync(`public/media/flags/${locale}.svg`, 'utf8');
+    assert.match(svg, /viewBox="0 0 60 60"/);
+    assert.doesNotMatch(svg.replace('xmlns="http://www.w3.org/2000/svg"', ''), /script|https?:|href=/i);
+  }
+  const css = readFileSync('app/globals.css', 'utf8');
+  assert.match(css, /\.hf-language\{position:fixed;right:/);
+  assert.match(css, /\.hf-language-button img\{[^}]*border-radius:50%/);
+  assert.match(css, /@media print\{\.hf-language-space\{display:none!important/);
 });

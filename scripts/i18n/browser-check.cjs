@@ -20,9 +20,25 @@ const root = process.env.I18N_BASE_URL || 'http://127.0.0.1:3001';
         assert.equal(response.status(), 200, path);
         await page.waitForTimeout(80);
         assert.equal(await page.locator('html').getAttribute('lang'), locale);
+        assert.equal(await page.locator('.hf-language').count(), 1, 'one global control');
+        assert.equal(await page.locator('.hf-language button').count(), 4);
+        assert.equal(await page.locator(`.hf-language button[data-locale=${locale}]`).getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.locator('.hf-language select').count(), 0);
+        await page.locator('.hf-language img').evaluateAll(images => Promise.all(images.map(image => image.decode())));
         for (const width of [320, 375, 1366]) {
           await page.setViewportSize({ width, height: 900 });
           assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 2), `${locale}${path}: overflow ${width}`);
+          const dock = await page.locator('.hf-language').evaluate(element => {
+            const rect = element.getBoundingClientRect();
+            return { right: innerWidth - rect.right, bottom: innerHeight - rect.bottom, fixed: getComputedStyle(element).position };
+          });
+          assert.equal(dock.fixed, 'fixed');
+          assert.ok(dock.right >= 8 && dock.right <= 24 && dock.bottom >= 8 && dock.bottom <= 24, 'bottom-right corner');
+          for (const button of await page.locator('.hf-language button').all()) {
+            const shape = await button.evaluate(element => ({ width: element.clientWidth, height: element.clientHeight, radius: getComputedStyle(element).borderRadius }));
+            assert.ok(shape.width >= 40 && shape.width === shape.height);
+            assert.equal(shape.radius, '50%');
+          }
         }
         const missed = await page.evaluate(({ catalog, index }) => {
           const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), result = [];
@@ -53,7 +69,8 @@ const root = process.env.I18N_BASE_URL || 'http://127.0.0.1:3001';
       for (const section of ['', 'comptes', 'transactions', 'depots', 'retraits', 'virements', 'beneficiaires', 'cartes', 'credits', 'messages', 'documents', 'profil', 'securite']) {
         if (section) { await page.locator(`.cp-sidebar a[href="/espace-client/demo/${section}"]`).first().click(); await page.waitForURL(`**/espace-client/demo/${section}`); }
         await page.locator('.cp-content').waitFor();
-        assert.ok(await page.locator('.cp-header .hf-language select').isVisible());
+        assert.equal(await page.locator('.hf-language').count(), 1);
+        assert.ok(await page.locator('.hf-language button[aria-pressed=true]').isVisible());
         const french = await page.locator('.cp-content').evaluate((element, { catalog, index }) => {
           const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT), result = [];
           let node;
@@ -87,9 +104,10 @@ const root = process.env.I18N_BASE_URL || 'http://127.0.0.1:3001';
     page.on('request', request => { if (request.method() !== 'GET') bodies.push(request.postData() || ''); });
     await page.goto(root + '/demande');
     await page.locator('#lastName').fill('I18N_PRIVATE_TEST_8472');
-    await page.locator('.hf-language select').first().selectOption('de');
+    await page.locator('.hf-language button[data-locale=de]').focus();
+    await page.keyboard.press('Enter');
     await page.waitForFunction(() => document.documentElement.lang === 'de');
-    await page.waitForFunction(() => !document.querySelector('.hf-language select').disabled);
+    await page.waitForFunction(() => !document.querySelector('.hf-language button').disabled);
     assert.equal(await page.locator('#lastName').inputValue(), 'I18N_PRIVATE_TEST_8472');
     assert.ok(!bodies.some(body => body.includes('I18N_PRIVATE_TEST_8472')), 'form data must not leave the browser');
     const cookies = await context.cookies();
@@ -100,6 +118,8 @@ const root = process.env.I18N_BASE_URL || 'http://127.0.0.1:3001';
     await page.reload();
     assert.equal(await page.locator('html').getAttribute('lang'), 'de');
     report.persistence = true; report.localForm = true;
+    await page.emulateMedia({ media: 'print' });
+    assert.equal(await page.locator('.hf-language').isVisible(), false, 'flags hidden when printing');
     await context.close();
   } finally {
     await browser.close();

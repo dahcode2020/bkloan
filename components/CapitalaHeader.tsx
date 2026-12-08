@@ -1,5 +1,4 @@
 'use client';
-import LanguageSwitcher from '@/components/i18n/LanguageSwitcher';
 import { useI18n } from '@/components/i18n/LanguageProvider';
 import React, { useState } from 'react';
 import Image from 'next/image';
@@ -31,7 +30,7 @@ export const CapitalaHeader: React.FC = () => {
       <div className="absolute inset-0 w-full h-full pointer-events-none z-0 bg-cover bg-center bg-no-repeat opacity-90 mix-blend-overlay" style={{ backgroundImage: `url("${headerBgImgUrl}")` }} />
       <div className="relative z-10 w-full flex flex-col justify-between flex-1">
         <nav className="flex flex-wrap gap-4 items-center justify-between w-full 2xl:mb-[96px] xl:mb-[80px] lg:mb-[64px] mb-[40px]">
-          <div className="order-2 sm:order-2 sm:ml-auto"><LanguageSwitcher /></div><div className="order-1 flex items-center"><BrandWordmark className="text-[28px] sm:text-[32px]" /></div>
+          <div className="order-1 flex items-center"><BrandWordmark className="text-[28px] sm:text-[32px]" /></div>
           <Link href="/demande" className="order-3 sm:order-2 w-full sm:w-auto sm:ml-auto inline-flex items-center justify-center gap-3 rounded-[8px] bg-[#1B1A1B] px-5 py-3 text-white font-bebas text-[22px] leading-tight tracking-wide hover:bg-white hover:text-[#1B1A1B] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">{tr("Faire une demande ")}<span aria-hidden="true">↗</span></Link>
           <button type="button" onClick={() => setIsMenuOpen(true)} aria-label={tr("Ouvrir le menu de navigation")} aria-expanded={isMenuOpen} aria-controls="site-navigation" className="order-2 sm:order-3 flex items-center gap-[8px] bg-transparent text-white border-none cursor-pointer group hover:opacity-90 transition-opacity py-1 px-2 rounded-md focus:outline-none focus:ring-2 focus:ring-white/40">
             <div className="w-[20px] h-[20px] flex flex-col justify-center gap-[4px]">

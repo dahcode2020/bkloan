@@ -1,5 +1,4 @@
 'use client';
-import LanguageSwitcher from '@/components/i18n/LanguageSwitcher';
 import { useI18n } from '@/components/i18n/LanguageProvider';
 import Link from 'next/link';
 import { BRAND } from '@/lib/brand';
@@ -10,7 +9,7 @@ export default function LegalDocument({ document }: { document: LegalDocumentCon
  const { t: tr } = useI18n();
   return <main className="legal-page min-h-screen bg-[#F7F7F7] font-inter text-[#1B1A1B]">
     <header className="legal-toolbar flex flex-wrap items-center justify-between gap-4 border-b border-black/10 bg-white px-6 py-5 sm:px-12">
-      <LanguageSwitcher /><Link href="/" aria-label={tr(`${BRAND.name} — Accueil`)} className="text-3xl focus-visible:outline-[#FC640F]"><BrandWordmark /></Link>
+      <Link href="/" aria-label={tr(`${BRAND.name} — Accueil`)} className="text-3xl focus-visible:outline-[#FC640F]"><BrandWordmark /></Link>
       <Link href="/" className="text-sm underline underline-offset-4 focus-visible:outline-[#FC640F]">{tr("← Retour à l’accueil")}</Link>
     </header>
     <div className="mx-auto max-w-5xl px-5 py-12 sm:px-10 sm:py-16">

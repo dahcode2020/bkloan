@@ -34,12 +34,18 @@ body { margin: 0; }
   .legal-page article p { font-size: 10pt; orphans: 3; widows: 3; }
 }
 
-/* Compact, opaque language control shared by the public site and private portal. */
-.hf-language{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;color:inherit;font-family:Inter,sans-serif;font-size:12px;line-height:1.4;vertical-align:middle}
-.hf-language select{min-height:40px;max-width:100%;border:1px solid currentColor;border-radius:10px;padding:7px 22px 7px 9px;background:transparent;color:inherit;cursor:pointer;font:inherit}
-.hf-language option{color:#1b1a1b;background:#fff}
-.hf-language select:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-.hf-language [role=alert]{max-width:220px;font-size:11px}
+/* A single quiet flag dock, outside headers and transformed/animated containers. */
+.hf-language-space{height:calc(80px + env(safe-area-inset-bottom,0px))}
+.hf-language{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;align-items:center;gap:2px;padding:4px;border:1px solid #e5e7eb;border-radius:999px;background:#fff;color:#1b1a1b;box-shadow:0 4px 20px #1b1a1b14;font-family:Inter,sans-serif;font-size:12px;line-height:1.5}
+.hf-language-button{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;padding:5px;border:2px solid transparent;border-radius:50%;background:#fff;cursor:pointer;transition:border-color .15s,background-color .15s}
+.hf-language-button img{display:block;width:30px;height:30px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px #1b1a1b1a;pointer-events:none}
+.hf-language-button[aria-pressed=true]{border-color:#FD640F}
+.hf-language-button:hover{background:#f3f4f6}
+.hf-language-button:focus-visible{outline:2px solid #1b1a1b;outline-offset:2px}
+.hf-language-button:disabled{cursor:wait}
+.hf-language [role=alert],.hf-language noscript span{position:absolute;bottom:calc(100% + 8px);right:0;width:240px;max-width:calc(100vw - 32px);padding:12px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 4px 20px #1b1a1b14}
+@media(prefers-reduced-motion:reduce){.hf-language-button{transition:none}}
+@media print{.hf-language-space{display:none!important}}
 /* Translated copy can be longer, especially German; wrap naturally rather than clipping. */
 .hf-workspace .cp-content{grid-template-columns:minmax(0,1fr)}
 .hf-workspace .cp-page-title{flex-wrap:wrap;min-width:0}

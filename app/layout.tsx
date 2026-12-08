@@ -1,3 +1,4 @@
+import LanguageSwitcher from '@/components/i18n/LanguageSwitcher';
 import LanguageProvider from '@/components/i18n/LanguageProvider';
 import { getI18n } from '@/lib/i18n/server';
 import { BRAND } from '@/lib/brand';
@@ -15,5 +16,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const { locale } = await getI18n();
-  return <html lang={locale}><body><LanguageProvider locale={locale}>{children}</LanguageProvider></body></html>;
+  return <html lang={locale}><body><LanguageProvider locale={locale}>{children}<LanguageSwitcher /></LanguageProvider></body></html>;
 }

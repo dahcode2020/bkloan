@@ -1,5 +1,4 @@
 'use client';
-import LanguageSwitcher from '@/components/i18n/LanguageSwitcher';
 import { useI18n } from '@/components/i18n/LanguageProvider';
 
 import Link from 'next/link';
@@ -71,7 +70,7 @@ export default function ApplicationForm() {
   }
   return <main className="application-page min-h-screen bg-[#F7F7F7] font-sans text-[#1B1A1B]">
     <header className="application-toolbar border-b border-black/10 bg-white px-6 py-5 sm:px-12 flex flex-wrap items-center justify-between gap-4">
-      <LanguageSwitcher /><Link href="/" className="font-bebas text-4xl"><BrandWordmark /></Link>
+      <Link href="/" className="font-bebas text-4xl"><BrandWordmark /></Link>
       <Link href="/#expertises" className="underline underline-offset-4">{tr("← Retour aux expertises")}</Link>
     </header>
     <div className="mx-auto max-w-5xl px-5 py-12 sm:px-10 sm:py-16">

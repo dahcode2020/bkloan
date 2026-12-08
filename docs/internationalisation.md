@@ -2,7 +2,7 @@
 
 ## Périmètre livré
 
-Le français reste la langue par défaut. L’anglais, l’allemand et l’espagnol sont proposés par un sélecteur sur l’accueil, le portail d’accès, le dossier public, les pages juridiques et l’espace client.
+Le français reste la langue par défaut. L’anglais, l’allemand et l’espagnol sont proposés par quatre drapeaux circulaires (France, Royaume-Uni, Allemagne et Espagne) dans le coin inférieur droit. Cette commande unique reste disponible sur l’accueil, le portail d’accès, le dossier public, les pages juridiques et l’espace client, sans occuper leurs en-têtes ni se répéter dans le pied de page. Le drapeau actif est entouré d’orange. Chaque bouton possède un nom accessible, une infobulle et une cible tactile de 44 px. Les drapeaux sont des fichiers SVG locaux, sans dépendance externe ; la commande est masquée à l’impression.
 
 - Accueil : navigation, solutions, contenus animés, simulateur, FAQ, pied de page et libellés d’accessibilité.
 - Accès : connexion client/administrateur, inscription, récupération et nouveau mot de passe ; messages applicatifs de validation et d’erreur, contrôles MFA et anti-robot.
@@ -31,10 +31,11 @@ Cette livraison concerne le site public et le parcours client, pas la traduction
 
 ## Vérifications locales du 30 novembre 2026
 
-- `npm test` : **248 tests réussis**, dont 12 tests de localisation.
+- `npm test` : **249 tests réussis**, dont 13 tests de localisation.
 - `npm run typecheck` et `npm run build` : réussis.
 - `npm audit --json` : aucune vulnérabilité signalée.
 - `scripts/i18n/browser-check.cjs` sur le build de production local : **4 langues × 7 pages publiques/d’accès/juridiques**, modes connexion/inscription/récupération/administration, **13 rubriques client**, dialogue de retrait, largeurs **320 / 375 / 1 366 px**. Aucun débordement horizontal ni erreur JavaScript détecté ; aucun texte français connu du catalogue laissé non traduit sur les surfaces contrôlées.
+- Drapeaux : un seul groupe de quatre boutons, fichiers chargés et position dans le coin inférieur droit validés sur les pages contrôlées aux trois largeurs. Activation au clavier validée.
 - Action réelle de changement de langue : cookie et persistance après navigation/rechargement validés ; champ privé du dossier conservé mais absent des requêtes émises.
 - Régression locale : CSP à nonce et protections d’accès, interface client/admin, parcours local de demande avec téléchargement PDF, illustrations et animations verticales : réussis.
 

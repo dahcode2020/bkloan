@@ -1,5 +1,4 @@
 'use client';
-import LanguageSwitcher from '@/components/i18n/LanguageSwitcher';
 import { useI18n } from '@/components/i18n/LanguageProvider';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -29,7 +28,7 @@ export default function PortalLanding({ settings, notice }: { settings: PortalAu
   return <main className="portal-page hf-login-page bg-[#E8E9ED] p-2 text-[#1B1A1B]">
     <section className="portal-intro relative overflow-hidden rounded-[18px] bg-[#FEFFFE] px-5 pb-8 pt-5 sm:px-9 lg:px-12 lg:pb-12">
       <header className="portal-header-enter flex flex-wrap items-center justify-between gap-5 border-b border-black/10 pb-5">
-        <LanguageSwitcher /><Link href="/" aria-label={tr(`${BRAND.name} — Accueil`)} className="text-[27px] sm:text-[30px]"><BrandWordmark /></Link>
+        <Link href="/" aria-label={tr(`${BRAND.name} — Accueil`)} className="text-[27px] sm:text-[30px]"><BrandWordmark /></Link>
         <nav aria-label={tr("Navigation espace client")} className="flex flex-wrap items-center gap-5 text-xs"><Link href="/#a-propos" className="hidden text-[#73767E] hover:text-black sm:inline">{tr("Notre approche")}</Link><a href="#plateforme" className="text-[#73767E] hover:text-black">{tr("La plateforme")}</a><a href="#connexion" className="flex items-center gap-2 rounded-full border border-black/15 px-4 py-2.5 font-medium hover:border-[#FD640F]">{tr("Se connecter ")}<Arrow /></a></nav>
       </header>
       <div className="hf-login-grid grid items-start gap-10 pb-4 pt-10 sm:pt-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 xl:gap-20">

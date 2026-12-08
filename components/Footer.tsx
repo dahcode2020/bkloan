@@ -1,5 +1,4 @@
 'use client';
-import LanguageSwitcher from '@/components/i18n/LanguageSwitcher';
 import { useI18n } from '@/components/i18n/LanguageProvider';
 import React from 'react';
 import { BrandContact, BrandWordmark } from './BrandIdentity';
@@ -36,7 +35,6 @@ export default function Footer({ className, homeLinks = false }: { className?: s
           <motion.div initial={reducedMotion ? false : { opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.2 }} transition={{ duration: 0.6, delay: 0.3 }} className="flex flex-col space-y-2 text-white/70">
             <BrandContact /><a href={sectionHref('faq')} className="text-sm sm:text-base font-medium hover:text-[#FC640F] transition-colors">{tr("Autres marchés sous conditions")}</a>
           </motion.div>
-          <motion.div initial={reducedMotion ? false : { opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: false, amount: 0.2 }} transition={{ duration: 0.6, delay: 0.35 }} className="pt-8 text-sm sm:text-base font-medium"><LanguageSwitcher /></motion.div>
         </div>
       </div>
     </div>
