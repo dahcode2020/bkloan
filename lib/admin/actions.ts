@@ -53,10 +53,15 @@ export async function updateAdminPassword(_previous: AdminActionState, form: For
   const client = await createAdminAuthClient();
   const password = String(form.get('password') || '');
   if (password.length < 12 || password.length > 128 || password !== form.get('confirmation')) return { error: 'Choisissez un mot de passe de 12 à 128 caractères et une confirmation identique.' };
+  if (!client) return { error: 'Le service d’identité est indisponible. Réessayez plus tard.' };
   try {
-    const { error } = await client!.auth.updateUser({ password });
+    const { data: assurance, error: assuranceError } = await client.auth.mfa.getAuthenticatorAssuranceLevel();
+    // Password recovery does not bypass MFA. Unknown levels/errors must fail closed.
+    if (assuranceError || assurance?.currentLevel !== 'aal2') return { error: 'Validez votre second facteur dans Sécurité avant de modifier le mot de passe administrateur. En cas de perte du facteur, utilisez la récupération contrôlée du fournisseur.' };
+    const { error } = await client.auth.updateUser({ password });
     if (error) return { error: 'Modification impossible. Le lien a peut-être expiré ou la politique du fournisseur exige un autre mot de passe.' };
-    await client!.auth.signOut({ scope: 'global' });
-  } catch { return { error: 'Le service d’identité est indisponible. Réessayez plus tard.' }; }
+    const { error: revocationError } = await client.auth.signOut({ scope: 'global' });
+    if (revocationError) return { error: 'Le mot de passe a été modifié, mais la révocation des autres sessions n’est pas confirmée. Ne recommencez pas la modification ; contactez le responsable pour vérifier les sessions chez le fournisseur.' };
+  } catch { return { error: 'Le service d’identité est indisponible. Vérifiez le résultat et les sessions avant de réessayer.' }; }
   redirect('/admin/connexion?password=updated');
 }

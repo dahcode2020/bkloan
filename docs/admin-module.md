@@ -80,3 +80,8 @@ Le provisionnement des identités Auth reste opéré dans le fournisseur sécuri
 ## Nouveau registre intégré
 
 Après activation explicite du pont sécurisé, Demandes/Clients/Comptes/Opérations/Trésorerie consultent le registre CLIENT partagé avec son espace personnel. Ce n’est pas un partage de cookies ou de projets Auth. Activation, clé serveur, habilitations, règles et limites : `docs/integrated-platform.md`. Le formulaire public de financement reste non collecté.
+
+
+## Mot de passe administrateur et MFA
+
+Le changement de mot de passe exige désormais une session `aal2` côté serveur, y compris après un lien de récupération. Toute erreur de niveau d’assurance ferme l’opération. Activer/vérifier TOTP dans `/admin/securite` puis revenir à `/admin/reinitialisation` via le lien proposé. La perte du facteur passe par la procédure contrôlée du fournisseur, sans exception applicative. Voir [le correctif et la recette](security-hardening.md#2-changement-du-mot-de-passe-administrateur).

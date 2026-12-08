@@ -1,5 +1,7 @@
 # Audit actualisé du site et préparation Bolt Database
 
+> **Suivi :** les trois constats SEC-01, SEC-02 et SEC-03 ont depuis été traités dans le code. Voir [les correctifs, leur recette et leurs limites](security-hardening.md). Le texte ci-dessous reste l’instantané d’audit **avant** ce traitement (220 tests) ; la recette des correctifs comporte 236 tests. Les contrôles de production et l’installation Bolt distante restent à réaliser.
+
 **Application examinée :** révision `8d427d36903819f37e95ba7eab559cc80fce037e`, dont le contenu est identique à `eb9f963` après le retour arrière demandé.  
 **Branche :** `arena/4e037cef-bkloan`.  
 **Périmètre :** audit local du code, des configurations, des migrations et dépendances, tests automatisés et vérifications HTTP/navigateur non intrusives. Les outils du kit Bolt sont renforcés dans cette livraison ; aucun comportement applicatif, marque, langue ou design n’est modifié.

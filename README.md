@@ -79,6 +79,10 @@ Les polices PDF sont incluses dans `public/fonts/` et chargées sur le même dom
 
 `npm test` vérifie notamment la compilation CSS avec les addons natifs désactivés. Le démarrage de développement a aussi été vérifié avec SWC WebAssembly et `process.dlopen` bloqué : c’est un test de compatibilité local, pas une validation à distance du compte Bolt ou Vercel.
 
+## Durcissement de sécurité
+
+Les trois constats de l’audit sont traités : CSP avec nonce par réponse et en-têtes globaux, MFA aal2 obligatoire pour changer le mot de passe administrateur, analyse structurelle PDF isolée avant le scanner externe obligatoire. Les pages HTML sont désormais dynamiques et non mises en cache pour éviter la réutilisation des nonces. Voir [les correctifs, tests et limites avant production](docs/security-hardening.md).
+
 ## Développement et vérifications
 
 ```sh

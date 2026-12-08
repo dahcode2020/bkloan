@@ -70,7 +70,7 @@ test('pas de collecte publique, publication simulée ou fuite de réglages serve
 
 test('en-têtes du proxy, cookies et indexation réservés à l’administration', () => {
   const proxy = readFileSync('proxy.ts', 'utf8');
-  for (const value of ['private, no-store', 'noindex, nofollow', 'no-referrer', 'frame-ancestors', "'/admin/:path*'"]) assert.ok(proxy.includes(value));
+  for (const value of ['private, no-store', 'noindex, nofollow', 'no-referrer', 'contentSecurityPolicy', "'/((?!_next/|favicon.ico|media/|fonts/).*)'"]) assert.ok(proxy.includes(value));
   assert.match(readFileSync('app/admin/layout.tsx', 'utf8'), /force-dynamic/);
   assert.match(readFileSync('.gitignore', 'utf8'), /\.env\*/);
 });

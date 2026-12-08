@@ -31,7 +31,7 @@ test('visite isolée : aucune session réelle, aucun stockage navigateur, aucune
   assert.match(form,/disabled=\{!enabled \|\| pending \|\| !!demo\}/);
   assert.match(readFileSync('components/demo-admin/DemoAdminView.tsx','utf8'),/basePath="\/demo-admin" demo/);
   assert.match(readFileSync('components/demo-admin/DemoAdminView.tsx','utf8'),/fieldset disabled=\{!ready\}/);
-  assert.match(readFileSync('proxy.ts','utf8'),/adminConfig = clientPortal \|\| demoPortal \? null/);
+  assert.match(readFileSync('proxy.ts','utf8'),/adminConfig = adminPortal \? getAdminAuthConfig\(\) : null/);
   for(const path of ['lib/admin/auth.ts','lib/admin/actions.ts','lib/group-finance/data.ts','lib/group-finance/actions.ts','supabase/migrations/202611300001_group_finance.sql'])assert.doesNotMatch(readFileSync(path,'utf8'),/demo-admin|DEMO_PASSWORD|DEMO_USERS|demoSnapshot/);
 });
 

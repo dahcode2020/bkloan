@@ -14,7 +14,7 @@ export async function emailClientDocument(_state:DocumentState,form:FormData):Pr
  if(process.env.CLIENT_PORTAL_ENABLED!=='true'||!communicationsStatus().documents_ready||!config||!documents||!service)return {error:'Transmission de documents désactivée : email, destinataire et scanner doivent être configurés.'};
  const file=form.get('document'),id=String(form.get('request_id')||'');
  if(!UUID.test(id)||!(file instanceof File)||file.size>MAX_DOCUMENT_BYTES||form.get('consent')!=='on')return {error:'Choisissez un document de 3 Mo maximum et confirmez la transmission par email.'};
- const bytes=new Uint8Array(await file.arrayBuffer()),invalid=validateDocument(file.name,file.type,bytes);if(invalid)return {error:invalid};
+ const bytes=new Uint8Array(await file.arrayBuffer()),invalid=await validateDocument(file.name,file.type,bytes);if(invalid)return {error:invalid};
  const auth=await createClientAuthClient();if(!auth)return {error:'Identité indisponible.'};
  const hash=createHash('sha256').update(bytes).digest('hex');
  const prepared=await auth.rpc('client_document_prepare',{p_id:id,p_name:file.name,p_sha256:hash,p_mime:file.type,p_size:bytes.length});

@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useActionState } from 'react';
 import { enrollAdminTotp, verifyAdminTotp, type MfaState } from '@/lib/admin/mfa-actions';
 export default function AdminMfa({ verifiedFactor, assurance }: { verifiedFactor?: string; assurance: string }) {
@@ -15,6 +16,7 @@ export default function AdminMfa({ verifiedFactor, assurance }: { verifiedFactor
     {factor && !verification.success && <form action={verify} className="space-y-4"><input name="factor_id" type="hidden" value={factor} /><label className="block text-sm font-medium">Code de votre application<input name="code" required inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" minLength={6} maxLength={6} className="mt-2 block w-full rounded-xl border p-3 text-lg tracking-[0.3em]" /></label><button disabled={verifying} className="hf-primary-action rounded-xl bg-[#1B1A1B] px-5 py-3 text-sm text-white disabled:opacity-40">{verifying ? 'Vérification…' : 'Confirmer le second facteur'}</button></form>}
     {verification.error && <p role="alert" className="text-sm text-red-800">{verification.error}</p>}
     {verification.success && <p role="status" className="rounded-xl bg-green-50 p-4 text-sm text-green-800">{verification.success} Vous pouvez retourner au tableau de bord.</p>}
+    <Link href="/admin/reinitialisation" className="block text-sm underline underline-offset-4">Modifier mon mot de passe après vérification du second facteur</Link>
     <p className="text-xs leading-relaxed text-[#8B919B]">En cas de perte du facteur, utilisez la procédure de récupération contrôlée chez le fournisseur d’identité. Aucun contournement du second facteur n’est fourni ici.</p>
   </div>;
 }
