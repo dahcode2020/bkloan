@@ -1,4 +1,4 @@
-> **Version courante : v9.** Le code exige les migrations CLIENT 002 → 010 en maintenance coordonnée ; voir [le suivi administratif des retraits](docs/withdrawal-tracking.md). La capacité optionnelle d’association personnelle de cartes masquées exige en plus la migration CLIENT **011** ; voir [cartes personnelles et aperçu de 60 secondes](docs/client-cards.md). Les étapes historiques ci-dessous ne remplacent pas ces exigences.
+> **Version courante : v9.** Le code exige les migrations CLIENT 002 → 010 en maintenance coordonnée ; voir [le suivi administratif des retraits](docs/withdrawal-tracking.md). Les capacités optionnelles de cartes exigent les migrations CLIENT **011 puis 012** (ajout de cartes fictives avec popup et aperçu de 60 secondes) ; voir [cartes client/admin](docs/client-cards.md). Les étapes historiques ci-dessous ne remplacent pas ces exigences.
 
 # HelvetiaFlow / bkloan
 
@@ -13,7 +13,7 @@ npm run db:prepare:bolt
 npm run db:check-config
 ```
 
-La première commande génère les installateurs SQL transactionnels et leur manifeste dans `.cache/bolt-database/`. La seconde vérifie uniquement la configuration de l’environnement courant, sans réseau ni affichage de secrets, et échoue si elle est incomplète. **Lire [la procédure Bolt Database](docs/bolt-database.md) avant exécution distante** : compatibilité, migrations 001 / 002–011, permissions, Auth, propriétaire, variables serveur et recette.
+La première commande génère les installateurs SQL transactionnels et leur manifeste dans `.cache/bolt-database/`. La seconde vérifie uniquement la configuration de l’environnement courant, sans réseau ni affichage de secrets, et échoue si elle est incomplète. **Lire [la procédure Bolt Database](docs/bolt-database.md) avant exécution distante** : compatibilité, migrations 001 / 002–012, permissions, Auth, propriétaire, variables serveur et recette.
 
 Le contrôle local du kit se lance avec `npm run db:test:bolt`. Les fichiers `*-preflight.sql` vérifient les prérequis sans écriture ; les installateurs puis `*-verify.sql` sont à exécuter avec l’outil autorisé de Bolt sur les cibles distinctes. **Aucune base distante n’est créée par ces commandes locales.** Voir aussi [l’audit actualisé et les blocages de mise en service](docs/audit-site-current.md).
 

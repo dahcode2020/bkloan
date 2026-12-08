@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { PGlite } from '@electric-sql/pglite';
 import { installationSql, verificationSql } from '../scripts/database/bolt-kit.mjs';
-import { CARD_REVEAL_MS, cardRevealSeconds, validateClientCard } from '@/lib/client-portal/cards';
+import { CARD_REVEAL_MS, cardRevealSeconds, validateClientCard, validateFictionalCard, isFictionalCard } from '@/lib/client-portal/cards';
 import ClientCardPreview from '@/components/client-portal/ClientCardPreview';
 import { clientDemoSnapshot } from '@/lib/client-portal/demo';
 import { renderToStaticMarkup } from './helpers/render';
@@ -23,6 +23,19 @@ test('carte personnelle : seuls cinq champs de référence masquée et une clé 
   assert.equal(validateClientCard(form({ expiry_year: '2026', expiry_month: '10' }), new Date('2026-11-01T00:00:00Z')), null);
 });
 
+test('cartes fictives : numéro complet 0000 uniquement, CVV fictif, couleur et confirmation obligatoires', () => {
+  const values = { request_id: crypto.randomUUID(), issuer: 'Émetteur fictif', fictional_number: '0000000012344242', fictional_cvv: '123', expiry_month: '12', expiry_year: String(new Date().getUTCFullYear()+2), currency: 'EUR', appearance: 'forest', fictional_confirmation: 'on' };
+  const make = (extra: Record<string,string> = {}) => { const f=new FormData(); for(const [k,v] of Object.entries({...values,...extra})) f.set(k,v);return f; };
+  const parsed=validateFictionalCard(make()); assert.ok(parsed);assert.equal(parsed.data.last4,'4242');assert.equal(parsed.data.fictional_cvv,'123');assert.ok(isFictionalCard(parsed.data));
+  const invalid:Record<string,string>[]=[{fictional_number:'4242424242424242'},{fictional_number:'5555555555554444'},{fictional_number:'0000123'},{fictional_number:'000000001234abcd'},{fictional_cvv:'12'},{fictional_cvv:'1234'},{appearance:'red'},{fictional_confirmation:'off'},{user_id:B},{pan:'4242424242424242'},{cvv:'123'},{last4:'9999'}];
+  for(const row of invalid) assert.equal(validateFictionalCard(make(row)),null);
+  assert.ok(validateFictionalCard(make({fictional_number:'0000 0000 1234 4242'})));
+  const f=make();f.append('fictional_cvv','999');assert.equal(validateFictionalCard(f),null);
+  const sample={...clientDemoSnapshot().cards![0],fictional_number:'0000000012344242',fictional_cvv:'123',appearance:'forest'};
+  const hidden=renderToStaticMarkup(createElement(ClientCardPreview,{card:sample}));
+  assert.ok(hidden.includes('hf-reference-card')); assert.doesNotMatch(hidden,/0000 0000 1234 4242|hf-card-fictional-cvv/);
+});
+
 test('aperçu : durée d’une minute entière, masquage par défaut et textes accessibles dans les quatre langues', () => {
   assert.equal(CARD_REVEAL_MS, 60_000);
   const start = 10_000, deadline = start + CARD_REVEAL_MS;
@@ -36,7 +49,8 @@ test('aperçu : durée d’une minute entière, masquage par défaut et textes a
     assert.match(html, /aria-haspopup="dialog"/);
     assert.ok(html.includes(translator(locale)('Voir les informations · 60 s')));
     assert.ok(html.includes('4242'));
-    assert.doesNotMatch(html, /TITULAIRE_NON_VISIBLE|EMETTEUR_NON_VISIBLE|12\/2029|<dialog/);
+    assert.ok(html.includes('TITULAIRE_NON_VISIBLE'));
+    assert.doesNotMatch(html, /0000 0000 1234 4242|<dialog|hf-card-fictional-cvv/);
   }
   const preview = readFileSync('components/client-portal/ClientCardPreview.tsx', 'utf8');
   assert.match(preview, /visibilitychange/); assert.match(preview, /clearTimeout/); assert.match(preview, /clearInterval/);
@@ -94,6 +108,27 @@ test('association PostgreSQL : propriétaire issu du JWT, MFA/KYC, idempotence e
       await as(); await assert.rejects(call(), /portal_blocked/);
       await db.exec('reset role'); await db.query("update client_private.profiles set status='active' where user_id=$1", [A]);
     });
+    await t.test('cartes fictives : accès privé client/admin, rejet des vrais numéros et rejeu intégral contrôlé', async () => {
+      await db.exec('reset role');await db.query("update client_private.profiles set status='active',kyc='verified' where user_id=$1",[B]);
+      const fake={...metadata,last4:'9876',fictional_number:'0000000012349876',fictional_cvv:'987',appearance:'forest'};
+      const fictional=async(data:Record<string,unknown>=fake,key=crypto.randomUUID())=>(await db.query<{v:{id:string}}>('select public.client_fictional_card_associate($1::jsonb,$2) v',[JSON.stringify(data),key])).rows[0].v;
+      await as(B);const before=(await snapshot() as unknown as {notifications:unknown[]}).notifications.length;const key=crypto.randomUUID(),created=await fictional(fake,key);assert.deepEqual(await fictional(fake,key),created);assert.equal((await snapshot() as unknown as {notifications:unknown[]}).notifications.length,before+1);
+      for(const changes of [{fictional_cvv:'123'},{appearance:'plum'},{fictional_number:'0000999912349876'}]) await assert.rejects(fictional({...fake,...changes},key),/portal_idempotency_conflict/);
+      await assert.rejects(fictional({...fake,fictional_number:'4242424242424242',last4:'4242'}),/portal_fictional_card_required/);
+      await assert.rejects(fictional({...fake,user_id:A}),/portal_invalid/);
+      await assert.rejects(fictional({...fake,fictional_cvv:null}),/portal_invalid/);
+      const own=await db.query<{v:any}>('select public.client_portal_snapshot() v');assert.equal(own.rows[0].v.cards[0].fictional_number,fake.fictional_number);assert.equal(own.rows[0].v.cards[0].fictional_cvv,'987');
+      await as();assert.ok(!JSON.stringify(await snapshot()).includes(fake.fictional_number));
+      await db.exec('reset role');
+      const journal=(await db.query<{data:unknown}>('select data from client_private.commands where user_id=$1 and request_id=$2',[B,key])).rows[0].data;assert.ok(!JSON.stringify(journal).includes('fictional_'));
+      await assert.rejects(db.query('update client_private.card_records set fictional_number=$1 where id=$2',['4242424242429876',created.id]),/fictional_card_pair/);
+      const actor='a0000000-0000-4000-8000-000000000001';await db.query("insert into client_private.staff(admin_subject,role) values($1,'owner')",[actor]);
+      await as(A,'aal2','service_role');const admin=(await db.query<{v:any}>('select public.client_admin_snapshot($1) v',[actor])).rows[0].v;assert.equal(admin.cards.find((c:any)=>c.id===created.id).fictional_cvv,'987');
+      await assert.rejects(db.query('select public.client_admin_snapshot($1) v',[A]),/portal_staff_denied/);
+      await assert.rejects(fictional(),/permission denied/);
+      await as(A,'aal2','anon');await assert.rejects(fictional(),/permission denied/);
+      await as(B,'aal1');await assert.rejects(fictional(),/portal_mfa_required/);
+    });
     await t.test('limites, isolation des autres clients et registres financiers inchangés', async () => {
       await as(); for (let index = 1; index < 5; index++) await call({ ...metadata, last4: String(1000 + index) });
       await assert.rejects(call({ ...metadata, last4: '9999' }), /portal_rate_limit/);
@@ -104,7 +139,7 @@ test('association PostgreSQL : propriétaire issu du JWT, MFA/KYC, idempotence e
       assert.equal((await db.query('select * from client_private.ledger_entries')).rows.length, 0);
       assert.equal((await db.query('select * from client_private.operations')).rows.length, 0);
       assert.equal((await db.query('select * from client_private.transactions')).rows.length, 0);
-      assert.equal((await db.query('select * from client_private.card_records where user_id=$1', [B])).rows.length, 0);
+      assert.equal((await db.query('select * from client_private.card_records where user_id=$1', [B])).rows.length, 1);
       assert.equal((await db.query('select * from client_private.card_records where id=$1', [firstId])).rows.length, 1);
       await db.exec(verificationSql('client'));
     });

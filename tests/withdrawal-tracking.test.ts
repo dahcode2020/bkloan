@@ -98,6 +98,13 @@ test('migrations v7 → v9 : plan privé, codes sans échéance et aucun code ex
 });
 test('guidage client/admin : libellés neutres et animation finie, sans termes retirés',async()=>{
  const {readdirSync}=await import('node:fs');const roots=['components/client-portal','components/platform-admin','components/withdrawal-tracking','components/portal','components/admin','components/demo-admin','components/group-finance','lib/client-portal','lib/platform-admin','lib/withdrawal-tracking','lib/demo-admin'];
- for(const root of roots)for(const file of readdirSync(root))if(/\.tsx?$/.test(file))assert.doesNotMatch(readFileSync(`${root}/${file}`,'utf8'),/\b(?:fictif|fictive|fictifs|fictives|gratuit|gratuite|gratuits|gratuites|gratuitement)\b/i,`${root}/${file}`);
+ // The later explicit request for fictional cards only supersedes the old copy rule in card surfaces.
+ const cardFiles=new Set(['components/client-portal/CardReference.tsx','components/client-portal/ClientCardPreview.tsx','components/client-portal/ClientCardForm.tsx','lib/client-portal/card-actions.ts']);
+ for(const root of roots)for(const file of readdirSync(root))if(/\.tsx?$/.test(file)){
+  const path=`${root}/${file}`,source=readFileSync(path,'utf8');
+  assert.doesNotMatch(source,/\b(?:gratuit|gratuite|gratuits|gratuites|gratuitement)\b/i,path);
+  const outsideCards=path==='components/client-portal/ClientWorkspace.tsx'?source.replace(/ \{section==='cartes'[\s\S]*?(?= \{section==='credits')/,''):source;
+  if(!cardFiles.has(path))assert.doesNotMatch(outsideCards,/\b(?:fictif|fictive|fictifs|fictives)\b/i,path);
+ }
  const css=readFileSync('app/espace-client/client-workspace.css','utf8');assert.match(css,/animation:wt-shine 1\.2s ease-out;/);assert.match(css,/prefers-reduced-motion:reduce/);assert.match(readFileSync('components/client-portal/ClientWorkspace.tsx','utf8'),/non routables/);
 });

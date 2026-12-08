@@ -7093,5 +7093,105 @@
     "Your card reference is linked. No payment or check with the issuer has been performed.",
     "Ihre Kartenreferenz ist verknüpft. Es wurde weder eine Zahlung noch eine Prüfung beim Herausgeber durchgeführt.",
     "Su referencia de tarjeta está asociada. No se ha realizado ningún pago ni comprobación con el emisor."
+  ],
+  "Cartes fictives uniquement. Le numéro doit commencer par 0000 pour ne pas être confondu avec une carte bancaire réelle. Aucun paiement possible.": [
+    "Fictional cards only. The number must begin with 0000 so it cannot be confused with a real bank card. No payments possible.",
+    "Nur fiktive Karten. Die Nummer muss mit 0000 beginnen, damit sie nicht mit einer echten Bankkarte verwechselt wird. Keine Zahlungen möglich.",
+    "Solo tarjetas ficticias. El número debe comenzar por 0000 para no confundirse con una tarjeta bancaria real. No se pueden realizar pagos."
+  ],
+  "Numéro fictif complet": [
+    "Full fictional number",
+    "Vollständige fiktive Nummer",
+    "Número ficticio completo"
+  ],
+  "16 chiffres commençant par 0000. Ne saisissez pas de vraie carte.": [
+    "16 digits starting with 0000. Do not enter a real card.",
+    "16 Ziffern, beginnend mit 0000. Keine echte Karte eingeben.",
+    "16 dígitos que comienzan por 0000. No introduzca una tarjeta real."
+  ],
+  "CVV fictif": [
+    "Fictional CVV",
+    "Fiktiver CVV",
+    "CVV ficticio"
+  ],
+  "Couleur de la carte": [
+    "Card colour",
+    "Kartenfarbe",
+    "Color de la tarjeta"
+  ],
+  "Anthracite": [
+    "Charcoal",
+    "Anthrazit",
+    "Antracita"
+  ],
+  "Bleu nuit": [
+    "Midnight blue",
+    "Nachtblau",
+    "Azul noche"
+  ],
+  "Vert forêt": [
+    "Forest green",
+    "Waldgrün",
+    "Verde bosque"
+  ],
+  "Prune": [
+    "Plum",
+    "Pflaume",
+    "Ciruela"
+  ],
+  "Je confirme que le numéro et le CVV saisis sont entièrement fictifs.": [
+    "I confirm that the number and CVV entered are entirely fictional.",
+    "Ich bestätige, dass die eingegebene Nummer und der CVV vollständig fiktiv sind.",
+    "Confirmo que el número y el CVV introducidos son totalmente ficticios."
+  ],
+  "Associer une carte": [
+    "Link a card",
+    "Eine Karte verknüpfen",
+    "Asociar una tarjeta"
+  ],
+  "Associer une carte fictive": [
+    "Link a fictional card",
+    "Eine fiktive Karte verknüpfen",
+    "Asociar una tarjeta ficticia"
+  ],
+  "CARTE FICTIVE · SANS PAIEMENT": [
+    "FICTIONAL CARD · NO PAYMENTS",
+    "FIKTIVE KARTE · KEINE ZAHLUNG",
+    "TARJETA FICTICIA · SIN PAGOS"
+  ],
+  "Carte fictive ajoutée par le client.": [
+    "Fictional card added by the client.",
+    "Vom Kunden hinzugefügte fiktive Karte.",
+    "Tarjeta ficticia añadida por el cliente."
+  ],
+  "Carte ajoutée par le client.": [
+    "Card added by the client.",
+    "Vom Kunden hinzugefügte Karte.",
+    "Tarjeta añadida por el cliente."
+  ],
+  "Données entièrement fictives, visibles pendant 60 secondes. Aucun paiement possible.": [
+    "Entirely fictional data, visible for 60 seconds. No payments possible.",
+    "Vollständig fiktive Daten, 60 Sekunden lang sichtbar. Keine Zahlungen möglich.",
+    "Datos totalmente ficticios, visibles durante 60 segundos. No se pueden realizar pagos."
+  ],
+  "Utilisez un numéro fictif de 16 chiffres commençant par 0000, un CVV fictif de trois chiffres et confirmez les données fictives.": [
+    "Use a 16-digit fictional number starting with 0000, a three-digit fictional CVV and confirm the fictional data.",
+    "Verwenden Sie eine fiktive 16-stellige Nummer mit 0000 am Anfang und einen fiktiven dreistelligen CVV und bestätigen Sie die fiktiven Daten.",
+    "Utilice un número ficticio de 16 dígitos que comience por 0000 y un CVV ficticio de tres dígitos, y confirme los datos ficticios."
+  ],
+  "L’ajout de cartes fictives nécessite la migration CLIENT 012. Aucune carte n’a été enregistrée.": [
+    "Adding fictional cards requires CLIENT migration 012. No card was recorded.",
+    "Das Hinzufügen fiktiver Karten erfordert CLIENT-Migration 012. Es wurde keine Karte erfasst.",
+    "Para añadir tarjetas ficticias se requiere la migración CLIENT 012. No se ha registrado ninguna tarjeta."
+  ],
+  "Carte fictive ajoutée à votre espace et visible par l’administration. Aucun paiement possible.": [
+    "Fictional card added to your workspace and visible to administrators. No payments possible.",
+    "Fiktive Karte zu Ihrem Bereich hinzugefügt und für die Verwaltung sichtbar. Keine Zahlungen möglich.",
+    "Tarjeta ficticia añadida a su espacio y visible para la administración. No se pueden realizar pagos."
+  ],
+  "Ajoutez une carte fictive dans votre espace. Cliquez sur son aperçu pour consulter le numéro fictif complet et le CVV fictif pendant 60 secondes. L’administration peut également consulter ces cartes. Aucun paiement possible.": [
+    "Add a fictional card to your workspace. Click its preview to view the full fictional number and fictional CVV for 60 seconds. Administrators can also view these cards. No payments possible.",
+    "Fügen Sie Ihrem Bereich eine fiktive Karte hinzu. Klicken Sie auf die Vorschau, um die vollständige fiktive Nummer und den fiktiven CVV 60 Sekunden lang anzuzeigen. Auch die Verwaltung kann diese Karten einsehen. Keine Zahlungen möglich.",
+    "Añada una tarjeta ficticia a su espacio. Pulse su vista previa para consultar el número ficticio completo y el CVV ficticio durante 60 segundos. La administración también puede consultar estas tarjetas. No se pueden realizar pagos."
   ]
 }

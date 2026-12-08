@@ -15,3 +15,24 @@ export function validateClientCard(form: FormData, now = new Date()): { requestI
   if (month < now.getUTCFullYear() * 12 + now.getUTCMonth() + 1 || Number(data.expiry_year) > now.getUTCFullYear() + 20) return null;
   return { requestId, data };
 }
+
+export const CARD_APPEARANCES = ['charcoal', 'navy', 'forest', 'plum'] as const;
+export type CardAppearance = typeof CARD_APPEARANCES[number];
+/** A synthetic identifier, deliberately outside real bank-card IIN ranges. */
+export function isFictionalCard(card: { fictional_number?: string | null; fictional_cvv?: string | null; last4: string }) {
+  return typeof card.fictional_number === 'string' && /^0000[0-9]{12}$/.test(card.fictional_number) && card.fictional_number.slice(-4) === card.last4 && typeof card.fictional_cvv === 'string' && /^[0-9]{3}$/.test(card.fictional_cvv);
+}
+export function validateFictionalCard(form: FormData, now = new Date()) {
+  const fields = ['request_id', 'issuer', 'fictional_number', 'fictional_cvv', 'expiry_month', 'expiry_year', 'currency', 'appearance', 'fictional_confirmation'];
+  for (const key of form.keys()) if (!fields.includes(key) && !key.startsWith('$ACTION_')) return null;
+  for (const key of fields) if (form.getAll(key).length !== 1 || typeof form.get(key) !== 'string') return null;
+  const number = String(form.get('fictional_number')).replace(/[ -]/g, '');
+  const cvv = String(form.get('fictional_cvv')).trim();
+  const appearance = String(form.get('appearance'));
+  if (form.get('fictional_confirmation') !== 'on' || !isFictionalCard({ fictional_number: number, fictional_cvv: cvv, last4: number.slice(-4) }) || !(CARD_APPEARANCES as readonly string[]).includes(appearance)) return null;
+  const masked = new FormData();
+  for (const key of ['request_id', 'issuer', 'expiry_month', 'expiry_year', 'currency']) masked.set(key, String(form.get(key)));
+  masked.set('last4', number.slice(-4));
+  const validated = validateClientCard(masked, now);
+  return validated ? { requestId: validated.requestId, data: { ...validated.data, fictional_number: number, fictional_cvv: cvv, appearance } } : null;
+}

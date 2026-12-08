@@ -349,3 +349,20 @@
 .hf-workspace .hf-card-form-expiry { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px; }
 @media(max-width:400px){.hf-workspace .hf-card-preview-trigger{padding:18px;gap:24px}.hf-workspace .hf-card-preview-heading{font-size:9px;gap:8px}.hf-workspace .hf-card-detail-dialog{padding:20px}}
 @media print{.hf-card-detail-dialog{display:none!important}}
+
+/* The supplied card design is also the clickable preview, in both private workspaces. */
+.hf-workspace .hf-card-preview-visual{position:relative;max-width:440px;margin:0 auto}
+.hf-workspace .hf-card-preview-visual .hf-card-record{margin-bottom:0}
+.hf-workspace .hf-card-preview-trigger{position:absolute;inset:0;display:block;width:100%;height:100%;min-height:0;max-width:none;aspect-ratio:auto;padding:0;margin:0;border:0;border-radius:24px;background:transparent;cursor:pointer}
+.hf-workspace .hf-card-preview-trigger:hover{background:#ffffff08}
+.hf-workspace .hf-card-preview-trigger:focus-visible{outline:3px solid #FD640F;outline-offset:5px}
+.hf-workspace .hf-card-preview-open{margin:18px 0 0}
+.hf-workspace .hf-reference-card[data-appearance=navy]{background:#16233b;border-color:#2d3b54}
+.hf-workspace .hf-reference-card[data-appearance=forest]{background:#16392f;border-color:#31574b}
+.hf-workspace .hf-reference-card[data-appearance=plum]{background:#3c2542;border-color:#59415f}
+.hf-workspace .hf-card-number.is-fictional{font-size:clamp(14px,2.5vw,22px);letter-spacing:.04em;overflow-wrap:anywhere}
+.hf-workspace .hf-card-fictional-cvv{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:1px solid var(--hf-line);border-radius:12px;margin-top:14px;font-size:12px}
+.hf-workspace .hf-card-fictional-cvv strong{font-size:18px;letter-spacing:.15em;font-variant-numeric:tabular-nums}
+.hf-workspace .hf-card-add-dialog{width:min(580px,calc(100vw - 24px))}
+.hf-workspace .hf-card-add-dialog .cp-form{margin-top:16px}
+.hf-workspace .hf-card-add-dialog .cp-form small{display:block;font-size:11px;line-height:1.7;margin-top:6px}

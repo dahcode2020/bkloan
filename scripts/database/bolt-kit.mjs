@@ -97,8 +97,10 @@ begin
  ${target === 'client' ? `if to_regclass('client_private.reference_registry') is null or to_regclass('client_private.reference_rotations') is null then
   raise exception 'bolt_migration_010_missing';end if;
  if public.client_portal_capabilities()->>'self_card_association' is distinct from 'true' or to_regprocedure('public.client_card_associate(jsonb,uuid)') is null then raise exception 'bolt_migration_011_missing';end if;
+ if public.client_portal_capabilities()->>'self_fictional_cards' is distinct from 'true' or to_regprocedure('public.client_fictional_card_associate(jsonb,uuid)') is null then raise exception 'bolt_migration_012_missing';end if;
  if (public.client_portal_capabilities()->>'schema_version')::integer is distinct from 9 then raise exception 'bolt_schema_version_mismatch';end if;
  if not has_function_privilege('authenticated','public.client_card_associate(jsonb,uuid)','EXECUTE') or has_function_privilege('service_role','public.client_card_associate(jsonb,uuid)','EXECUTE') then raise exception 'bolt_card_rpc_privilege_mismatch';end if;
+ if not has_function_privilege('authenticated','public.client_fictional_card_associate(jsonb,uuid)','EXECUTE') or has_function_privilege('anon','public.client_fictional_card_associate(jsonb,uuid)','EXECUTE') or has_function_privilege('service_role','public.client_fictional_card_associate(jsonb,uuid)','EXECUTE') then raise exception 'bolt_card_rpc_privilege_mismatch';end if;
  if has_function_privilege('anon','public.client_portal_snapshot()','EXECUTE')
     or has_function_privilege('authenticated','public.client_admin_snapshot(uuid)','EXECUTE')
     or not has_function_privilege('service_role','public.client_admin_snapshot(uuid)','EXECUTE') then

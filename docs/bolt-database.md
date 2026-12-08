@@ -15,7 +15,7 @@ Si Bolt ne donne pas accès à ces fonctions, aux migrations nécessaires ou à 
 | Cible | Rôle | Installation |
 | --- | --- | --- |
 | ADMIN | Authentification administrateur privée ; registre de groupe optionnel | Migration 001 |
-| CLIENT | Authentification client ; comptes, registre interne, documents, KYC, suivi, rôles du pont | Migrations 002 → 011 |
+| CLIENT | Authentification client ; comptes, registre interne, documents, KYC, suivi, rôles du pont | Migrations 002 → 012 |
 
 Ces cibles doivent être **deux projets d’identité distincts**, pas seulement deux noms de schéma dans une même base. Le code refuse une URL Auth identique pour les deux espaces. Si le projet Bolt principal utilise une base CLIENT, la seconde identité ADMIN doit être fournie par un autre projet compatible, si Bolt permet cette connexion depuis le serveur Next.js. Cette possibilité reste à confirmer dans le compte Bolt concerné.
 
@@ -50,7 +50,7 @@ Chaque installateur :
 - refuse la présence d’un schéma applicatif ou de fonctions applicatives existantes ;
 - prend un verrou transactionnel et applique toutes les migrations de la cible **dans une seule transaction** ;
 - enregistre les empreintes dans une table privée `installation_migrations` ;
-- vérifie RLS, absence de droits directs des rôles publics sur les tables privées, absence d’EXECUTE public sur les fonctions privées et RPC applicatives anonymes, version client 9, présence de la migration 010 et capacité optionnelle de cartes personnelles de la migration 011 ;
+- vérifie RLS, absence de droits directs des rôles publics sur les tables privées, absence d’EXECUTE public sur les fonctions privées et RPC applicatives anonymes, version client 9, présence de la migration 010 et capacités optionnelles de cartes des migrations 011 et 012 ;
 - ne crée aucun utilisateur, rôle propriétaire applicatif, crédit, solde initial, paiement, bucket public ni service Auth factice.
 
 Le refus de rejeu est volontaire : ce kit n’est **pas** un outil de mise à niveau d’une base existante.
@@ -119,7 +119,7 @@ Le code de sortie est 1 tant qu’un prérequis est manquant. Un résultat favor
 - Première inscription : email confirmé, consultation seulement, KYC pending, quatre poches à zéro, aucun rôle staff attribué par les métadonnées.
 - Administrateur non autorisé refusé ; propriétaire reconnu ; session sans MFA refusée par le pont ; rôles opérateur/auditeur respectés.
 - Parcours connexion, TOTP, invitation, récupération et déconnexion fonctionnels sur les vraies API. Contrôler aussi les quotas, les alertes et les paramètres de session.
-- Version RPC `schema_version = 9`, migrations 010 et 011 enregistrées. Références internes aléatoires à clé volontairement invalide `00`, jamais présentées comme comptes bancaires réels.
+- Version RPC `schema_version = 9`, migrations 010, 011 et 012 enregistrées. Références internes aléatoires à clé volontairement invalide `00`, jamais présentées comme comptes bancaires réels.
 - Dépôt sans crédit avant approbation, blocage des sorties d’un compte bloqué, partie double et idempotence, impossibilité de réécrire l’historique.
 - Aucun crédit initial automatique. Tout montant initial saisi plus tard doit être explicite, interne et audité, jamais déclaré comme avoir bancaire vérifié.
 - `/demande` demeure un formulaire local : pas de table de soumissions, collecte silencieuse, stockage persistant ou envoi automatique.
@@ -156,4 +156,4 @@ Ces pages ne garantissent pas la compatibilité de toutes les API de cette appli
 
 Voir [l’audit actualisé](audit-site-current.md). Le kit a été généré et exécuté sur PostgreSQL embarqué avec Auth simulé uniquement pour les tests. Le diagnostic de l’environnement de cette session reste bloqué : les URL, clés et opt-ins nécessaires à une connexion distante ne sont pas configurés. Aucun accès au compte Bolt ni installation distante n’a été effectué. L’absence de configuration ici ne prouve pas l’absence d’une base dans le compte Bolt.
 
-Le retour à la base `eb9f963` reste la référence de conception. Les évolutions ultérieures demandées comprennent les langues FR/EN/DE/ES et la nouvelle migration `202611300011_client_card_association.sql` pour les références de cartes personnelles. Cette migration 011 est propre à cette fonctionnalité et ne réintroduit aucune intégration précédemment annulée. Le contrat RPC de base reste v9 ; la capacité `self_card_association` indique la disponibilité de l’association personnelle. Voir [le périmètre et la recette des cartes](client-cards.md).
+Le retour à la base `eb9f963` reste la référence de conception. Les évolutions ultérieures demandées comprennent les langues FR/EN/DE/ES et les migrations `202611300011_client_card_association.sql` et `202611300012_fictional_cards.sql` pour les cartes et leurs aperçus client/admin. Ces migrations sont propres à cette fonctionnalité et ne réintroduisent aucune intégration précédemment annulée. Le contrat RPC de base reste v9 ; les capacités `self_card_association` et `self_fictional_cards` indiquent la disponibilité de l’association masquée et du nouveau formulaire de cartes fictives. Voir [le périmètre et la recette des cartes](client-cards.md).

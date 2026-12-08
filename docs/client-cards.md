@@ -1,71 +1,72 @@
-# Cartes personnelles — association masquée et aperçu temporaire
+# Cartes fictives — design, popup et accès client/admin
 
-## Parcours client
+## Périmètre actuel
 
-Dans **Mes cartes**, un client peut déclarer une référence de sa propre carte :
+La demande utilisateur porte désormais sur des **cartes entièrement fictives**, accessibles au client connecté qui les ajoute et au back-office autorisé. Le design de référence fourni est repris : fond uni, grand arrondi, filet orange à gauche, marque HelvetiaFlow, pastille de devise et cercles décoratifs. Quatre fonds sont proposés : anthracite, bleu nuit, vert forêt et prune. Le même composant est utilisé côté client et admin.
 
-- banque/émetteur ;
-- quatre derniers chiffres uniquement ;
-- mois et année d’expiration ;
-- devise (EUR, CHF, USD, CAD, GBP).
+Les anciennes fiches masquées créées par l’administration ou via la migration 011 sont conservées. Aucun numéro complet réel, CVV réel ou PIN n’est ajouté à ces anciennes fiches.
 
-Le titulaire est repris **côté base** du profil vérifié de l’utilisateur connecté. Le formulaire ne permet pas de choisir un autre titulaire, propriétaire, état ou mode de carte. La référence appartient au profil client et reste disponible dans ses sessions ultérieures ; elle n’établit pas de liaison de paiement avec ses poches comptables internes.
+## Association dans une popup
 
-Les cartes existantes renseignées par l’administration restent conservées et consultables. L’aperçu n’affiche par défaut que la référence à quatre chiffres et la devise. Un clic ou la touche Entrée ouvre une fenêtre contenant le titulaire, l’émetteur, l’échéance, la devise, le statut de la fiche et les quatre derniers chiffres.
+Le bouton **Associer une carte**, dans l’en-tête de la rubrique Mes cartes, ouvre une fenêtre modale. Il n’y a plus de formulaire d’ajout affiché directement sous les cartes.
 
-### Aperçu d’une minute
+Champs :
 
-- Le délai est de **60 secondes à partir de chaque ouverture**, puis la fenêtre se ferme automatiquement et ses informations sont retirées du DOM.
-- Le décompte utilise une échéance absolue, pas une simple décrémentation : les minuteries retardées ou le retour sur un onglet ne prolongent pas volontairement l’affichage.
-- Le client peut masquer les informations plus tôt par **Masquer maintenant** ou **Échap**, puis rouvrir un nouvel aperçu de 60 secondes.
-- La fermeture restitue le focus au bouton d’aperçu. Les minuteries et écouteurs sont nettoyés à la fermeture ou au départ de la rubrique. Aucun état d’affichage n’est conservé dans le stockage du navigateur.
-- Le dialogue est masqué à l’impression. Les textes et messages sont disponibles en FR/EN/DE/ES.
+- émetteur déclaré ;
+- **numéro fictif complet de 16 chiffres, obligatoirement préfixé par `0000`** ;
+- **CVV fictif de trois chiffres** ;
+- mois/année d’expiration ;
+- devise et couleur ;
+- confirmation explicite du caractère fictif des données.
 
-**Limite importante :** ce délai est une protection d’affichage, pas un coffre-fort ni une révocation d’accès aux données déjà reçues par le navigateur. Le modèle de lecture privé contient toujours les métadonnées masquées de la carte ; il ne contient jamais de numéro complet ou de cryptogramme. Le délai ne peut empêcher une capture d’écran, une copie ou une consultation des données déjà reçues par un client autorisé.
+Exemple synthétique : `0000 0000 1234 4242`, CVV fictif `123`. Le préfixe non bancaire `0000` empêche l’utilisation d’un véritable numéro de carte de réseau. Les vrais numéros de carte, y compris ceux ressemblant à des numéros de test de prestataires, ne sont pas acceptés par ce formulaire ou par sa RPC. Le titulaire et le propriétaire proviennent du profil vérifié et du JWT, jamais de champs modifiables.
 
-## Absence de paiement et de données de carte complètes
+Les contrôles sont appliqués côté interface, action serveur et SQL. La popup possède un titre accessible, une fermeture par bouton ou Échap, un confinement natif du focus et une restitution du focus à son bouton d’ouverture. Les champs sont démontés à la fermeture. La visite publique de démonstration reste **en lecture seule** : la popup peut être consultée mais aucune carte n’y est enregistrée.
 
-Cette fonctionnalité enregistre une **déclaration**, sans vérification bancaire de propriété ni de validité. Elle n’émet, n’active et ne bloque aucune carte bancaire, ne débite rien et ne raccorde aucun prestataire de paiement.
+## Aperçus et délai de 60 secondes
 
-Aucun champ de numéro complet, CVV/CVC/cryptogramme ou PIN n’est créé. Les quatre derniers chiffres ne sont pas un numéro de carte utilisable. Les validations serveur et SQL refusent les champs inattendus (notamment PAN, CVV, PIN, propriétaire ou statut), les quatre derniers chiffres mal formés, les longues suites numériques dans le nom de l’émetteur et les dates expirées/incohérentes. Les données libres ne doivent jamais servir à saisir des secrets.
+Le visuel fourni est utilisé directement comme aperçu cliquable, côté client et admin. Avant ouverture, il affiche les métadonnées déclaratives (titulaire, émetteur, échéance, devise, quatre derniers chiffres), mais **pas le numéro fictif complet ni le CVV fictif**.
 
-Une future association d’un véritable moyen de paiement nécessiterait un prestataire adapté et ses champs hébergés/tokenisés, sans faire transiter les données complètes de carte par cette application. Rien de tel n’est ajouté ici.
+Un clic ou Entrée ouvre un dialogue de consultation affichant ces données fictives complètes pendant **60 secondes**. Le client ou l’administrateur peut masquer plus tôt les données par Échap ou **Masquer maintenant**, puis rouvrir une nouvelle minute. Le décompte utilise une échéance absolue et vérifie aussi le retour sur l’onglet ; une minuterie retardée ne prolonge pas volontairement l’affichage. Les écouteurs/minuteries sont nettoyés à la fermeture ou au départ de la rubrique. Le dialogue n’est pas imprimé.
 
-## Contrôles d’accès et limites
+Le délai est une **protection d’affichage**, pas un coffre-fort : le navigateur autorisé reçoit déjà les données fictives dans son modèle privé. Une capture d’écran ou l’inspection des données reçues reste possible. Aucun mécanisme de paiement, émission, contrôle bancaire ou débit n’est ajouté.
 
-- Identité CLIENT confirmée, profil `active`, KYC `verified` et session `aal2` obligatoires côté SQL.
-- L’UID provient exclusivement de `auth.uid()` ; aucune clé de service ni identité ADMIN n’est utilisée pour la soumission client.
-- Tables privées : RLS et interdiction des accès directs inchangées. Seule la RPC `client_card_associate(jsonb,uuid)` est ouverte au rôle `authenticated` ; elle est fermée à `anon`, `public` et `service_role`.
-- Liste blanche stricte des cinq champs, validations applicatives et SQL indépendantes, sérialisation par verrou de profil.
-- Idempotence par utilisateur et référence de requête. Rejeu identique sans deuxième carte ; réutilisation avec un autre contenu refusée. La commande n’enregistre que les cinq métadonnées autorisées.
-- Référence identique déjà présente et non archivée : refus. Maximum dix références non archivées et cinq nouvelles associations par heure. L’administration peut gérer l’état de la fiche via ses contrôles existants ; le statut interne n’agit pas chez l’émetteur.
-- Aucune écriture financière, aucun changement de solde ni activation automatique du profil. Les notifications système existantes de fiche carte continuent de s’appliquer.
-- Démonstration : consultation synthétique permise, formulaire d’association désactivé et aucune transmission.
+## Accès et persistance
 
-## Activation de la base
+- Le client connecté ajoute uniquement à son propre profil (`auth.uid()`), avec email confirmé, profil actif, KYC vérifié et session `aal2`.
+- Les cartes persistent dans le projet CLIENT et sont relues dans son espace. Le snapshot client reste filtré sur son UID ; un autre client ne les voit pas.
+- Le snapshot admin existant expose ces cartes aux seuls intervenants autorisés du pont ADMIN/CLIENT, y compris le rôle d’audit en consultation. La fiche indique le titulaire/client ; le même aperçu temporisé permet d’en consulter les détails fictifs.
+- Les tables restent privées avec RLS et sans privilège direct client. La nouvelle RPC `client_fictional_card_associate(jsonb,uuid)` n’est ouverte qu’à `authenticated`, pas à `anon`, `public` ou `service_role`. Le back-office utilise son adaptateur serveur autorisé, pas cette RPC pour lire les cartes.
+- Liste blanche stricte, propriétaire non paramétrable, paire numéro/CVV fictifs obligatoire, quatre derniers chiffres cohérents, palette bornée et contrôle des dates également dans PostgreSQL.
+- Les limites de 011 restent applicables : dix fiches non archivées, cinq associations par heure et refus des doublons. La clé de requête est idempotente, y compris pour le numéro, le CVV et la couleur fictifs. Un rejeu ne crée ni carte ni notification supplémentaire.
+- Le journal de commande contient seulement les métadonnées masquées ; les détails fictifs sont dans les colonnes dédiées de la carte. L’ajout de ces détails/couleurs ne déclenche pas une seconde notification de mise à jour.
+- Aucun solde, registre financier, historique d’opération ou activation de profil n’est modifié. Les contrôles admin de statut de fiche restent indépendants de tout émetteur bancaire.
 
-Le contrat principal reste **v9**. La migration additive :
+## Migration / installation
 
-`supabase/client-migrations/202611300011_client_card_association.sql`
+La migration additive :
 
-s’applique dans le projet **CLIENT**, après 002 → 010. Elle ajoute la provenance `admin`/`client`, la RPC d’association et la capacité `self_card_association: true`. Les anciennes fiches reçoivent la provenance `admin`.
+`supabase/client-migrations/202611300012_fictional_cards.sql`
 
-Le kit d’installation neuve Bolt généré par `npm run db:prepare:bolt` comprend désormais 002 → 011. Son contrôle vérifie aussi la présence de la capacité et les droits de la RPC. Les anciennes bases v9 sans 011 restent lisibles, mais le formulaire et l’action d’association restent désactivés/refusés. Le portail doit toujours être activé par `CLIENT_PORTAL_ENABLED=true` et disposer de l’identité client configurée. Aucun nouveau secret ni service externe n’est requis pour des références masquées.
+s’applique dans le projet **CLIENT**, après 002 → 011. Elle ajoute `fictional_number`, `fictional_cvv`, `appearance`, la contrainte de paire synthétique et la RPC dédiée. Les anciennes fiches conservent des valeurs nulles pour les deux champs fictifs et leur apparence anthracite.
 
-**La migration n’a pas été appliquée sur une base distante dans cette livraison.** L’application locale des migrations dans PostgreSQL embarqué ne vaut pas recette de l’identité ou du déploiement en production.
+Le contrat principal reste **v9**. La capacité `self_fictional_cards: true` indique la disponibilité du nouveau formulaire. Sur une base non migrée, la lecture existante reste possible mais l’enregistrement de cartes fictives est désactivé et l’action serveur refuse la soumission. La migration 011 demeure requise par 012 ; son ancienne RPC d’association masquée ne permet toujours aucun numéro complet.
 
-## Recette locale du 30 novembre 2026
+Le kit Bolt généré par `npm run db:prepare:bolt` comprend maintenant 002 → 012, ainsi que les contrôles de présence et de droits des deux RPC. `CLIENT_PORTAL_ENABLED=true` et la configuration Auth/du pont restent nécessaires. Aucune nouvelle clé ni aucun prestataire de paiement n’est requis pour des données synthétiques.
 
-- `npm test` : **257/257 réussis**, avec validation de champs, règles de délai, rendu masqué dans quatre langues, RPC sur PostgreSQL embarqué, refus de rôles non autorisés, MFA, KYC, statut/email, isolement des clients, idempotence, doublons, quotas et absence d’écriture financière.
-- `npm run typecheck` et `npm run build` : réussis.
-- `npm audit --json` : aucune vulnérabilité signalée.
-- `scripts/cards/browser-check.cjs` : quatre langues, écrans 320/375/1 366 px, ouverture clavier, focus modal, lecture seule, fermeture Échap, réouverture, aucun détail dans le DOM avant ouverture, aucun envoi lors de la consultation, **vraie attente de 60 secondes**, simulation de minuterie retardée et masquage automatique.
-- `scripts/i18n/browser-check.cjs` : parcours public/client multilingue et confidentialité du dossier public conservés.
+**Aucune migration distante n’a été appliquée ici.** Le push du code ne constitue pas une installation de base ni une recette Auth/ADMIN en production.
 
-Pour rejouer la recette navigateur, utiliser les mêmes dépendances et variables `PLAYWRIGHT_MODULE`, `CHROMIUM_MODULE`, `I18N_BASE_URL` que dans [la recette multilingue](internationalisation.md), puis lancer :
+## Vérifications locales
+
+- **259 tests réussis** : validations fictives et masquées, rendu des aperçus, délai, PostgreSQL embarqué, ownership client, accès admin autorisé et refus des autres identités/rôles, MFA/KYC/statut/email, champs supplémentaires, rejet d’un véritable format de carte, contraintes SQL, idempotence intégrale, quotas et registres financiers inchangés.
+- TypeScript et compilation de production validés.
+- Recette navigateur `scripts/cards/browser-check.cjs` : quatre langues, 320/375/1 366 px, aperçu au design fourni, popup d’association avec les deux champs fictifs, fermeture/focus, vraie attente d’une minute, minuterie retardée, consultation admin et aucune transmission dans la démonstration.
+- Recette multilingue complète conservée dans `scripts/i18n/browser-check.cjs`.
+
+Utiliser les dépendances de navigateur et les variables décrites dans [la recette multilingue](internationalisation.md), puis :
 
 ```sh
 node scripts/cards/browser-check.cjs
 ```
 
-Elle prend au moins une minute. Son rapport synthétique est écrit dans `.cache/cards/browser-evidence.json`, hors Git. Aucun email réel ni débit n’est effectué.
+La recette prend au moins une minute. Son rapport local est dans `.cache/cards/browser-evidence.json`, hors Git. Les connexions réelles au fournisseur d’identité et à la base distante restent à recetter après installation.
