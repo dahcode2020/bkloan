@@ -1,0 +1,59 @@
+@import '@fontsource/bebas-neue/400.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/libre-franklin';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body { margin: 0; }
+
+@media print {
+  @page { size: A4; margin: 15mm; }
+  .application-page { background: white !important; color: black !important; }
+  .application-page .application-toolbar { display: none !important; }
+  .application-page > div { max-width: none; padding: 0; }
+  .application-page h1 { font-size: 28pt; }
+  .application-preview section { padding: 4mm 0 !important; border-radius: 0; }
+  .application-preview h2 { break-after: avoid; font-size: 18pt; }
+  .application-preview dl > div { display: grid; grid-template-columns: 42% 58%; break-inside: avoid; font-size: 10pt; }
+  .application-preview dd { overflow-wrap: anywhere; }
+}
+
+@media print {
+  .legal-toolbar { display: none !important; }
+  .legal-page { background: white !important; }
+  .legal-page > div { max-width: none; padding: 0; }
+  .legal-page h1 { font-size: 28pt; }
+  .legal-page h2 { break-after: avoid; font-size: 18pt; }
+  .legal-page article section { padding: 4mm 0; border-radius: 0; }
+  .legal-page article p { font-size: 10pt; orphans: 3; widows: 3; }
+}
+
+/* A single quiet flag dock, outside headers and transformed/animated containers. */
+.hf-language-space{height:calc(80px + env(safe-area-inset-bottom,0px))}
+.hf-language{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:80;display:flex;align-items:center;gap:2px;padding:4px;border:1px solid #e5e7eb;border-radius:999px;background:#fff;color:#1b1a1b;box-shadow:0 4px 20px #1b1a1b14;font-family:Inter,sans-serif;font-size:12px;line-height:1.5}
+.hf-language-button{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;padding:5px;border:2px solid transparent;border-radius:50%;background:#fff;cursor:pointer;transition:border-color .15s,background-color .15s}
+.hf-language-button img{display:block;width:30px;height:30px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1px #1b1a1b1a;pointer-events:none}
+.hf-language-button[aria-pressed=true]{border-color:#FD640F}
+.hf-language-button:hover{background:#f3f4f6}
+.hf-language-button:focus-visible{outline:2px solid #1b1a1b;outline-offset:2px}
+.hf-language-button:disabled{cursor:wait}
+.hf-language [role=alert],.hf-language noscript span{position:absolute;bottom:calc(100% + 8px);right:0;width:240px;max-width:calc(100vw - 32px);padding:12px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;box-shadow:0 4px 20px #1b1a1b14}
+@media(prefers-reduced-motion:reduce){.hf-language-button{transition:none}}
+@media print{.hf-language-space{display:none!important}}
+/* Translated copy can be longer, especially German; wrap naturally rather than clipping. */
+.hf-workspace .cp-content{grid-template-columns:minmax(0,1fr)}
+.hf-workspace .cp-page-title{flex-wrap:wrap;min-width:0}
+.hf-workspace .cp-page-title>div{min-width:0;flex:1 1 200px}
+.hf-workspace :is(.cp-panel h2,.cp-form h3,.cp-form label,.cp-sidebar nav>a){overflow-wrap:anywhere}
+.hf-staff-login .hf-login-header{flex-wrap:wrap}
+.hf-workspace .cp-filters>label{min-width:0}
+@media(max-width:360px){.hf-workspace .cp-filters{grid-template-columns:minmax(0,1fr)}}
+.legal-page :is(h1,h2,p,a){overflow-wrap:anywhere;hyphens:auto}
+.hf-workspace .cp-quick-actions>a{min-width:0;overflow-wrap:anywhere}
+@media(max-width:679px){.hf-workspace .cp-quick-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}

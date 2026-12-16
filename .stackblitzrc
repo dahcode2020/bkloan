@@ -1,0 +1,6 @@
+{
+  "startCommand": "npm run dev:bolt",
+  "env": {
+    "NEXT_TELEMETRY_DISABLED": "1"
+  }
+}

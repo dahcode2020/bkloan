@@ -1,0 +1,34 @@
+# Retraits vers une banque externe — CLIENT version 5
+
+**Code actuel v6** : appliquer également la migration 006 de `client-verification.md`. Elle ajoute photo/dossier documentaire et conditionne les nouvelles activations ; les règles de retrait ci-dessous restent inchangées.
+
+## Demande client
+
+Le menu **Retraits** contient : compte interne à débiter, **nom et prénoms**, **adresse**, **email**, **téléphone**, **IBAN externe**, **BIC/SWIFT**, **nom de la banque**, **adresse de la banque**, **montant à retirer**, **motif du retrait**, **solde restant après retrait (estimé, lecture seule)** et confirmation.
+
+Les coordonnées personnelles sont préremplies quand elles existent, mais vérifiables/modifiables pour cette demande sans modifier le profil de référence. Le pays du compte externe n’est pas limité aux sept formats de références internes. L’IBAN est normalisé (espaces supprimés, majuscules), contrôlé par longueur du pays pris en charge, format et clé mod97 ; BIC de huit ou onze caractères. Une référence interne fictive de clé 00 est refusée. La table des longueurs pays dans `lib/withdrawals/model.ts` et la migration doit rester synchronisée et être revue avant extension à de nouveaux formats. Ces contrôles ne prouvent ni banque, ni titulaire, ni existence du compte, ni capacité d’émettre un paiement. Aucune donnée bancaire réelle dans la démo ou les tests publics.
+
+**Solde estimé = solde comptable − retraits en attente − montant demandé**, dans la devise du compte source, sans frais ni change. L’interface calcule en centimes entiers et refuse un montant supérieur au disponible ; le serveur est autoritatif et recalcule sous verrou. Le solde fourni par le navigateur n’est jamais une instruction acceptée. Il peut avoir changé entre affichage et validation ; un disponible insuffisant refuse la demande. L’estimation à la création est conservée dans le dossier et identifiée comme historique, pas comme solde courant garanti.
+
+## Traitement et écritures
+
+1. Client actif, email confirmé, identité contrôlée manuellement et session AAL2 requis. Compte source actif appartenant au demandeur, pas en cours de clôture. Motif et toutes les coordonnées obligatoires. Limite de trente commandes récentes par heure et idempotence par utilisateur/référence/contenu.
+2. La création enregistre un dossier privé `withdrawal` avec mode `external_bank` et réserve le montant via la fonction de disponible existante. **Pas de débit comptable ni crédit trésorerie à ce stade**. Les autres retraits, virements et contre-écritures ne peuvent pas consommer les montants réservés ; le verrou global sérialise les commandes.
+3. Le client peut annuler tant que le dossier est pending ; l’admin peut rejeter avec réponse/motif. La réservation est libérée atomiquement sans mouvement de fonds. Le compte bloqué n’empêche pas l’annulation de sa demande en attente. Aucune modification silencieuse des coordonnées d’un dossier : annuler puis ressaisir.
+4. Le traitement générique est interdit pour les retraits. Dans **Demandes** ou **Entrées et sorties**, un collaborateur habilité peut **consigner un retrait externe vérifié hors plateforme**, avec référence bancaire de rapprochement, réponse, motif d’audit et saisie explicite `PAIEMENT_EXTERNE_VERIFIE`. Ce formulaire n’envoie pas d’ordre bancaire. Vérifier auprès du véritable établissement un paiement réellement exécuté avant d’utiliser cette action ; aucun transfert fictif ne doit être présenté comme réel.
+5. La consignation vérifie à nouveau profil/KYC/compte actifs et solde, libère uniquement cette réservation puis inscrit un débit client contre contrepartie **extérieure**, de même montant/devise. La trésorerie interne n’est pas créditée. Dossier terminé, écriture équilibrée, réponse et audit dans la même transaction ; échec = rollback intégral. Rejeu identique idempotent, double traitement/annulation ensuite refusés. L’origine reste `manual_unverified` : la saisie du collaborateur n’est pas une attestation bancaire émise par le logiciel.
+
+**Aucun prestataire bancaire n’est raccordé**, aucune garantie de livraison bancaire, délai, frais, taux de change, virement SEPA/SWIFT ni rappel bancaire n’est fourni. Une éventuelle contre-écriture admin corrige le registre, elle ne rappelle jamais un paiement réel. Ne jamais envoyer une demande sur la base des soldes manuels de démonstration en prétendant qu’ils attestent des fonds disponibles auprès d’une banque.
+
+## Données et notifications
+
+Coordonnées/IBAN/BIC et estimation conservés dans le dossier privé PostgreSQL CLIENT, visibles uniquement au demandeur et aux administrateurs habilités. L’ancien RPC renommé ne peut pas contourner la validation ni exposer une session privilégiée. Aucune collecte sur `/demande` public, aucun accès entre clients. Prévoir nécessité/base juridique, habilitations, conservation/sauvegardes et contact droits avant activation ; les textes juridiques demeurent des projets à valider.
+
+Le catalogue existant reste à 25 événements : demande de retrait via **Demande enregistrée** (`request_submitted`), rejet/annulation/traitement via événements de dossier, consignation via **Retrait consigné** (`withdrawal_posted`). Les coordonnées bancaires ne sont ni dans les alertes internes ni dans les emails Resend génériques. Les canaux et le transport de `communications.md` restent inchangés. Les emails Auth sont toujours distincts.
+
+## Migration et recette
+
+- Sauvegarder et appliquer en maintenance coordonnée **002 → 003 → 004 → 005**, uniquement au projet CLIENT. Si déjà en 004, appliquer seulement `202611300005_external_withdrawals.sql`. Les fonctions/snapshots annoncent v5 ; le code refuse une base plus ancienne avant toute nouvelle commande.
+- Aucun recalcul/réécriture des anciens retraits internes déjà comptabilisés vers trésorerie. Ils restent dans l’historique avec leur nature d’origine, jamais convertis en paiements externes. Les anciennes demandes annulées restent annulées. Les anciennes fonctions sont révoquées pour les rôles appelants.
+- Configurer les mêmes secrets/flags Auth/pont que précédemment ; aucun nouvel identifiant bancaire ni prestataire n’est créé. La migration ne fournit pas de fonds, n’effectue aucun paiement et ne déploie pas de configuration distante.
+- Recette automatisée locale PostgreSQL/PGlite : validation, AAL2, propriété, solde recalculé, idempotence, réservations/double dépense, annulation/rejet, droits client/auditeur, compte bloqué, consignation extérieure sans trésorerie, historique et équilibre. Navigateur : formulaire complet, préremplissage, estimation dynamique et mobile, demande visible au bon client/admin, démo sans écriture. Auth, paiements et fournisseurs réels ne sont pas validés par ces tests ; concurrence multi-connexion et exploitation bancaire réelle exigent une recette dédiée.
