@@ -78,7 +78,7 @@ Les anciens membres/comptes du registre `group_private` ADMIN **ne sont pas impo
 
 ## Recette et limitations
 
-La démo publique `/demo-admin` utilise les nouvelles vues (trésorerie, demandes, clients, contrôles, opérations/notices) avec données **synthétiques et lecture seule**. Même mot de passe public de visite qu’avant ; aucun droit Auth. `/espace-client/demo` reprend les règles d’affichage client, également sans mutation.
+La démonstration administrateur publique est supprimée : `/demo-admin` et ses sous-pages renvoient 404. Les vues administrateur sont accessibles uniquement après connexion et habilitation réelles. `/espace-client/demo` reste une visite client en lecture seule, sans mutation.
 
 Recette historique v3/v4 (les tests v5 de `external-withdrawals.md` couvrent la nouvelle règle de retrait) : migration réelle PostgreSQL PGlite, profils zéro/pending, métadonnées sans privilèges, sept références non routables, protection des anciennes RPC et rôles, confirmation/KYC/AAL2, initialisation unique/idempotente, dépôt/rejet/approbation et trésorerie, notices isolées, virements/retraits immédiats sans demande, insuffisance, suspension/réactivation, annulation sans découvert, saisie extérieure/apport, modification de profil, immutabilité/équilibrage, reprise de données 002. Navigateur production avec **Auth simulé isolé** et Server Actions réelles : activation, invitation, initialisation, dépôt décidé et notice visible au bon client, mouvement autonome, suspension/réactivation/annulation, saisie extérieure, audit, rôle lecture seule, mobile. Processus de test arrêté ensuite. Démo, landing/animations et exports clients recontrôlés.
 

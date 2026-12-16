@@ -1,11 +1,11 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {PGlite} from '@electric-sql/pglite';
-import {INTERNAL_REFERENCE} from '@/lib/platform-admin/model';import {validExternalIban} from '@/lib/withdrawals/model';import {clientDemoSnapshot} from '@/lib/client-portal/demo';import {platformDemoSnapshot} from '@/lib/platform-admin/demo';
+import {INTERNAL_REFERENCE} from '@/lib/platform-admin/model';import {validExternalIban} from '@/lib/withdrawals/model';import {clientDemoSnapshot} from '@/lib/client-portal/demo';
 const migration=readFileSync('supabase/client-migrations/202611300010_random_internal_references.sql','utf8');
 const A='b0000000-0000-4000-8000-000000000001',B='b0000000-0000-4000-8000-000000000002',OWNER='a0000000-0000-4000-8000-000000000001';
 function check(ref:string){assert.ok(INTERNAL_REFERENCE.test(ref),ref);assert.equal(ref.slice(2,4),'00');assert.doesNotMatch(ref.slice(4),/00|^0/);assert.equal(validExternalIban(ref),false);}
-test('références : démonstrations cohérentes sans remplissage par zéros',()=>{
- const client=clientDemoSnapshot(),admin=platformDemoSnapshot('owner');check(client.profile.identifier!);check(admin.staff_identifier);check(admin.clients[1].identifier);
- assert.ok(client.accounts.every(a=>a.number===client.profile.identifier));assert.ok(admin.accounts.every(a=>a.number===admin.clients[0].identifier));assert.equal(client.beneficiaries[0].number,admin.clients[1].identifier);
+test('références : démonstration client cohérente sans remplissage par zéros',()=>{
+ const client=clientDemoSnapshot();check(client.profile.identifier!);check(client.beneficiaries[0].number);
+ assert.ok(client.accounts.every(a=>a.number===client.profile.identifier));
  assert.deepEqual(clientDemoSnapshot(),client);
 });
 test('migration 010 : renouvellement atomique, historique préservé, génération réservée et permissions fermées',async t=>{

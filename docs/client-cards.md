@@ -60,7 +60,7 @@ Le kit Bolt généré par `npm run db:prepare:bolt` comprend maintenant 002 → 
 
 - **260 tests réussis** : validations fictives et masquées, rendu des aperçus, délai, PostgreSQL embarqué, ownership client, accès admin autorisé et refus des autres identités/rôles, MFA/KYC/statut/email, champs supplémentaires, rejet d’un véritable format de carte, contraintes SQL, idempotence intégrale, quotas et registres financiers inchangés.
 - TypeScript et compilation de production validés.
-- Recette navigateur `scripts/cards/browser-check.cjs` : quatre langues, 320/375/1 366 px, aperçu au design fourni, popup d’association avec les deux champs fictifs, fermeture/focus, vraie attente d’une minute, minuterie retardée, consultation admin et aucune transmission dans la démonstration.
+- Recette navigateur `scripts/cards/browser-check.cjs` : quatre langues, 320/375/1 366 px, aperçu au design fourni, popup d’association avec les deux champs fictifs, fermeture/focus, vraie attente d’une minute, minuterie retardée, refus des anciennes routes de démonstration administrateur (404) et aucune transmission dans la démonstration client. La consultation des cartes côté administration nécessite désormais une identité réellement habilitée ; la recette locale publique ne la valide pas.
 - Recette multilingue complète conservée dans `scripts/i18n/browser-check.cjs`.
 
 Utiliser les dépendances de navigateur et les variables décrites dans [la recette multilingue](internationalisation.md), puis :

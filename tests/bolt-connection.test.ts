@@ -83,10 +83,9 @@ test('Bolt : signup admin public, auto-confirmation et description RPC absente r
 });
 
 test('visites publiques : plus d’adresses de démonstration ni de mot de passe public', () => {
-  for (const path of ['lib/demo-admin/data.ts','lib/platform-admin/demo.ts','components/client-portal/ClientDemo.tsx','components/demo-admin/DemoAdminView.tsx','README.md','docs/group-finance.md','supabase/client-bootstrap.example.sql']) {
+  for (const path of ['components/client-portal/ClientDemo.tsx','README.md','docs/group-finance.md','supabase/client-bootstrap.example.sql']) {
     assert.doesNotMatch(readFileSync(path,'utf8'),/[\w.+-]+@(?:[\w.-]+\.(?:test|invalid)|example\.(?:com|fr)|exemple\.fr)|Demo-Helvetia-2026/);
   }
   const template=readFileSync('.env.example','utf8');
   assert.match(template,/ADMIN_ALLOWED_EMAILS=contact@helvetiaflow.com/);
-  assert.doesNotMatch(readFileSync('components/demo-admin/DemoAccess.tsx','utf8'),/password|fetch\(|localStorage|sessionStorage/);
 });

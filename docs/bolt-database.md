@@ -114,7 +114,7 @@ npm run db:probe:bolt
 
 Le premier code de sortie est 1 tant qu’un prérequis est manquant, y compris les opt-ins. Un résultat favorable signifie **syntaxe et opt-ins cohérents**, pas clés authentifiées, droits distants validés ou base accessible. Le probe peut être lancé avant activation du portail/pont : il exige les API, clés et allowlist valides, refuse les redirections et n’émet que des GET (Auth settings et description OpenAPI/RPC). Il vérifie l’inscription ADMIN fermée et la confirmation email ; il ne lit pas les données clients, n’exécute aucune RPC et ne crée aucune identité. Un échec réseau donne `unavailable`, sans imprimer de réponse ni secret. `remoteDatabaseCertified` reste toujours `false` : il faut encore les vérifications SQL et la recette MFA/permissions. Relancer/redéployer Next.js après configuration.
 
-L’adresse officielle dans le code ou l’allowlist **ne crée pas de compte ni de mot de passe** et ne confère aucun rôle en base. La visite publique utilise seulement des boutons de profil, sans emails de démonstration. Si des comptes de test existent déjà à distance, les inventorier dans la console privée puis les désactiver/supprimer manuellement après contrôle des dépendances ; aucune suppression distante n’a été exécutée ici. Les adresses réservées des tests automatisés restent isolées, afin qu’aucun test n’envoie de message à l’adresse officielle.
+L’adresse officielle dans le code ou l’allowlist **ne crée pas de compte ni de mot de passe** et ne confère aucun rôle en base. La visite publique administrateur est supprimée ; aucun profil local ne permet d’entrer dans les vues administrateur. La démonstration client reste indépendante. Si des comptes de test existent déjà à distance, les inventorier dans la console privée puis les désactiver/supprimer manuellement après contrôle des dépendances ; aucune suppression distante n’a été exécutée ici. Les adresses réservées des tests automatisés restent isolées, afin qu’aucun test n’envoie de message à l’adresse officielle.
 
 ## 6. Recette obligatoire avant ouverture
 
@@ -165,5 +165,5 @@ Le retour à la base `eb9f963` reste la référence de conception. Les évolutio
 
 - Suite complète : **267 tests réussis**, dont 7 tests dédiés aux alias Bolt, conflits, adresse officielle et probe sans écriture.
 - TypeScript et build de production réussis.
-- Parcours navigateur FR/EN/DE/ES réussis ; visite administrateur contrôlée en mobile et desktop (deux profils, aucune adresse ni saisie de mot de passe, aucun POST, réinitialisation au rechargement).
+- Parcours navigateur FR/EN/DE/ES réussis. La visite administrateur contrôlée lors de cette recette initiale a été supprimée depuis : ses anciennes routes renvoient désormais 404.
 - Environnement sans paramètres privés Bolt : diagnostics bloqués comme attendu, aucune requête distante émise, aucune migration ni suppression distante effectuée.

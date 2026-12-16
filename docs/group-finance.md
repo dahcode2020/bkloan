@@ -69,11 +69,9 @@ Tests automatiques PostgreSQL WASM/PGlite : migration appliquée, tables inacces
 
 Build de production et TypeScript réussis ; suite incluant l’exécution de la migration dans PostgreSQL WASM. Dans un processus isolé de recette, un fournisseur Auth simulé a été relié à **cette même migration réelle**, sans remplacer les décisions métier SQL : création d’un profil, activation par un validateur, compte à solde nul, saisie d’une entrée, bouton d’auto-approbation désactivé, approbation par un autre compte, solde exact, audit, téléchargement CSV et PDF, refus du non-membre et de l’espace interne sans MFA. Affichage mobile sans débordement et navigation des rubriques vérifiés ; service normal sans configuration toujours verrouillé. Le processus de recette a été arrêté ; aucun compte ou jeu financier de démonstration n’est incorporé à l’application. Les vrais services Auth/TOTP/SMTP/Supabase et les accès multi-connexion restent à recetter.
 
-## Visite publique de suivi des implémentations
+## Accès à l’administration
 
-Pour consulter les écrans sans configurer d’identités, ouvrir `/demo-admin` et choisir le profil Administrateur ou Validateur. Aucune adresse ni mot de passe de démonstration n’est proposé ou nécessaire ; le choix reste local et ne donne aucun accès réel.
-
-Cette visite est **en lecture seule** et isolée du registre : aucune création ou validation n’est exécutée, aucun token/cookie/session n’est délivré, et aucun exemple ne devient une donnée de production. Les profils et chiffres fictifs sont explicitement étiquetés ; les vues partagées suivent l’évolution du registre implémenté. Les parties non activées restent signalées. Pour réellement tester une mutation, utiliser l’espace sandbox habilité avec deux identités distinctes, pas ces identifiants publics.
+La visite publique administrateur, ses profils locaux et les liens d’entrée ont été supprimés. `/demo-admin` et toutes ses sous-pages renvoient 404. Utiliser `/admin/connexion` avec une identité confirmée et autorisée ; les rôles, MFA, la double validation et les gardes serveur restent inchangés. Pour tester des mutations, utiliser un espace sandbox privé avec deux identités réelles distinctes et habilitées. Aucun compte distant n’a été supprimé par ce changement de code.
 
 ## Portail personnel client
 
@@ -82,3 +80,10 @@ Le socle `/espace-client/compte` et sa visite publique `/espace-client/demo` son
 ## Version intégrée actuelle
 
 Le pont serveur admin/client et son registre autoritatif CLIENT sont désormais livrés : voir `docs/integrated-platform.md`. Ce guide `group-finance.md` décrit toujours le registre historique ADMIN à double validation, pas les nouveaux retraits/virements autonomes du portail. Les espaces ne sont pas fusionnés implicitement et ne doivent pas partager des identités par simple égalité d’email.
+
+### Recette du retrait des accès administrateur de démonstration
+
+- 267 tests automatisés, TypeScript et build de production réussis.
+- Recettes navigateur FR/EN/DE/ES et cartes client réussies ; le script cartes vérifie les réponses HTTP 404 de `/demo-admin`, `/demo-admin/cartes`, `/demo-admin/clients`, `/demo-admin/securite` et d’un chemin imbriqué.
+- Suppression des liens d’entrée, routes, composants de visite et profils/exemples administrateur du code applicatif ; connexion et gardes administrateur réels conservés. Les exemples client restent isolés.
+- Aucun changement d’identité ou suppression d’utilisateur distant, aucune migration de base nécessaire.

@@ -210,15 +210,9 @@ Les rôles sont contrôlés en base (propriétaire/opérateur/validateur/lecture
 
 Les cartes, IBAN, paiements/virements externes et la diffusion des notifications ne sont pas raccordés. La gestion complète des crédits/échéances/remboursements et les plafonds/frais/change paramétrables restent à construire. Les notifications sont des **brouillons uniquement** ; le KYC est une décision manuelle sans dépôt documentaire. Aucune conformité bancaire n’est affirmée. Voir **[activation, périmètre exact et recette](docs/group-finance.md)**.
 
-## Accès fictifs pour consulter l’administration
+## Accès administrateur
 
-Une visite publique **en lecture seule** est disponible à `/demo-admin`, également liée depuis la connexion admin et le sélecteur Administration de l’espace client. Elle ne nécessite aucune configuration Supabase.
-
-Choisir le profil Administrateur ou Validateur : aucune adresse ni mot de passe de démonstration n’est utilisé. Ce choix local ne crée ni cookie, ni session Auth, ni stockage navigateur. Une actualisation ferme la visite.
-
-La démo partage les vues du registre actuel : tableau de bord, membres, comptes, opérations, validations, journal et autres rubriques. Les données d’exemple sont centralisées dans `lib/demo-admin/data.ts` et `lib/platform-admin/demo.ts` et ne servent jamais de repli à une source de production absente. Les formulaires de mutation sont désactivés ; leur gestionnaire de démonstration reste local et sans effet, même après réactivation manuelle du bouton dans le navigateur. Aucun appel Auth/RPC n’est émis. Les exports éventuels ne contiennent que les exemples fictifs ; MFA et administration du site sont présentés sans simuler d’activation réelle.
-
-Ne jamais utiliser de vrais identifiants ou renseignements dans cette visite. Les rôles, migrations, TOTP et gardes de `/admin` restent inchangés. Les parcours avec écritures réelles de test se font uniquement dans un espace sandbox Supabase configuré et habilité selon `docs/group-finance.md`.
+La visite publique administrateur et ses profils de démonstration sont supprimés. Les anciennes URL `/demo-admin` et leurs sous-pages renvoient une page 404. L’administration passe uniquement par `/admin/connexion`, avec un compte confirmé autorisé et les contrôles MFA/habilitations existants. Adresse officielle : **contact@helvetiaflow.com** ; aucun compte ni mot de passe n’est créé automatiquement. La démonstration client reste disponible séparément.
 
 ## Espace personnel client — nouveau socle
 
@@ -241,7 +235,7 @@ Voir **[couverture A–L, sécurité, limites, activation et recette](docs/clien
 
 Le pont utilise `CLIENT_PORTAL_SERVER_KEY` **exclusivement serveur**, activé par `ADMIN_CLIENT_BRIDGE_ENABLED`, avec habilitation staff explicite, identité admin vérifiée et AAL2. Les clients gardent leur clé publishable et ne peuvent appeler aucune RPC admin. Les vues/actions client refusent une base ne déclarant pas la version 9. Aucun secret n’est à communiquer dans le chat.
 
-Voir **[architecture, migration, activation et recette du registre intégré](docs/integrated-platform.md)**. Les nouvelles vues sont immédiatement consultables dans la démo publique `/demo-admin` ; les écritures réelles nécessitent la configuration et la recette fournisseur.
+Voir **[architecture, migration, activation et recette du registre intégré](docs/integrated-platform.md)**. Les vues administrateur nécessitent une connexion réelle autorisée, la configuration et la recette fournisseur ; aucun accès administrateur de démonstration n’est proposé.
 
 
 ## Cartes, crédits, Resend et documents — version 4

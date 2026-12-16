@@ -6,7 +6,6 @@ import { clientCookieOptions, clientCookieWriteOptions, getClientAuthConfig } fr
 
 /** Refresh only the matching identity tenant’s cookies. Page/data/action guards perform authorization independently. */
 export async function proxy(request: NextRequest) {
-  const demoPortal = request.nextUrl.pathname === '/demo-admin' || request.nextUrl.pathname.startsWith('/demo-admin/');
   const clientDemo = request.nextUrl.pathname === '/espace-client/demo' || request.nextUrl.pathname.startsWith('/espace-client/demo/');
   const clientPortal = request.nextUrl.pathname.startsWith('/espace-client');
   const adminPortal = request.nextUrl.pathname === '/admin' || request.nextUrl.pathname.startsWith('/admin/');
@@ -21,7 +20,7 @@ export async function proxy(request: NextRequest) {
   forwarded.set('Content-Security-Policy', csp);
   const response = NextResponse.next({ request: { headers: forwarded } });
   response.headers.set('Cache-Control', 'private, no-store, max-age=0');
-  if (adminPortal || clientPortal || demoPortal) response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+  if (adminPortal || clientPortal) response.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
   response.headers.set('Referrer-Policy', 'no-referrer');
   if (isPrivatePage(request.nextUrl.pathname)) response.headers.set('X-Frame-Options', 'DENY');
   response.headers.set('Content-Security-Policy', csp);

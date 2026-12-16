@@ -72,19 +72,16 @@ const root = process.env.I18N_BASE_URL || 'http://127.0.0.1:3001';
     }
     const context=await browser.newContext({viewport:{width:1366,height:900},reducedMotion:'reduce'});
     const page=await context.newPage();const adminErrors=[];page.on('pageerror',e=>adminErrors.push(e.message));
-    await page.goto(root+'/demo-admin/cartes');
-    await page.getByRole('button',{name:'Préremplir',exact:true}).first().click();
-    await page.getByRole('button',{name:'Entrer dans la démonstration'}).click();
-    await page.locator('.hf-card-preview-trigger').click();
-    const adminDialog=page.locator('.hf-card-detail-dialog');await adminDialog.waitFor({state:'visible'});
-    assert.ok((await adminDialog.innerText()).includes('0000 0000 1234 4242'));
-    assert.equal(await adminDialog.locator('.hf-card-fictional-cvv strong').innerText(),'123');
-    await page.keyboard.press('Escape');await adminDialog.waitFor({state:'detached'});
-    assert.deepEqual(adminErrors,[]);report.admin=true;await context.close();
+    for(const path of ['/demo-admin','/demo-admin/cartes','/demo-admin/clients','/demo-admin/securite','/demo-admin/any/nested']) {
+      const response=await page.goto(root+path);
+      assert.equal(response.status(),404,'admin demo is removed: '+path);
+      assert.equal(await page.locator('.hf-card-preview-trigger').count(),0);
+    }
+    assert.deepEqual(adminErrors,[]);report.adminDemoRemoved=true;await context.close();
   } finally {
     await browser.close();
     fs.mkdirSync('.cache/cards', { recursive: true });
     fs.writeFileSync('.cache/cards/browser-evidence.json', JSON.stringify(report, null, 2) + '\n');
   }
-  console.log('PASS: card preview in four languages; real 60-second reveal, expiry after delayed timer, reopen/Escape/focus, responsive layout, masked previews matching the card design, association popup, admin preview, no pre-open full fictional details or transmission, disabled demo form.');
+  console.log('PASS: card preview in four languages; real 60-second reveal, expiry after delayed timer, reopen/Escape/focus, responsive layout, masked previews matching the card design, association popup, admin demo routes removed (404), no pre-open full fictional details or transmission, disabled demo form.');
 })().catch(error => { console.error(error); process.exitCode = 1; });

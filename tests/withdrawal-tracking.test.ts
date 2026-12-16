@@ -97,7 +97,7 @@ test('migrations v7 → v9 : plan privé, codes sans échéance et aucun code ex
  }finally{await db.close();}
 });
 test('guidage client/admin : libellés neutres et animation finie, sans termes retirés',async()=>{
- const {readdirSync}=await import('node:fs');const roots=['components/client-portal','components/platform-admin','components/withdrawal-tracking','components/portal','components/admin','components/demo-admin','components/group-finance','lib/client-portal','lib/platform-admin','lib/withdrawal-tracking','lib/demo-admin'];
+ const {readdirSync}=await import('node:fs');const roots=['components/client-portal','components/platform-admin','components/withdrawal-tracking','components/portal','components/admin','components/group-finance','lib/client-portal','lib/platform-admin','lib/withdrawal-tracking'];
  for(const root of roots)for(const file of readdirSync(root))if(/\.tsx?$/.test(file))assert.doesNotMatch(readFileSync(`${root}/${file}`,'utf8'),/\b(?:fictif|fictive|fictifs|fictives|gratuit|gratuite|gratuits|gratuites|gratuitement)\b/i,`${root}/${file}`);
  const css=readFileSync('app/espace-client/client-workspace.css','utf8');assert.match(css,/animation:wt-shine 1\.2s ease-out;/);assert.match(css,/prefers-reduced-motion:reduce/);assert.match(readFileSync('components/client-portal/ClientWorkspace.tsx','utf8'),/non routables/);
 });

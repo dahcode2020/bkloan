@@ -10,7 +10,7 @@ const hidden=(name:string,value:string):PlatformField=>({name,label:'',type:'hid
 function Panel({title,children}:{title:string;children:ReactNode}){return <section className="hf-panel min-w-0 space-y-5 rounded-2xl border border-black/5 bg-white p-5 sm:p-7"><h2 className="text-lg font-semibold tracking-tight">{title}</h2>{children}</section>;}
 function Badge({value}:{value:string}){return <span className={`hf-status inline-block rounded-full px-3 py-1 text-[10px] ${['active','verified','completed','posted'].includes(value)?'bg-green-50 text-green-800':['blocked','rejected','cancelled'].includes(value)?'bg-red-50 text-red-800':'bg-orange-50 text-orange-800'}`}>{portalLabel(value)}</span>;}
 export default function PlatformAdminWorkspace({section,page,demo=false}:{section:string;page:PlatformPage;demo?:boolean}){
- const s=page.snapshot;const write=page.state==='ready'&&s?.role!=='auditor';const owner=write&&s?.role==='owner';const base=demo?'/demo-admin':'/admin';
+ const s=page.snapshot;const write=page.state==='ready'&&s?.role!=='auditor';const owner=write&&s?.role==='owner';const base='/admin';
  const form=(command:PlatformCommand,title:string,fields:PlatformField[],enabled=write,button?:string)=><PlatformForm command={command} title={title} fields={fields} enabled={!!enabled} demo={demo} button={button}/>;
  const accountOptions=s?.accounts.filter(a=>a.status==='active').map(a=>({value:a.id,label:`${a.client_name} · ${a.currency} · ${a.number}`}))||[];
  const amount:PlatformField={name:'amount',label:'Montant positif (deux décimales maximum)',max:30};const reference:PlatformField={name:'reference',label:'Référence justificative',max:160};

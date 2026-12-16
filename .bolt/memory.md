@@ -17,7 +17,7 @@
 - Generated SQL, verification files and SHA-256 manifest: `.cache/bolt-database/` (ignored, regenerated from canonical sources).
 - Fresh install only, atomic transaction per target, refuses replay/existing application schemas. No fake Auth objects, demo users, opening funds, public storage or automatic financial activation.
 - First owner requires an explicitly verified ADMIN UUID in CLIENT staff, via the private provisioning procedure. Never grant privileges from client metadata or an email-only match.
-- Official administrator: contact@helvetiaflow.com, provision/confirm privately with MFA; no automatic identity or password creation. Public tours use local profile buttons, no demo email/password.
+- Official administrator: contact@helvetiaflow.com, provision/confirm privately with MFA; no automatic identity or password creation. Public administrator demo routes/profiles and links are removed (404); only real authenticated/authorized admin access remains. The client-only demo is unchanged.
 - `.env.example` lists BOLT_* aliases (conflicts with legacy names fail closed). `.env.local` is loaded by CLI scripts. `npm run db:probe:bolt` makes read-only API checks, not database certification.
 - `.env.example` lists variables. `npm run db:check-config` checks syntax/opt-ins offline, without logging values; success does not verify remote access.
 - Keep elevated keys server-only and outside Git/chat/browser bundles. Confirm secrets reach the Next.js runtime, not only Bolt Edge Functions.
