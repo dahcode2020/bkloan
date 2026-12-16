@@ -27,7 +27,7 @@ test('le choix de l’accès n’attribue aucun rôle ni autorisation serveur', 
   assert.match(panel, /<AdminAuthForm/); assert.match(panel, /<ClientAuthForm/);
   const actions = readFileSync('lib/client/actions.ts', 'utf8');
   assert.doesNotMatch(actions, /createAdminAuthClient|ADMIN_ALLOWED_EMAILS|user_metadata|app_metadata|service_role/);
-  assert.match(readFileSync('lib/client/auth-config.ts', 'utf8'), /url === validSiteUrl\(process.env.ADMIN_SUPABASE_URL/);
+  assert.match(readFileSync('lib/client/auth-config.ts', 'utf8'), /url === validSiteUrl\(database.adminUrl/);
 });
 
 test('les comptes clients nécessitent une confirmation et les mots de passe sont contrôlés', () => {

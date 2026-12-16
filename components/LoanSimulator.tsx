@@ -111,7 +111,7 @@ export default function LoanSimulator() {
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor="loan-email" className={labelClass}>{tr("Email ")}<span className="font-normal text-[#1B1A1B]/60">{tr("· requis pour le PDF")}</span></label>
-                <input ref={emailRef} id="loan-email" name="email" type="email" autoComplete="email" maxLength={254} required value={email} onChange={event => { setEmail(event.target.value); setIdentityErrors(previous => ({ ...previous, email: undefined })); clearExportMessage(); }} placeholder={tr("vous@exemple.fr")} className={inputClass} aria-invalid={!!identityErrors.email} aria-describedby={`loan-privacy${identityErrors.email ? ' loan-email-error' : ''}`} />
+                <input ref={emailRef} id="loan-email" name="email" type="email" autoComplete="email" maxLength={254} required value={email} onChange={event => { setEmail(event.target.value); setIdentityErrors(previous => ({ ...previous, email: undefined })); clearExportMessage(); }} placeholder={tr("Votre adresse email")} className={inputClass} aria-invalid={!!identityErrors.email} aria-describedby={`loan-privacy${identityErrors.email ? ' loan-email-error' : ''}`} />
                 <AnimatePresence initial={false}>{identityErrors.email && <motion.p key="loan-email-error" id="loan-email-error" role="alert" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={feedbackTransition} className="mt-2 overflow-hidden text-sm text-red-700">{tr(identityErrors.email)}</motion.p>}</AnimatePresence>
               </div>
               <div>

@@ -36,7 +36,7 @@ test('configuration verrouillée par défaut et cookies protégés, clés élev�
     const m = mod.default || mod;
     for (const name of Object.keys(process.env)) if (name.startsWith('ADMIN_')) delete process.env[name];
     const missing = m.getAdminAuthConfig();
-    Object.assign(process.env, { ADMIN_SUPABASE_URL:'https://fixture.supabase.co', ADMIN_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_0123456789fixture', ADMIN_SITE_URL:'https://example.com', ADMIN_ALLOWED_EMAILS:'owner@example.com' });
+    Object.assign(process.env, { ADMIN_SUPABASE_URL:'https://fixture.supabase.co', ADMIN_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_0123456789fixture', ADMIN_SITE_URL:'https://example.com', ADMIN_ALLOWED_EMAILS:'contact@helvetiaflow.com' });
     const config = m.getAdminAuthConfig();
     const cookie = m.adminCookieWriteOptions(config, { maxAge:0, httpOnly:false, secure:false, path:'/' });
     process.env.ADMIN_SUPABASE_PUBLISHABLE_KEY='sb_secret_not_a_real_key';

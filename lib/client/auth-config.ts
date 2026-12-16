@@ -1,14 +1,17 @@
 import 'server-only';
+import { resolveDatabaseEnvironment } from '@/lib/database/environment.mjs';
 import { validSiteUrl } from '../admin/security';
 
 export function getClientAuthConfig() {
-  const url = validSiteUrl(process.env.CLIENT_SUPABASE_URL || '', true);
+  const database = resolveDatabaseEnvironment(process.env);
+  if (database.conflicts.length) return null;
+  const url = validSiteUrl(database.clientUrl, true);
   const siteUrl = validSiteUrl(process.env.CLIENT_SITE_URL || '', process.env.NODE_ENV === 'production');
-  const key = process.env.CLIENT_SUPABASE_PUBLISHABLE_KEY?.trim();
+  const key = database.clientKey;
   const cookieName = process.env.CLIENT_COOKIE_NAME || 'project-client-session';
   if (!url || !siteUrl || !key || !/^[a-zA-Z0-9_-]{3,80}$/.test(cookieName)) return null;
   // Public client signups must never be opened in the private admin identity project.
-  if (url === validSiteUrl(process.env.ADMIN_SUPABASE_URL || '', true)) return null;
+  if (url === validSiteUrl(database.adminUrl, true)) return null;
   if (!/^sb_publishable_[a-zA-Z0-9_-]{10,}$/.test(key)) {
     try { if (JSON.parse(Buffer.from(key.split('.')[1] || '', 'base64url').toString()).role !== 'anon') return null; } catch { return null; }
   }

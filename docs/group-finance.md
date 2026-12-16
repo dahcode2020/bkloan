@@ -71,7 +71,7 @@ Build de production et TypeScript réussis ; suite incluant l’exécution de la
 
 ## Visite publique de suivi des implémentations
 
-Pour consulter les écrans sans configurer d’identités, ouvrir `/demo-admin`. Deux accès de présentation publics sont affichés : `admin.demo@helvetiaflow.test` et `validateur.demo@helvetiaflow.test`, mot de passe commun `Demo-Helvetia-2026!`. Ne pas les provisionner chez Auth, les ajouter à l’allowlist ou les réutiliser comme de vrais accès.
+Pour consulter les écrans sans configurer d’identités, ouvrir `/demo-admin` et choisir le profil Administrateur ou Validateur. Aucune adresse ni mot de passe de démonstration n’est proposé ou nécessaire ; le choix reste local et ne donne aucun accès réel.
 
 Cette visite est **en lecture seule** et isolée du registre : aucune création ou validation n’est exécutée, aucun token/cookie/session n’est délivré, et aucun exemple ne devient une donnée de production. Les profils et chiffres fictifs sont explicitement étiquetés ; les vues partagées suivent l’évolution du registre implémenté. Les parties non activées restent signalées. Pour réellement tester une mutation, utiliser l’espace sandbox habilité avec deux identités distinctes, pas ces identifiants publics.
 

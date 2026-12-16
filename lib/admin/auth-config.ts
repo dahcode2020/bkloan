@@ -1,13 +1,16 @@
 import 'server-only';
+import { resolveDatabaseEnvironment, OFFICIAL_ADMIN_EMAIL, isDemoEmail } from '@/lib/database/environment.mjs';
 import { parseAllowedEmails, validSiteUrl } from './security';
 
 export function getAdminAuthConfig() {
-  const url = process.env.ADMIN_SUPABASE_URL?.trim();
-  const key = process.env.ADMIN_SUPABASE_PUBLISHABLE_KEY?.trim();
+  const database = resolveDatabaseEnvironment(process.env);
+  if (database.conflicts.length) return null;
+  const url = database.adminUrl;
+  const key = database.adminKey;
   const siteUrl = validSiteUrl(process.env.ADMIN_SITE_URL || '', process.env.NODE_ENV === 'production');
   const allowedEmails = parseAllowedEmails(process.env.ADMIN_ALLOWED_EMAILS || '');
   const cookieName = process.env.ADMIN_COOKIE_NAME || 'project-admin-session';
-  if (!url || !key || !siteUrl || !allowedEmails.length || !/^[a-zA-Z0-9_-]{3,80}$/.test(cookieName)) return null;
+  if (!url || !key || !siteUrl || !allowedEmails.includes(OFFICIAL_ADMIN_EMAIL) || allowedEmails.some(isDemoEmail) || !/^[a-zA-Z0-9_-]{3,80}$/.test(cookieName)) return null;
   if (!validSiteUrl(url, true)) return null;
   // Only a publishable key (or legacy anon JWT). Never accept an elevated service key.
   if (!/^sb_publishable_[a-zA-Z0-9_-]{10,}$/.test(key)) {

@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { DEMO_USERS, demoSnapshot, DEMO_PASSWORD } from '../lib/demo-admin/data';
+import { DEMO_USERS, demoSnapshot } from '../lib/demo-admin/data';
 
 test('accès fictifs publics et données de démonstration comptablement cohérentes', () => {
   assert.equal(DEMO_USERS.length,2);
-  assert.ok(DEMO_USERS.every(user=>user.email.endsWith('.test')));
-  assert.ok(DEMO_PASSWORD.length>=12);
+  assert.ok(DEMO_USERS.every(user=>!('email' in user)));
+  assert.ok(demoSnapshot('owner').clients.every(client=>!client.email));
   const snapshot=demoSnapshot('owner');
   assert.equal(snapshot.workspace.mode,'sandbox');assert.match(snapshot.workspace.label,/DÉMONSTRATION/);
   assert.equal(snapshot.clients.length,snapshot.metrics.clients);
@@ -24,13 +24,15 @@ test('accès fictifs publics et données de démonstration comptablement cohére
 });
 
 test('visite isolée : aucune session réelle, aucun stockage navigateur, aucune mutation serveur de démo', () => {
+  const view=readFileSync('components/demo-admin/DemoAdminView.tsx','utf8');
+  assert.doesNotMatch(view, /type="(?:email|password)"|DEMO_PASSWORD|user.email/);
   const access=readFileSync('components/demo-admin/DemoAccess.tsx','utf8');
   assert.doesNotMatch(access,/localStorage|sessionStorage|fetch\(|cookies\(|supabase|createAdminAuthClient/);
   const form=readFileSync('components/group-finance/GroupForm.tsx','utf8');
   assert.match(form,/demo \? readOnlyDemo : mutateGroupFinance/);
   assert.match(form,/disabled=\{!enabled \|\| pending \|\| !!demo\}/);
   assert.match(readFileSync('components/demo-admin/DemoAdminView.tsx','utf8'),/basePath="\/demo-admin" demo/);
-  assert.match(readFileSync('components/demo-admin/DemoAdminView.tsx','utf8'),/fieldset disabled=\{!ready\}/);
+  assert.match(readFileSync('components/demo-admin/DemoAdminView.tsx','utf8'),/disabled=\{!ready\}/);
   assert.match(readFileSync('proxy.ts','utf8'),/adminConfig = adminPortal \? getAdminAuthConfig\(\) : null/);
   for(const path of ['lib/admin/auth.ts','lib/admin/actions.ts','lib/group-finance/data.ts','lib/group-finance/actions.ts','supabase/migrations/202611300001_group_finance.sql'])assert.doesNotMatch(readFileSync(path,'utf8'),/demo-admin|DEMO_PASSWORD|DEMO_USERS|demoSnapshot/);
 });

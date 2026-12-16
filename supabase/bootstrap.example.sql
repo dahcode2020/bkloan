@@ -1,5 +1,6 @@
 -- Run ONCE in the secured SQL console of the ADMIN identity project, after migration.
--- Replace only these two emails with existing, confirmed ADMIN identities.
+-- Official owner: contact@helvetiaflow.com (create/confirm in ADMIN Auth first).
+-- Replace only these two placeholders with existing, confirmed ADMIN identities.
 -- No password, secret, client profile or opening balance belongs in this script.
 do $$
 declare

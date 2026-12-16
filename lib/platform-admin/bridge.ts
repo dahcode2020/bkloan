@@ -1,4 +1,5 @@
 import 'server-only';
+import { resolveDatabaseEnvironment } from '@/lib/database/environment.mjs';
 import {trackingReady} from '@/lib/withdrawal-tracking/config';
 import {communicationsStatus} from '@/lib/communications/config';
 import { createClient } from '@supabase/supabase-js';
@@ -8,7 +9,7 @@ import type { PlatformPage,PlatformSnapshot } from './model';
 export function platformBridgeEnabled(){return process.env.ADMIN_CLIENT_BRIDGE_ENABLED==='true';}
 /** Only server-side. Never pass this client/key to React props or a public identity SDK. */
 export function createPlatformService(){
- const config=getClientAuthConfig();const key=process.env.CLIENT_PORTAL_SERVER_KEY?.trim();
+ const config=getClientAuthConfig();const key=resolveDatabaseEnvironment(process.env).serverKey;
  if(!platformBridgeEnabled()||!config||!key)return null;
  if(!/^sb_secret_[a-zA-Z0-9_-]{10,}$/.test(key)){try{if(JSON.parse(Buffer.from(key.split('.')[1]||'','base64url').toString()).role!=='service_role')return null;}catch{return null;}}
  return createClient(config.url,key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:(input,init)=>fetch(input,{...init,cache:'no-store'})}});

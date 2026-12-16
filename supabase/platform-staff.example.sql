@@ -1,5 +1,5 @@
 -- CLIENT project's secure console, after CLIENT migrations 002 + 003.
--- Verify this exact subject UUID in the separate ADMIN Auth console first.
+-- Verify the confirmed contact@helvetiaflow.com subject UUID in the separate ADMIN Auth console first.
 -- This grants access to sensitive clients/treasury via the server bridge, NOT a client login.
 -- Keep actual subjects, emails and keys out of commits/chat.
 begin;

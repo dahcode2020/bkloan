@@ -1,10 +1,9 @@
 import type { GroupSnapshot } from '@/lib/group-finance/model';
 
 /** PUBLIC, SYNTHETIC display data. Never imported by a production DAL or migration. */
-export const DEMO_PASSWORD = 'Demo-Helvetia-2026!';
 export const DEMO_USERS = [
-  { email:'admin.demo@helvetiaflow.test', role:'owner' as const, id:'d0000000-0000-4000-8000-000000000001', label:'Administrateur de démonstration' },
-  { email:'validateur.demo@helvetiaflow.test', role:'reviewer' as const, id:'d0000000-0000-4000-8000-000000000002', label:'Validateur de démonstration' },
+  { role:'owner' as const, id:'d0000000-0000-4000-8000-000000000001', label:'Administrateur de démonstration' },
+  { role:'reviewer' as const, id:'d0000000-0000-4000-8000-000000000002', label:'Validateur de démonstration' },
 ];
 const space='d0000000-0000-4000-8000-000000000010';
 const person='d0000000-0000-4000-8000-000000000020', company='d0000000-0000-4000-8000-000000000021', blocked='d0000000-0000-4000-8000-000000000022';
@@ -16,9 +15,9 @@ export function demoSnapshot(role: 'owner' | 'reviewer'): GroupSnapshot {
     metrics:{clients:3,active_accounts:2,restricted_accounts:1,posted_operations:3,pending_operations:1},
     balances:[{currency:'EUR',amount_minor:'2000000'},{currency:'CHF',amount_minor:'0'}],
     clients:[
-      {id:person,kind:'person',name:'Camille Exemple · EXEMPLE',email:'camille@example.test',status:'active',kyc:'verified',created_at:date},
-      {id:company,kind:'business',name:'Atelier Démonstration · EXEMPLE',email:'atelier@example.test',status:'active',kyc:'verified',created_at:date},
-      {id:blocked,kind:'person',name:'Profil Bloqué · EXEMPLE',email:'bloque@example.test',status:'blocked',kyc:'rejected',created_at:date},
+      {id:person,kind:'person',name:'Camille Exemple · EXEMPLE',email:'',status:'active',kyc:'verified',created_at:date},
+      {id:company,kind:'business',name:'Atelier Démonstration · EXEMPLE',email:'',status:'active',kyc:'verified',created_at:date},
+      {id:blocked,kind:'person',name:'Profil Bloqué · EXEMPLE',email:'',status:'blocked',kyc:'rejected',created_at:date},
     ],
     accounts:[
       {id:accountA,client_id:person,client_name:'Camille Exemple · EXEMPLE',number:'TEST-DEMO-CAMILLE-001',kind:'current',currency:'EUR',region:'FR',status:'active',balance_minor:'1250000'},

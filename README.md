@@ -214,11 +214,7 @@ Les cartes, IBAN, paiements/virements externes et la diffusion des notifications
 
 Une visite publique **en lecture seule** est disponible à `/demo-admin`, également liée depuis la connexion admin et le sélecteur Administration de l’espace client. Elle ne nécessite aucune configuration Supabase.
 
-- Administrateur fictif : `admin.demo@helvetiaflow.test`
-- Validateur fictif : `validateur.demo@helvetiaflow.test`
-- Mot de passe public commun : `Demo-Helvetia-2026!`
-
-Ces valeurs ne sont pas des secrets et **ne fonctionnent pas sur l’administration réelle**. Le formulaire ne crée ni cookie, ni session Auth, ni stockage navigateur ; le contrôle des identifiants est seulement une porte de présentation vers des données publiques synthétiques. Une actualisation ou la fermeture de la visite réinitialise cet accès.
+Choisir le profil Administrateur ou Validateur : aucune adresse ni mot de passe de démonstration n’est utilisé. Ce choix local ne crée ni cookie, ni session Auth, ni stockage navigateur. Une actualisation ferme la visite.
 
 La démo partage les vues du registre actuel : tableau de bord, membres, comptes, opérations, validations, journal et autres rubriques. Les données d’exemple sont centralisées dans `lib/demo-admin/data.ts` et `lib/platform-admin/demo.ts` et ne servent jamais de repli à une source de production absente. Les formulaires de mutation sont désactivés ; leur gestionnaire de démonstration reste local et sans effet, même après réactivation manuelle du bouton dans le navigateur. Aucun appel Auth/RPC n’est émis. Les exports éventuels ne contiennent que les exemples fictifs ; MFA et administration du site sont présentés sans simuler d’activation réelle.
 
@@ -279,3 +275,7 @@ Une demande réserve le montant sans débiter le solde comptable ni créditer la
 Dans **Retraits** et **Messages**, le client peut ouvrir une fenêtre avec progression animée, motif, notice rouge et discussion privée. L’administration définit de 1 à 8 étapes croissantes (1–99 %), réservées aux administrateurs habilités, peut modifier les paliers non confirmés, puis émet les codes sans date d’expiration et à usage unique par email confirmé ou espace privé. Le dernier code mène à **100 % — Suivi administratif terminé**, sans mouvement de fonds. La consignation distincte d’un paiement réel vérifié hors plateforme permet seule d’afficher le délai indicatif de 1 à 5 jours ouvrés.
 
 **Activation :** migrations `202611300007_withdrawal_tracking.sql` puis `202611300008_private_withdrawal_steps.sql` et `202611300009_withdrawal_management.sql` après 002–006, `WITHDRAWAL_TRACKING_ENABLED=true` et secret serveur dédié `WITHDRAWAL_CODE_SECRET` (≥32 caractères aléatoires), pont et portail existants activés. Resend reste nécessaire pour le canal email. Voir [déploiement, sécurité et recette](docs/withdrawal-tracking.md). Aucun déploiement distant ni email réel n’est effectué par l’ajout de ce code.
+
+## Raccordement Bolt et administrateur officiel
+
+L’adresse administrateur officielle est **contact@helvetiaflow.com**. Elle est renseignée dans `.env.example` ; aucun compte ni mot de passe n’est créé automatiquement. Utiliser les variables `BOLT_*` côté serveur (ou leurs anciens alias, sans valeurs contradictoires), deux projets d’identité distincts, et suivre [la procédure Bolt](docs/bolt-database.md). `npm run db:check-config` charge `.env.local` et contrôle la configuration hors ligne ; `npm run db:probe:bolt` effectue uniquement des lectures API, sans certifier les migrations ni les droits. Aucun raccordement distant n’est affirmé sans ces vérifications.

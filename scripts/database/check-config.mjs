@@ -1,6 +1,7 @@
 // Offline checks only. Do not log configuration values, URLs, emails or key fragments.
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolveDatabaseEnvironment, OFFICIAL_ADMIN_EMAIL, isDemoEmail } from '../../lib/database/environment.mjs';
 
 function httpsOrigin(value) {
   try {
@@ -17,20 +18,24 @@ function elevated(key) { return /^sb_secret_[a-zA-Z0-9_-]{10,}$/.test(key || '')
 export function checkDatabaseConfig(env) {
   const checks = [];
   const add = (id, ok) => checks.push({ id, status: ok ? 'ok' : 'blocked' });
-  const admin = httpsOrigin(env.ADMIN_SUPABASE_URL?.trim());
-  const client = httpsOrigin(env.CLIENT_SUPABASE_URL?.trim());
+  const database = resolveDatabaseEnvironment(env);
+  add('database_aliases_consistent', database.conflicts.length === 0);
+  const admin = httpsOrigin(database.adminUrl);
+  const client = httpsOrigin(database.clientUrl);
   add('admin_api_https', !!admin);
   add('client_api_https', !!client);
   add('distinct_identity_projects', !!admin && !!client && admin !== client);
-  add('admin_publishable_key', publishable(env.ADMIN_SUPABASE_PUBLISHABLE_KEY?.trim()));
-  add('client_publishable_key', publishable(env.CLIENT_SUPABASE_PUBLISHABLE_KEY?.trim()));
+  add('admin_publishable_key', publishable(database.adminKey));
+  add('client_publishable_key', publishable(database.clientKey));
   add('admin_site_https', !!httpsOrigin(env.ADMIN_SITE_URL));
   add('client_site_https', !!httpsOrigin(env.CLIENT_SITE_URL));
   const emails = (env.ADMIN_ALLOWED_EMAILS || '').split(',').map(value => value.trim()).filter(Boolean);
   add('admin_exact_email_allowlist', emails.length > 0 && emails.every(value => /^[^\s@*,]+@[^\s@*,]+\.[^\s@*,]+$/.test(value)));
+  add('official_admin_allowlisted', emails.some(value => value.toLowerCase() === OFFICIAL_ADMIN_EMAIL));
+  add('no_demo_admin_identity', !emails.some(isDemoEmail));
   add('client_portal_opt_in', env.CLIENT_PORTAL_ENABLED === 'true');
   add('admin_bridge_opt_in', env.ADMIN_CLIENT_BRIDGE_ENABLED === 'true');
-  add('client_server_key', elevated(env.CLIENT_PORTAL_SERVER_KEY?.trim()));
+  add('client_server_key', elevated(database.serverKey));
   if (env.CLIENT_SIGNUP_ENABLED === 'true') add('signup_captcha_site_key', (env.CLIENT_CAPTCHA_SITE_KEY || '').trim().length > 10);
   if (env.WITHDRAWAL_TRACKING_ENABLED === 'true') add('withdrawal_secret_length', (env.WITHDRAWAL_CODE_SECRET || '').trim().length >= 32);
   add('no_elevated_browser_keys', !Object.entries(env).some(([name, value]) => /^(NEXT_PUBLIC_|VITE_)/.test(name) && elevated(value)));

@@ -69,7 +69,7 @@ Le refus de rejeu est volontaire : ce kit n’est **pas** un outil de mise à ni
 
 À effectuer dans les réglages privés des projets, pas en modifiant des lignes Auth à la main :
 
-1. ADMIN : désactiver l’inscription publique ; créer/inviter l’administrateur par le canal officiel ; confirmer son email ; activer son facteur TOTP et vérifier une session `aal2`.
+1. ADMIN : désactiver l’inscription publique ; créer/inviter **contact@helvetiaflow.com** par le canal officiel ; confirmer son email ; activer son facteur TOTP et vérifier une session `aal2`.
 2. CLIENT : imposer la confirmation email. Laisser l’inscription publique désactivée au début. Si elle est activée ensuite, configurer Turnstile natif côté fournisseur et sa clé de site côté application ; contrôler les limites d’envoi et la protection anti-abus.
 3. Définir la véritable origine HTTPS du site et les retours autorisés exacts :
    - `/admin/auth/retour` ;
@@ -88,11 +88,11 @@ Les secrets des fonctions serveur Bolt ne sont pas nécessairement injectés dan
 
 | Variables | Valeur attendue |
 | --- | --- |
-| `ADMIN_SUPABASE_URL`, `ADMIN_SUPABASE_PUBLISHABLE_KEY` | API Auth compatible ADMIN et clé publiable/anon, jamais clé élevée |
-| `CLIENT_SUPABASE_URL`, `CLIENT_SUPABASE_PUBLISHABLE_KEY` | API compatible CLIENT distincte et clé publiable/anon |
+| `BOLT_ADMIN_API_URL`, `BOLT_ADMIN_PUBLISHABLE_KEY` | API Auth compatible ADMIN et clé publiable/anon, jamais clé élevée |
+| `BOLT_CLIENT_API_URL`, `BOLT_CLIENT_PUBLISHABLE_KEY` | API compatible CLIENT distincte et clé publiable/anon |
 | `ADMIN_SITE_URL`, `CLIENT_SITE_URL` | Origine HTTPS réelle de l’application, sans chemin ni query |
-| `ADMIN_ALLOWED_EMAILS` | Liste exacte des emails administrateurs confirmés, aucun joker |
-| `CLIENT_PORTAL_SERVER_KEY` | Clé serveur élevée CLIENT, privée, uniquement utilisée côté serveur |
+| `ADMIN_ALLOWED_EMAILS` | `contact@helvetiaflow.com` obligatoire ; autres identités réelles autorisées seulement si nécessaires (validateur distinct), aucun joker ni adresse de démonstration |
+| `BOLT_CLIENT_SERVER_KEY` | Clé serveur élevée CLIENT, privée, uniquement utilisée côté serveur |
 | `CLIENT_PORTAL_ENABLED`, `ADMIN_CLIENT_BRIDGE_ENABLED` | `true` seulement après installation et provisionnement du propriétaire |
 | `GROUP_FINANCE_ENABLED` | `true` uniquement si le registre optionnel est provisionné |
 | `CLIENT_SIGNUP_ENABLED` | `false` initialement ; activer après confirmation/CAPTCHA vérifiés |
@@ -102,16 +102,19 @@ Pour générer un secret localement dans un terminal privé : `openssl rand -hex
 
 Laisser désactivés au départ : `RESEND_DELIVERY_ENABLED`, `DOCUMENTS_UPLOAD_ENABLED`, `CLIENT_KYC_UPLOAD_ENABLED`, `CLIENT_AVATAR_UPLOAD_ENABLED`. Leurs tables sont installées, mais scanner, destinataire, clés email, confidentialité et conservation doivent être validés séparément. L’installation SQL ne crée ni compte Resend, ni scanner, ni planificateur de notifications.
 
-Diagnostic local sans réseau et sans impression des valeurs :
+Les noms historiques `ADMIN_SUPABASE_URL`, `ADMIN_SUPABASE_PUBLISHABLE_KEY`, `CLIENT_SUPABASE_URL`, `CLIENT_SUPABASE_PUBLISHABLE_KEY` et `CLIENT_PORTAL_SERVER_KEY` restent acceptés comme alias des cinq variables Bolt correspondantes. Laisser les anciens champs vides si les nouveaux sont utilisés. Des valeurs contradictoires verrouillent les accès ; les URL égales à une barre finale près ne sont pas un conflit. Une URL PostgreSQL n’est pas une URL API Auth. Aucun nom d’environnement ne prouve la compatibilité réelle du fournisseur.
+
+Diagnostic local sans réseau et sans impression des valeurs (Node 22 ; `.env.local` chargé automatiquement s’il existe, environnement du processus prioritaire) :
 
 ```sh
-# Si les variables sont déjà présentes dans l’environnement du terminal :
 npm run db:check-config
-# Sinon, avec un fichier privé local explicitement chargé par Node 22 :
-node --env-file=.env.local scripts/database/check-config.mjs
+# Ensuite, lecture seule des API distantes configurées, sans création ni connexion utilisateur :
+npm run db:probe:bolt
 ```
 
-Le code de sortie est 1 tant qu’un prérequis est manquant. Un résultat favorable signifie **syntaxe et opt-ins cohérents**, pas clés authentifiées, droits distants validés ou base accessible. Relancer le serveur Next.js après configuration.
+Le premier code de sortie est 1 tant qu’un prérequis est manquant, y compris les opt-ins. Un résultat favorable signifie **syntaxe et opt-ins cohérents**, pas clés authentifiées, droits distants validés ou base accessible. Le probe peut être lancé avant activation du portail/pont : il exige les API, clés et allowlist valides, refuse les redirections et n’émet que des GET (Auth settings et description OpenAPI/RPC). Il vérifie l’inscription ADMIN fermée et la confirmation email ; il ne lit pas les données clients, n’exécute aucune RPC et ne crée aucune identité. Un échec réseau donne `unavailable`, sans imprimer de réponse ni secret. `remoteDatabaseCertified` reste toujours `false` : il faut encore les vérifications SQL et la recette MFA/permissions. Relancer/redéployer Next.js après configuration.
+
+L’adresse officielle dans le code ou l’allowlist **ne crée pas de compte ni de mot de passe** et ne confère aucun rôle en base. La visite publique utilise seulement des boutons de profil, sans emails de démonstration. Si des comptes de test existent déjà à distance, les inventorier dans la console privée puis les désactiver/supprimer manuellement après contrôle des dépendances ; aucune suppression distante n’a été exécutée ici. Les adresses réservées des tests automatisés restent isolées, afin qu’aucun test n’envoie de message à l’adresse officielle.
 
 ## 6. Recette obligatoire avant ouverture
 
@@ -157,3 +160,10 @@ Ces pages ne garantissent pas la compatibilité de toutes les API de cette appli
 Voir [l’audit actualisé](audit-site-current.md). Le kit a été généré et exécuté sur PostgreSQL embarqué avec Auth simulé uniquement pour les tests. Le diagnostic de l’environnement de cette session reste bloqué : les URL, clés et opt-ins nécessaires à une connexion distante ne sont pas configurés. Aucun accès au compte Bolt ni installation distante n’a été effectué. L’absence de configuration ici ne prouve pas l’absence d’une base dans le compte Bolt.
 
 Le retour à la base `eb9f963` reste la référence de conception. Les évolutions ultérieures demandées comprennent les langues FR/EN/DE/ES et les migrations `202611300011_client_card_association.sql` et `202611300012_fictional_cards.sql` pour les cartes et leurs aperçus client/admin. Ces migrations sont propres à cette fonctionnalité et ne réintroduisent aucune intégration précédemment annulée. Le contrat RPC de base reste v9 ; les capacités `self_card_association` et `self_fictional_cards` indiquent la disponibilité de l’association masquée et du nouveau formulaire de cartes de simulation. Voir [le périmètre et la recette des cartes](client-cards.md).
+
+## Vérification locale du raccordement préparé — 30 novembre 2026
+
+- Suite complète : **267 tests réussis**, dont 7 tests dédiés aux alias Bolt, conflits, adresse officielle et probe sans écriture.
+- TypeScript et build de production réussis.
+- Parcours navigateur FR/EN/DE/ES réussis ; visite administrateur contrôlée en mobile et desktop (deux profils, aucune adresse ni saisie de mot de passe, aucun POST, réinitialisation au rechargement).
+- Environnement sans paramètres privés Bolt : diagnostics bloqués comme attendu, aucune requête distante émise, aucune migration ni suppression distante effectuée.

@@ -929,11 +929,6 @@
     "E-Mail",
     "Correo electrónico"
   ],
-  "vous@exemple.fr": [
-    "you@example.com",
-    "sie@beispiel.de",
-    "usted@ejemplo.es"
-  ],
   "Montant souhaité": [
     "Requested amount",
     "Gewünschter Betrag",
@@ -7193,5 +7188,10 @@
     "Add a simulated card to your workspace. Click its preview to view the full simulated number and simulated CVV for 60 seconds. Administrators can also view these cards. No payments possible.",
     "Fügen Sie Ihrem Bereich eine simulierte Karte hinzu. Klicken Sie auf die Vorschau, um die vollständige simulierte Nummer und den simulierten CVV 60 Sekunden lang anzuzeigen. Auch die Verwaltung kann diese Karten einsehen. Keine Zahlungen möglich.",
     "Añada una tarjeta de simulación a su espacio. Pulse su vista previa para consultar el número de simulación completo y el CVV de simulación durante 60 segundos. La administración también puede consultar estas tarjetas. No se pueden realizar pagos."
+  ],
+  "Votre adresse email": [
+    "Your email address",
+    "Ihre E-Mail-Adresse",
+    "Su dirección de email"
   ]
 }

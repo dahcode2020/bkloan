@@ -106,7 +106,7 @@ test('diagnostic configuration Bolt : hors ligne, isolation et absence de fuite 
   const env = {
     ADMIN_SUPABASE_URL: 'https://admin.example.test', CLIENT_SUPABASE_URL: 'https://client.example.test',
     ADMIN_SITE_URL: 'https://site.example.test', CLIENT_SITE_URL: 'https://site.example.test',
-    ADMIN_ALLOWED_EMAILS: 'owner@example.test',
+    ADMIN_ALLOWED_EMAILS: 'contact@helvetiaflow.com',
     ADMIN_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_admin_placeholder',
     CLIENT_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_client_placeholder',
     CLIENT_PORTAL_SERVER_KEY: 'sb_secret_server_placeholder',

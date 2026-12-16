@@ -1,6 +1,8 @@
+import { OFFICIAL_ADMIN_EMAIL } from './database/environment.mjs';
 // Identity/contact details supplied by the site owner. No regulatory approval is implied.
 export const BRAND = {
   name: 'HelvetiaFlow',
+  adminEmail: OFFICIAL_ADMIN_EMAIL,
   descriptor: 'Filiale Financière Helvetia',
   address: 'St. Alban-Anlage 26 · CH-4002 Bâle',
   copyright: '© 2026 Helvetia',
