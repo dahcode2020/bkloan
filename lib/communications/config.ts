@@ -1,11 +1,8 @@
 import 'server-only';
-import {validSiteUrl} from '@/lib/admin/security';
+import {inspectResendEnvironment} from './settings.mjs';
 import {validEmail,type MailTransportConfig} from './transport';
 export function getMailConfig():(MailTransportConfig&{siteUrl:string})|null{
- const key=process.env.RESEND_API_KEY?.trim()||'',from=process.env.RESEND_FROM_EMAIL?.trim()||'',replyTo=process.env.RESEND_REPLY_TO_EMAIL?.trim()||'';
- const siteUrl=validSiteUrl(process.env.CLIENT_SITE_URL||'',true);
- if(!/^re_[A-Za-z0-9_-]{10,}$/.test(key)||!validEmail(from)||(replyTo&&!validEmail(replyTo))||!siteUrl)return null;
- return {key,from,replyTo:replyTo||undefined,siteUrl};
+ return inspectResendEnvironment(process.env).config;
 }
 export function mailEnabled(){return process.env.RESEND_DELIVERY_ENABLED==='true';}
 export function getDocumentConfig(){

@@ -23,6 +23,13 @@
 - Keep elevated keys server-only and outside Git/chat/browser bundles. Confirm secrets reach the Next.js runtime, not only Bolt Edge Functions.
 - KYC/email/scanner/avatars and public registration remain separate explicit opt-ins. New clients remain pending, with four zero-balance wallets, until manual review.
 
+## Resend standby
+
+- Sender and Reply-To prepared as contact@helvetiaflow.com. Defaults apply only when variables are absent.
+- RESEND_API_KEY remains private/unset; RESEND_DELIVERY_ENABLED=false. Adding a key never implicitly enables sending. No provider account, DNS, SMTP, scheduler or webhook provisioned.
+- `npm run mail:check-config` loads .env.local and checks syntax offline without logging values or sending. See docs/resend-setup.md.
+- Auth emails require separate provider SMTP configuration. Documents/KYC remain separate disabled opt-ins; no automatic recipient assignment.
+
 ## Validation
 
 - `npm run typecheck`, `npm test`, `npm run build`.

@@ -16,7 +16,8 @@
     "db:prepare:bolt": "node scripts/database/bolt-kit.mjs",
     "db:check-config": "node --env-file-if-exists=.env.local scripts/database/check-config.mjs",
     "db:test:bolt": "tsx --test tests/bolt-database.test.ts",
-    "db:probe:bolt": "node --env-file-if-exists=.env.local scripts/database/probe-bolt.mjs"
+    "db:probe:bolt": "node --env-file-if-exists=.env.local scripts/database/probe-bolt.mjs",
+    "mail:check-config": "node --env-file-if-exists=.env.local scripts/mail/check-config.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.2.8",

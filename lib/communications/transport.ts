@@ -10,4 +10,4 @@ export async function sendResend(config:MailTransportConfig,payload:MailPayload,
   return {status:'accepted',id:body.id};
  }catch{return {status:'uncertain',retry:true,code:'provider_unreachable'};}
 }
-export const validEmail=(value:string)=>value.length<=254&&/^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9.-]*[a-zA-Z0-9])?\.[A-Za-z]{2,}$/.test(value);
+export { validMailAddress as validEmail } from './settings.mjs';

@@ -273,3 +273,7 @@ Dans **Retraits** et **Messages**, le client peut ouvrir une fenêtre avec progr
 ## Raccordement Bolt et administrateur officiel
 
 L’adresse administrateur officielle est **contact@helvetiaflow.com**. Elle est renseignée dans `.env.example` ; aucun compte ni mot de passe n’est créé automatiquement. Utiliser les variables `BOLT_*` côté serveur (ou leurs anciens alias, sans valeurs contradictoires), deux projets d’identité distincts, et suivre [la procédure Bolt](docs/bolt-database.md). `npm run db:check-config` charge `.env.local` et contrôle la configuration hors ligne ; `npm run db:probe:bolt` effectue uniquement des lectures API, sans certifier les migrations ni les droits. Aucun raccordement distant n’est affirmé sans ces vérifications.
+
+## Resend — prêt au raccordement
+
+Profil expéditeur et réponse préparé : **contact@helvetiaflow.com**. Les envois restent désactivés (`RESEND_DELIVERY_ENABLED=false`) même si une clé est ajoutée. Diagnostic sans réseau ni envoi : `npm run mail:check-config`. Il reste à connecter le compte, vérifier le domaine DNS et renseigner la clé dans les secrets Next.js, puis recetter avant activation explicite. Aucun compte, domaine ni SMTP Auth n’est configuré à distance. Voir [la procédure Resend](docs/resend-setup.md).

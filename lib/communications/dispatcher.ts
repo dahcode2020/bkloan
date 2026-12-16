@@ -4,7 +4,9 @@ import {getMailConfig,mailEnabled} from './config';
 import {sendResend,validEmail} from './transport';
 import {notificationLabel} from './model';
 export async function dispatchNotificationEmails(){
- const config=getMailConfig(),service=createPlatformService();if(!mailEnabled()||!config||!service)return null;
+ if(!mailEnabled())return null;
+ const config=getMailConfig();if(!config)return null;
+ const service=createPlatformService();if(!service)return null;
  const {data,error}=await service.rpc('client_email_claim',{p_limit:5});if(error||!Array.isArray(data))throw new Error('queue_unavailable');
  const counts={accepted:0,failed:0,uncertain:0};
  for(const row of data){

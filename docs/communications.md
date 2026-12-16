@@ -20,11 +20,13 @@ Une **notice de frais proposés** possède titre, texte, montant/devise et motif
 
 ## Resend et canaux événementiels
 
+**Profil préparé, en attente de raccordement :** expéditeur/réponse `contact@helvetiaflow.com`, clé privée absente et envois désactivés par défaut. Voir [la procédure de connexion Resend](resend-setup.md). `npm run mail:check-config` contrôle uniquement la configuration hors ligne, sans envoi ni vérification DNS/API.
+
 | Variable serveur | Valeur attendue |
 | --- | --- |
 | `RESEND_API_KEY` | Clé dédiée du compte Resend, droits minimaux nécessaires pour envoyer |
-| `RESEND_FROM_EMAIL` | Adresse simple du domaine expéditeur vérifié, sans nom d’affichage |
-| `RESEND_REPLY_TO_EMAIL` | Adresse simple de réponse, facultative |
+| `RESEND_FROM_EMAIL` | `contact@helvetiaflow.com` préparé ; domaine à vérifier dans Resend, adresse simple sans nom d’affichage |
+| `RESEND_REPLY_TO_EMAIL` | `contact@helvetiaflow.com` par défaut ; chaîne vide explicite pour omettre le Reply-To |
 | `CLIENT_SITE_URL` | Origine HTTPS canonique du portail, sans chemin ni query |
 | `RESEND_DELIVERY_ENABLED` | `false` par défaut, `true` après recette |
 | `NOTIFICATION_DISPATCH_SECRET` | Secret aléatoire d’au moins 32 caractères, distinct des autres clés |
